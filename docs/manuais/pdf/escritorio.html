@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>escritorio</title>
+  <style>
+@page { size: A4; margin: 14mm 14mm 16mm; }
+html { font-size: 11pt; }
+body {
+  font-family: "Liberation Sans", "Nimbus Sans", sans-serif;
+  color: #0f172a;
+  line-height: 1.45;
+  margin: 0;
+}
+h1 { font-size: 22pt; margin: 0 0 0.6em; break-after: avoid; }
+h2 { font-size: 16pt; margin: 1.4em 0 0.4em; break-after: avoid; }
+h3 { font-size: 13pt; margin: 1em 0 0.3em; break-after: avoid; }
+p, li { orphans: 3; widows: 3; }
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.6em 0 1em;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+table { border-collapse: collapse; width: 100%; margin: 0.6em 0 1em; break-inside: avoid; }
+th, td { border: 1px solid #cbd5e1; padding: 0.35em 0.5em; text-align: left; vertical-align: top; }
+th { background: #f8fafc; }
+code { font-family: "Liberation Mono", ui-monospace, monospace; font-size: 0.92em; }
+a { color: #1d4ed8; text-decoration: none; }
+</style>
+</head>
+<body>
+<h1>Manual do plano Escritório</h1>
+<p>Este manual cobre apenas o que o plano Escritório acrescenta. A operação do dia a dia está no manual Essencial. Portal, financeiro avançado, agendamento de relatórios, CRM, onboarding e automações estão no manual Profissional.</p>
+<p>O plano custa R$ 499,00 por mês e amplia os tetos:</p>
+<table>
+<thead>
+<tr>
+<th>Limite</th>
+<th>Teto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Membros da equipe</td>
+<td>50</td>
+</tr>
+<tr>
+<td>Clientes</td>
+<td>Ilimitado</td>
+</tr>
+<tr>
+<td>Armazenamento</td>
+<td>102.400 MB</td>
+</tr>
+<tr>
+<td>Acessos ao portal</td>
+<td>Ilimitado</td>
+</tr>
+</tbody>
+</table>
+<p>O recurso novo é a auditoria de ações, com o painel de rotinas que rodaram em segundo plano. A tela fica em Auditoria e abre para administrador e gerente.</p>
+<p><img alt="Plano Escritório, com clientes e acessos ilimitados" src="../imagens/escritorio/plano.png" /></p>
+<h2>Auditoria de ações</h2>
+<p><strong>O que é.</strong> O registro de quem fez o quê na organização: a ação, a pessoa e a data. Não é a tela onde se opera o cliente, a cobrança ou o documento. Serve para consultar depois.</p>
+<p><strong>Como usar.</strong> Em Auditoria, "Eventos recentes" lista a ação, o usuário e quando aconteceu. "Filtrar por ação" reduz a lista ao tipo escolhido, por exemplo <code>document.approved</code>. "Todas" volta ao conjunto. A lista é paginada.</p>
+<p>A ação usa o nome interno do sistema (<code>document.approved</code>, lançamento de pagamento, cancelamento, recorrência, execução de relatório). O usuário é o membro que estava logado. A data é o momento do registro.</p>
+<p><img alt="Eventos de auditoria" src="../imagens/escritorio/auditoria.png" /></p>
+<p><strong>Com o que se comunica.</strong> Cada linha aponta para uma ação já feita nos módulos dos outros manuais. Aprovar um documento, baixar ou cancelar uma cobrança, criar uma recorrência e executar um relatório agendado deixam rastro aqui. A auditoria não desfaz a ação. Para corrigir, volte à ficha de origem (documento, financeiro, relatório).</p>
+<p><strong>Dicas.</strong></p>
+<ul>
+<li>Filtre pela ação quando a pergunta for "quem aprovou este tipo de documento", não percorra a lista inteira.</li>
+<li>O nome da ação é técnico de propósito. Combine com a equipe o que cada uma significa: aprovação de documento, pagamento, cancelamento, renegociação, agendamento.</li>
+<li>Somente leitura, assistente, profissional e financeiro não abrem esta tela. Quem investiga é administrador ou gerente.</li>
+<li>A auditoria é da organização ativa. Trocar o escritório no topo troca o histórico.</li>
+</ul>
+<h2>Rotinas e falhas</h2>
+<p><strong>O que é.</strong> Na mesma tela, o resumo do que o sistema executa sozinho: cobrança recorrente, relatório agendado e rotinas parecidas.</p>
+<p><strong>Como usar.</strong> "Jobs com falha" conta processamentos que não concluíram. "Comandos agendados" explica que ali estão as últimas execuções de rotinas financeiras e de relatórios. A tabela "Execuções recentes" mostra o comando, o resultado, a duração e quando rodou. Lista vazia significa que ainda não houve execução registrada, não que a recorrência esteja desligada.</p>
+<p><strong>Com o que se comunica.</strong> A recorrência do financeiro avançado e o agendamento de relatório do plano Profissional são as rotinas que aparecem aqui quando rodam. Uma falha nesta tabela não cancela a cobrança nem o relatório já gerado; ela avisa que aquela passagem não completou. O histórico da automação continua na própria regra, em Automações. Este painel é o olhar de conjunto.</p>
+<p><strong>Dicas.</strong></p>
+<ul>
+<li>Zero em "Jobs com falha" é o estado esperado. Número crescente pede olhar a execução recente antes de cobrar o cliente de novo na mão.</li>
+<li>Se a mensalidade não nasceu no dia, confira esta tabela e, em seguida, a recorrência no financeiro.</li>
+<li>Se o relatório agendado não chegou, confira a execução aqui e o agendamento em Relatórios.</li>
+</ul>
+<h2>Como ler um caso</h2>
+<ol>
+<li>Alguém pergunta quem aprovou um documento ou quem baixou uma cobrança.</li>
+<li>Abra Auditoria e filtre pela ação, ou percorra os eventos do dia.</li>
+<li>Anote usuário e data.</li>
+<li>Abra a ficha correspondente no módulo de origem para ver o estado atual. A auditoria guarda o fato; a ficha guarda o registro.</li>
+</ol>
+<p>O mesmo caminho vale para rotina automática: execução recente diz se a rotina passou; o financeiro ou o relatório dizem o que ela produziu.</p>
+<h2>Dicas de governança</h2>
+<ul>
+<li>Use a auditoria para responder "quem fez", não para refazer o trabalho. Corrigir continua na tela do módulo.</li>
+<li>Com até 50 membros, papel de somente leitura evita alteração acidental. A auditoria mostra o que mesmo assim foi feito por quem pode escrever.</li>
+<li>Clientes e acessos de portal ilimitados não dispensam cadastro completo. Cliente sem responsável segue bloqueado, como no Essencial.</li>
+<li>Revise "Jobs com falha" junto com o fechamento do mês, no mesmo dia em que alguém olha o relatório agendado.</li>
+<li>Plano e uso continua em Organizações. As barras de clientes e de acessos ao portal não enchem; membros e armazenamento continuam com teto.</li>
+</ul>
+</body>
+</html>

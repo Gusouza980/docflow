@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Docflow — Apresentação comercial</title>
+  <style>
+    @page { size: A4; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Liberation Sans", "Nimbus Sans", sans-serif;
+      color: #0f172a;
+      background: #fff;
+      font-size: 11pt;
+      line-height: 1.45;
+    }
+    .page {
+      width: 210mm;
+      height: 297mm;
+      padding: 16mm 16mm 14mm;
+      page-break-after: always;
+      position: relative;
+      overflow: hidden;
+    }
+    .page:last-child { page-break-after: auto; }
+    .foot {
+      position: absolute;
+      left: 16mm;
+      right: 16mm;
+      bottom: 8mm;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      color: #64748b;
+      letter-spacing: 0.01em;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h2 { font-size: 22pt; line-height: 1.15; letter-spacing: -0.02em; color: #0f172a; }
+    h3 { font-size: 13pt; margin-bottom: 4px; }
+    .kicker {
+      color: #2563eb;
+      font-size: 9pt;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .lede { margin-top: 10px; color: #334155; font-size: 12pt; max-width: 165mm; }
+
+    .cover {
+      background: #0f172a;
+      color: #fff;
+      padding: 18mm 16mm 14mm;
+    }
+    .cover .brand {
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-size: 14pt;
+      color: #93c5fd;
+    }
+    .cover h1 {
+      margin-top: 28mm;
+      font-size: 36pt;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      max-width: 160mm;
+    }
+    .cover .sub {
+      margin-top: 8mm;
+      font-size: 14pt;
+      line-height: 1.4;
+      color: #cbd5e1;
+      max-width: 150mm;
+    }
+    .cover .pills { margin-top: 14mm; display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 9.5pt;
+      color: #e2e8f0;
+    }
+    .cover .bottom {
+      position: absolute;
+      left: 16mm;
+      right: 16mm;
+      bottom: 16mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      color: #94a3b8;
+      font-size: 10pt;
+    }
+    .cover .price-hint { color: #fff; font-weight: 700; }
+    .cover .price-hint span { display: block; font-weight: 400; color: #94a3b8; font-size: 9pt; }
+
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8mm; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 7mm; }
+    .card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 12px 10px;
+      background: #fff;
+    }
+    .card strong { display: block; margin-bottom: 4px; }
+    .card p { color: #475569; font-size: 10pt; }
+    .num {
+      font-size: 18pt;
+      font-weight: 800;
+      color: #2563eb;
+      letter-spacing: -0.03em;
+      margin-bottom: 2px;
+    }
+
+    .shot {
+      width: 100%;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-top: 3mm;
+      display: block;
+    }
+    .shot-cap { font-size: 9pt; color: #64748b; margin-top: 2mm; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 6mm; font-size: 9.5pt; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    th { color: #64748b; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    td.yes { color: #047857; font-weight: 700; }
+    td.no { color: #94a3b8; }
+    tr.group td { background: #f8fafc; font-weight: 700; color: #334155; font-size: 8.5pt; letter-spacing: 0.04em; text-transform: uppercase; }
+
+    .plans { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 7mm; }
+    .plan {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      background: #fff;
+    }
+    .plan.featured {
+      border: 2px solid #2563eb;
+      background: #eff6ff;
+    }
+    .plan .name { font-size: 13pt; font-weight: 800; }
+    .plan .who { color: #475569; font-size: 9pt; min-height: 2.6em; margin-top: 2px; }
+    .plan .price { margin: 8px 0 2px; font-size: 22pt; font-weight: 800; letter-spacing: -0.03em; }
+    .plan .price small { font-size: 10pt; font-weight: 500; color: #64748b; }
+    .plan ul { margin: 8px 0 0; padding-left: 16px; }
+    .plan li { margin: 3px 0; font-size: 9.5pt; color: #1e293b; }
+    .badge {
+      display: inline-block;
+      background: #2563eb;
+      color: #fff;
+      font-size: 8pt;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      padding: 2px 8px;
+      margin-bottom: 6px;
+    }
+
+    .close {
+      margin-top: 10mm;
+      background: #0f172a;
+      color: #fff;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .close h3 { color: #fff; font-size: 16pt; }
+    .close p { color: #cbd5e1; margin-top: 6px; font-size: 11pt; }
+    .steps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8mm; }
+    .step .n { font-size: 18pt; font-weight: 800; color: #2563eb; }
+  </style>
+</head>
+<body>
+
+  <section class="page cover">
+    <div class="brand">Docflow</div>
+    <h1>O escritório inteiro, num só lugar.</h1>
+    <p class="sub">Clientes, documentos, prazos, tarefas e cobranças deixam de viver no WhatsApp, na planilha e na memória de quem está de férias.</p>
+    <div class="pills">
+      <span class="pill">Advocacia</span>
+      <span class="pill">Contabilidade</span>
+      <span class="pill">Consultoria</span>
+      <span class="pill">BPO e regularização</span>
+    </div>
+    <div class="bottom">
+      <div>Apresentação comercial<br>Planos a partir de R$ 99 por mês</div>
+      <div class="price-hint">14 dias para testar<span>Sem instalar nada no computador da equipe</span></div>
+    </div>
+  </section>
+
+  <section class="page">
+    <p class="kicker">O problema</p>
+    <h2>O risco do escritório não é falta de cliente. É falta de lugar para a informação.</h2>
+    <p class="lede">Quando o histórico está espalhado, um prazo passa, uma cobrança atrasa e o cliente precisa repetir o que já enviou. O Docflow guarda o caso no escritório, não na cabeça de uma pessoa.</p>
+    <div class="grid-3">
+      <article class="card">
+        <div class="num">01</div>
+        <strong>Tudo espalhado</strong>
+        <p>WhatsApp, e-mail, pasta e planilha contam pedaços diferentes do mesmo cliente. Quem sai de férias leva o contexto junto.</p>
+      </article>
+      <article class="card">
+        <div class="num">02</div>
+        <strong>Prazo na memória</strong>
+        <p>Procuração, obrigação fiscal, audiência e honorário vencem em silêncio quando ninguém olha uma fila única pela manhã.</p>
+      </article>
+      <article class="card">
+        <div class="num">03</div>
+        <strong>Cobrança no improviso</strong>
+        <p>Mensalidade combinada no contrato não vira título. O cliente não vê o que deve. O dono descobre o atraso no fim do mês.</p>
+      </article>
+    </div>
+    <div class="grid-2">
+      <article class="card">
+        <strong>Para quem é</strong>
+        <p>Escritório pequeno ou em crescimento que atende clientes recorrentes: advocacia, contabilidade, consultoria, BPO financeiro e regularização documental. O Docflow não substitui o profissional. Ele tira o retrabalho de organizar o atendimento.</p>
+      </article>
+      <article class="card">
+        <strong>O que muda na segunda-feira</strong>
+        <p>A equipe abre Meu dia e vê o que está atrasado no próprio nome. O dono abre o dashboard e vê o que entrou, o que está em aberto e o que vence na semana. O cliente, no plano certo, envia o documento sem uma nova conversa perdida.</p>
+      </article>
+    </div>
+    <div class="foot"><span>Docflow</span><span>Apresentação comercial</span></div>
+  </section>
+
+  <section class="page">
+    <p class="kicker">O produto</p>
+    <h2>Uma ficha por cliente. O resto do escritório pendurado nela.</h2>
+    <p class="lede">Documento, solicitação, tarefa, prazo, reunião, contrato e cobrança nascem ligados à pessoa ou à empresa atendida. A busca e o dashboard leem essa mesma base.</p>
+    <img class="shot" src="../manuais/imagens/essencial/cliente-ficha.png" alt="Ficha do cliente no Docflow">
+    <p class="shot-cap">Ficha do cliente: cadastro, responsáveis, contatos e o caminho para documentos, prazos, financeiro e comunicação.</p>
+    <div class="grid-3" style="margin-top: 6mm;">
+      <article class="card">
+        <strong>Operação</strong>
+        <p>Meu dia, tarefas com checklist, prazos com revisão, agenda com ata e acervo de documentos com vencimento.</p>
+      </article>
+      <article class="card">
+        <strong>Comercial e dinheiro</strong>
+        <p>Serviços, contratos, contas a receber e a pagar. Nos planos superiores, funil de leads, recorrência e Pix.</p>
+      </article>
+      <article class="card">
+        <strong>Visão do dono</strong>
+        <p>Dashboard do período, alertas que abrem a lista certa e relatórios exportáveis da produtividade e do financeiro.</p>
+      </article>
+    </div>
+    <div class="foot"><span>Docflow</span><span>Apresentação comercial</span></div>
+  </section>
+
+  <section class="page">
+    <p class="kicker">No dia a dia</p>
+    <h2>A manhã começa pela fila, não pelo grupo de mensagens.</h2>
+    <p class="lede">Cada pessoa vê as pendências do próprio escopo: documento pedido, prazo, tarefa, cobrança. O título abre o registro. O que está vencido aparece marcado.</p>
+    <img class="shot" src="../manuais/imagens/essencial/meu-dia.png" alt="Tela Meu dia">
+    <p class="shot-cap">Meu dia reúne o que aquela pessoa precisa resolver, já ligado ao cliente.</p>
+    <div class="grid-2">
+      <article class="card">
+        <strong>Pedido de documento com dono</strong>
+        <p>A solicitação lista o que falta, o prazo e o que já foi aprovado. Recusa volta com motivo, em vez de um “não ficou bom” no chat.</p>
+      </article>
+      <article class="card">
+        <strong>Papéis que não se misturam</strong>
+        <p>Administrador, gerente, profissional, assistente, financeiro e somente leitura. Cliente restrito não aparece para quem não foi liberado.</p>
+      </article>
+    </div>
+    <div class="foot"><span>Docflow</span><span>Apresentação comercial</span></div>
+  </section>
+
+  <section class="page">
+    <p class="kicker">Para o dono</p>
+    <h2>O mês deixa de ser uma surpresa.</h2>
+    <p class="lede">O dashboard mostra o que entrou, o que está em aberto, o que venceu e o saldo do período. Contratos ativos alimentam a receita recorrente. O alerta leva direto à lista.</p>
+    <img class="shot" src="../manuais/imagens/profissional/dashboard.png" alt="Dashboard com resultado e pipeline">
+    <p class="shot-cap">Resultado do período, receita recorrente e, a partir do Profissional, pipeline de leads e tempo estimado das automações.</p>
+    <div class="foot"><span>Docflow</span><span>Apresentação comercial</span></div>
+  </section>
+
+  <section class="page">
+    <p class="kicker">Planos</p>
+    <h2>Três planos. O mesmo escritório, com mais alcance.</h2>
+    <p class="lede">Todos incluem a operação do dia a dia e 14 dias de teste. A diferença está em até onde o cliente entra, em quanto a cobrança se repete sozinha e em quanta equipe o escritório comporta.</p>
+    <div class="plans">
+      <article class="plan">
+        <div class="name">Essencial</div>
+        <p class="who">Autônomo e escritório pequeno que precisa organizar a casa.</p>
+        <div class="price">R$ 99<small>/mês</small></div>
+        <ul>
+          <li>Até 3 pessoas na equipe</li>
+          <li>Até 50 clientes</li>
+          <li>2 GB de documentos</li>
+          <li>Meu dia, tarefas, prazos e agenda</li>
+          <li>Documentos e solicitações</li>
+          <li>Contratos e financeiro básico</li>
+          <li>Relatórios e exportação</li>
+        </ul>
+      </article>
+      <article class="plan featured">
+        <div class="badge">Em crescimento</div>
+        <div class="name">Profissional</div>
+        <p class="who">Quem quer o cliente no portal e a cobrança rodando sem planilha.</p>
+        <div class="price">R$ 249<small>/mês</small></div>
+        <ul>
+          <li>Tudo do Essencial</li>
+          <li>Até 15 pessoas e 300 clientes</li>
+          <li>20 GB de documentos</li>
+          <li>Portal do cliente, com 100 acessos</li>
+          <li>Recorrência, renegociação e Pix</li>
+          <li>CRM, propostas e onboarding</li>
+          <li>Automações e relatório agendado</li>
+        </ul>
+      </article>
+      <article class="plan">
+        <div class="name">Escritório</div>
+        <p class="who">Equipe maior, que precisa saber quem fez o quê.</p>
+        <div class="price">R$ 499<small>/mês</small></div>
+        <ul>
+          <li>Tudo do Profissional</li>
+          <li>Até 50 pessoas</li>
+          <li>Clientes ilimitados</li>
+          <li>100 GB de documentos</li>
+          <li>Acessos ao portal ilimitados</li>
+          <li>Auditoria de ações</li>
+          <li>Painel das rotinas automáticas</li>
+        </ul>
+      </article>
+    </div>
+    <p class="shot-cap">Valores mensais de referência. Troca de plano e faturas ficam com o administrador do escritório, em Billing.</p>
+    <div class="foot"><span>Docflow</span><span>Apresentação comercial</span></div>
+  </section>
+
+  <section class="page">
+    <p class="kicker">Comparativo</p>
+    <h2>O que entra em cada plano.</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Capacidade</th>
+          <th>Essencial</th>
+          <th>Profissional</th>
+          <th>Escritório</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="group"><td colspan="4">Operação</td></tr>
+        <tr><td>Clientes, tarefas, prazos, agenda e documentos</td><td class="yes">Incluído</td><td class="yes">Incluído</td><td class="yes">Incluído</td></tr>
+        <tr><td>Solicitação de documentos e modelos de tarefa</td><td class="yes">Incluído</td><td class="yes">Incluído</td><td class="yes">Incluído</td></tr>
+        <tr><td>Serviços, contratos e dashboard</td><td class="yes">Incluído</td><td class="yes">Incluído</td><td class="yes">Incluído</td></tr>
+        <tr><td>Financeiro básico e relatórios exportáveis</td><td class="yes">Incluído</td><td class="yes">Incluído</td><td class="yes">Incluído</td></tr>
+        <tr class="group"><td colspan="4">A partir do Profissional</td></tr>
+        <tr><td>Portal do cliente: documentos, chamados, mensagens e cobranças</td><td class="no">—</td><td class="yes">Incluído</td><td class="yes">Incluído</td></tr>
+        <tr><td>Recorrência, renegociação e Pix ou boleto</td><td class="no">—</td><td class="yes">Incluído</td><td class="yes">Incluído</td></tr>
+        <tr><td>CRM, propostas, conversão e onboarding</td><td class="no">—</td><td class="yes">Incluído</td><td class="yes">Incluído</td></tr>
+        <tr><td>Automações e agendamento de relatórios</td><td class="no">—</td><td class="yes">Incluído</td><td class="yes">Incluído</td></tr>
+        <tr class="group"><td colspan="4">Só no Escritório</td></tr>
+        <tr><td>Auditoria de quem fez cada ação</td><td class="no">—</td><td class="no">—</td><td class="yes">Incluído</td></tr>
+        <tr><td>Acompanhamento das rotinas que rodam sozinhas</td><td class="no">—</td><td class="no">—</td><td class="yes">Incluído</td></tr>
+        <tr class="group"><td colspan="4">Limites</td></tr>
+        <tr><td>Pessoas na equipe</td><td>3</td><td>15</td><td>50</td></tr>
+        <tr><td>Clientes</td><td>50</td><td>300</td><td>Ilimitado</td></tr>
+        <tr><td>Armazenamento</td><td>2 GB</td><td>20 GB</td><td>100 GB</td></tr>
+        <tr><td>Acessos ao portal</td><td class="no">Portal não incluído</td><td>100</td><td>Ilimitado</td></tr>
+      </tbody>
+    </table>
+    <div class="foot"><span>Docflow</span><span>Apresentação comercial</span></div>
+  </section>
+
+  <section class="page">
+    <p class="kicker">O que o cliente vê</p>
+    <h2>No Profissional, o cliente entra numa área só dele.</h2>
+    <p class="lede">Não é mais um login da equipe. A pessoa vê as solicitações do próprio CNPJ, manda o arquivo, acompanha o chamado e consulta a cobrança em aberto — inclusive o Pix, quando o escritório gera.</p>
+    <img class="shot" src="../manuais/imagens/profissional/portal-inicio.png" alt="Portal do cliente">
+    <p class="shot-cap">Portal do cliente: pendências, chamados e o caminho para documentos e cobranças.</p>
+    <div class="grid-3">
+      <article class="card">
+        <strong>Menos “você recebeu?”</strong>
+        <p>A solicitação mostra o que falta e o prazo. A equipe aprova ou recusa com motivo.</p>
+      </article>
+      <article class="card">
+        <strong>Cobrança visível</strong>
+        <p>O título em aberto aparece para o cliente. O lembrete não depende de uma mensagem solta.</p>
+      </article>
+      <article class="card">
+        <strong>Histórico que fica</strong>
+        <p>Chamado e mensagem permanecem no cliente, mesmo quando a pessoa da equipe muda.</p>
+      </article>
+    </div>
+    <div class="foot"><span>Docflow</span><span>Apresentação comercial</span></div>
+  </section>
+
+  <section class="page">
+    <p class="kicker">Antes de virar cliente</p>
+    <h2>O funil comercial deixa de morar numa planilha paralela.</h2>
+    <p class="lede">No Profissional, o lead anda por etapas até a proposta. Converter cria o cliente de verdade e pode disparar as tarefas de entrada. A automação avisa a equipe quando um documento ou uma cobrança está para vencer.</p>
+    <img class="shot" src="../manuais/imagens/profissional/crm.png" alt="Funil de leads">
+    <p class="shot-cap">CRM: etapas do primeiro contato até a proposta, o aceite ou a perda.</p>
+    <div class="grid-2">
+      <article class="card">
+        <strong>Proposta com status</strong>
+        <p>Rascunho, enviada, aceita ou recusada. O valor aceito entra no ganho do período, ao lado do que já foi recebido.</p>
+      </article>
+      <article class="card">
+        <strong>Rotina que não depende de lembrar</strong>
+        <p>Cliente novo gera tarefas de um modelo. Documento, contrato ou cobrança no prazo avisam quem precisa agir.</p>
+      </article>
+    </div>
+    <div class="foot"><span>Docflow</span><span>Apresentação comercial</span></div>
+  </section>
+
+  <section class="page">
+    <p class="kicker">Próximo passo</p>
+    <h2>Comece pelo tamanho do escritório de hoje.</h2>
+    <p class="lede">O Essencial organiza a operação. O Profissional coloca o cliente e a cobrança no mesmo fluxo. O Escritório acrescenta trilha de auditoria para uma equipe maior. Os três nascem com 14 dias de teste.</p>
+    <div class="steps">
+      <article class="card step">
+        <div class="n">1</div>
+        <strong>Escolha o plano</strong>
+        <p>Se a equipe passa de três pessoas ou o cliente precisa enviar documento sozinho, comece no Profissional.</p>
+      </article>
+      <article class="card step">
+        <div class="n">2</div>
+        <strong>Entre com a equipe</strong>
+        <p>Convide cada pessoa com o papel certo. Cadastre os clientes que já têm prazo ou cobrança neste mês.</p>
+      </article>
+      <article class="card step">
+        <div class="n">3</div>
+        <strong>Rode uma semana real</strong>
+        <p>Uma solicitação, um prazo e uma cobrança bastam para ver o Meu dia e o dashboard funcionando com o seu escritório.</p>
+      </article>
+    </div>
+    <div class="close">
+      <h3>Peça uma demonstração ao Docflow.</h3>
+      <p>Mostramos a ficha do cliente, a fila do dia e, se fizer sentido, o portal e a cobrança recorrente. O teste de 14 dias usa o plano escolhido, com os mesmos limites da assinatura.</p>
+    </div>
+    <div class="grid-2">
+      <article class="card">
+        <strong>O que não prometemos</strong>
+        <p>O Docflow não protocola processo, não substitui o sistema contábil e não é um banco. Ele organiza o atendimento, o prazo, o documento e o honorário do escritório.</p>
+      </article>
+      <article class="card">
+        <strong>O que a equipe ganha</strong>
+        <p>Menos pergunta repetida, menos prazo só na cabeça de uma pessoa e um lugar único para mostrar ao cliente o que está pendente.</p>
+      </article>
+    </div>
+    <div class="foot"><span>Docflow</span><span>Apresentação comercial</span></div>
+  </section>
+
+</body>
+</html>
