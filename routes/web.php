@@ -294,15 +294,20 @@ Route::middleware(['redirect.admin.away', 'auth'])->prefix('plataforma')->group(
 
         Route::get('/leads', [LeadController::class, 'index'])->name('leads.index');
         Route::post('/leads', [LeadController::class, 'store'])->name('leads.store');
+        Route::patch('/leads/{lead}', [LeadController::class, 'update'])->name('leads.update');
+        Route::delete('/leads/{lead}', [LeadController::class, 'destroy'])->name('leads.destroy');
         Route::get('/leads/{lead}', [LeadController::class, 'show'])->name('leads.show');
         Route::patch('/leads/{lead}/stage', [LeadController::class, 'updateStage'])->name('leads.stage.update');
         Route::post('/leads/{lead}/activities', [LeadController::class, 'storeActivity'])->name('leads.activities.store');
         Route::post('/leads/{lead}/proposals', [LeadController::class, 'storeProposal'])->name('leads.proposals.store');
+        Route::patch('/leads/{lead}/proposals/{proposal}', [LeadController::class, 'updateProposal'])->name('leads.proposals.update');
         Route::patch('/leads/{lead}/proposals/{proposal}/status', [LeadController::class, 'updateProposalStatus'])->name('leads.proposals.status.update');
         Route::post('/leads/{lead}/convert', [LeadController::class, 'convert'])->name('leads.convert');
 
         Route::get('/onboarding-templates', [OnboardingTemplateController::class, 'index'])->name('onboarding-templates.index');
         Route::post('/onboarding-templates', [OnboardingTemplateController::class, 'store'])->name('onboarding-templates.store');
+        Route::patch('/onboarding-templates/{template}', [OnboardingTemplateController::class, 'update'])->name('onboarding-templates.update');
+        Route::delete('/onboarding-templates/{template}', [OnboardingTemplateController::class, 'destroy'])->name('onboarding-templates.destroy');
         Route::post('/onboarding-templates/{template}/start', [OnboardingTemplateController::class, 'start'])->name('onboarding-templates.start');
 
         Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
@@ -335,6 +340,7 @@ Route::middleware(['redirect.admin.away', 'auth'])->prefix('plataforma')->group(
 
         Route::get('/contracts', [ContractController::class, 'index'])->name('contracts.index');
         Route::post('/contracts', [ContractController::class, 'store'])->name('contracts.store');
+        Route::patch('/contracts/{contract}', [ContractController::class, 'update'])->name('contracts.update');
         Route::get('/contracts/{contract}', [ContractController::class, 'show'])->name('contracts.show');
         Route::post('/contracts/{contract}/activate', [ContractController::class, 'activate'])->name('contracts.activate');
         Route::post('/contracts/{contract}/renew', [ContractController::class, 'renew'])->name('contracts.renew');
@@ -345,11 +351,14 @@ Route::middleware(['redirect.admin.away', 'auth'])->prefix('plataforma')->group(
         Route::get('/automations/{automationRule}', [AutomationRuleController::class, 'show'])->name('automations.show');
         Route::post('/automations/{automationRule}/pause', [AutomationRuleController::class, 'pause'])->name('automations.pause');
         Route::post('/automations/{automationRule}/resume', [AutomationRuleController::class, 'resume'])->name('automations.resume');
+        Route::patch('/automations/{automationRule}', [AutomationRuleController::class, 'update'])->name('automations.update');
+        Route::delete('/automations/{automationRule}', [AutomationRuleController::class, 'destroy'])->name('automations.destroy');
 
         Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
         Route::post('/documents', [DocumentController::class, 'store'])->name('documents.store');
         Route::get('/documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
         Route::patch('/documents/{document}', [DocumentController::class, 'update'])->name('documents.update');
+        Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
         Route::post('/documents/{document}/versions', [DocumentController::class, 'storeVersion'])->name('documents.versions.store');
         Route::get('/documents/{document}/view', [DocumentController::class, 'view'])->name('documents.view');
         Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
@@ -384,12 +393,14 @@ Route::middleware(['redirect.admin.away', 'auth'])->prefix('plataforma')->group(
         Route::post('/deadlines', [DeadlineController::class, 'store'])->name('deadlines.store');
         Route::patch('/deadlines/{deadline}', [DeadlineController::class, 'update'])->name('deadlines.update');
         Route::patch('/deadlines/{deadline}/complete', [DeadlineController::class, 'complete'])->name('deadlines.complete');
+        Route::patch('/deadlines/{deadline}/cancel', [DeadlineController::class, 'cancel'])->name('deadlines.cancel');
         Route::patch('/deadlines/{deadline}/request-review', [DeadlineController::class, 'requestReview'])->name('deadlines.request-review');
         Route::patch('/deadlines/{deadline}/approve-review', [DeadlineController::class, 'approveReview'])->name('deadlines.approve-review');
 
         Route::get('/calendar', [CalendarEventController::class, 'index'])->name('calendar.index');
         Route::post('/calendar-events', [CalendarEventController::class, 'store'])->name('calendar-events.store');
         Route::patch('/calendar-events/{event}', [CalendarEventController::class, 'update'])->name('calendar-events.update');
+        Route::patch('/calendar-events/{event}/cancel', [CalendarEventController::class, 'cancel'])->name('calendar-events.cancel');
         Route::post('/calendar-events/{event}/notes', [CalendarEventController::class, 'notes'])->name('calendar-events.notes');
 
         Route::get('/finance', [FinanceController::class, 'index'])->name('finance.index');
@@ -403,8 +414,10 @@ Route::middleware(['redirect.admin.away', 'auth'])->prefix('plataforma')->group(
         Route::post('/finance/receivables/{receivable}/reminders', [FinanceController::class, 'storeReceivableReminder'])->name('finance.receivables.reminders.store');
         Route::post('/finance/recurrences', [FinanceController::class, 'storeRecurrence'])->name('finance.recurrences.store');
         Route::post('/finance/recurrences/{recurrence}/generate', [FinanceController::class, 'generateRecurrence'])->name('finance.recurrences.generate');
+        Route::patch('/finance/recurrences/{recurrence}/toggle', [FinanceController::class, 'toggleRecurrence'])->name('finance.recurrences.toggle');
         Route::post('/finance/payables', [FinanceController::class, 'storePayable'])->name('finance.payables.store');
         Route::post('/finance/payables/{payable}/payments', [FinanceController::class, 'payPayable'])->name('finance.payables.payments.store');
+        Route::patch('/finance/payables/{payable}/cancel', [FinanceController::class, 'cancelPayable'])->name('finance.payables.cancel');
 
         Route::get('/portal', [PortalController::class, 'index'])->name('portal.index');
         Route::post('/portal/accesses', [PortalController::class, 'storeAccess'])->name('portal.accesses.store');

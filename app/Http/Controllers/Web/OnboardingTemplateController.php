@@ -146,4 +146,58 @@ class OnboardingTemplateController extends Controller
             ->route('tasks.index')
             ->with('status', "{$tasks->count()} tarefas de onboarding criadas.");
     }
+
+    public function update(
+        StoreOnboardingTemplateRequest $request,
+        OnboardingTemplate $template,
+        WebOrganizationContext $webOrganizationContext,
+        PlanLimitChecker $planLimitChecker,
+    ): RedirectResponse {
+        $membership = $webOrganizationContext->membership($request);
+        abort_unless($membership, HttpResponse::HTTP_NOT_FOUND);
+        $planLimitChecker->assertFeature($membership->organization, 'crm');
+        abort_unless($template->organization_id === $membership->organization_id, HttpResponse::HTTP_NOT_FOUND);
+        abort_unless($membership->isAdmin() || $membership->isManager(), HttpResponse::HTTP_FORBIDDEN);
+
+        $data = $request->validated();
+
+        DB::transaction(function () use ($template, $data): void {
+            $template->update([
+                'name' => $data['name'],
+                'description' => $data['description'] ?? null,
+                'is_active' => $data['is_active'] ?? true,
+            ]);
+
+            $template->items()->delete();
+
+            foreach ($data['items'] as $index => $item) {
+                OnboardingTemplateItem::query()->create([
+                    'onboarding_template_id' => $template->id,
+                    'title' => $item['title'],
+                    'description' => $item['description'] ?? null,
+                    'due_in_days' => $item['due_in_days'] ?? 0,
+                    'sort_order' => $index,
+                ]);
+            }
+        });
+
+        return redirect()->route('onboarding-templates.index')->with('status', 'Template de onboarding atualizado.');
+    }
+
+    public function destroy(
+        Request $request,
+        OnboardingTemplate $template,
+        WebOrganizationContext $webOrganizationContext,
+        PlanLimitChecker $planLimitChecker,
+    ): RedirectResponse {
+        $membership = $webOrganizationContext->membership($request);
+        abort_unless($membership, HttpResponse::HTTP_NOT_FOUND);
+        $planLimitChecker->assertFeature($membership->organization, 'crm');
+        abort_unless($template->organization_id === $membership->organization_id, HttpResponse::HTTP_NOT_FOUND);
+        abort_unless($membership->isAdmin() || $membership->isManager(), HttpResponse::HTTP_FORBIDDEN);
+
+        $template->delete();
+
+        return redirect()->route('onboarding-templates.index')->with('status', 'Template de onboarding excluído.');
+    }
 }

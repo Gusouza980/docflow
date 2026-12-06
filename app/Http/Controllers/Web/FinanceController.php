@@ -408,6 +408,33 @@ class FinanceController extends Controller
         return redirect()->route('finance.index')->with('status', 'Pagamento de despesa registrado.');
     }
 
+    public function cancelPayable(Payable $payable, Request $request, WebOrganizationContext $webOrganizationContext, RecordAuditLog $auditLog): RedirectResponse
+    {
+        $membership = $this->financeMembership($request, $webOrganizationContext);
+        abort_if($payable->organization_id !== $membership->organization_id, HttpResponse::HTTP_NOT_FOUND);
+
+        if ($payable->status !== Payable::STATUS_OPEN || $payable->paid_amount_cents > 0) {
+            return redirect()->route('finance.index')->with('error', 'Só despesas em aberto e sem pagamento podem ser canceladas.');
+        }
+
+        $payable->update(['status' => Payable::STATUS_CANCELLED]);
+        $auditLog->execute('web.finance.payable.cancelled', $request->user(), $membership->organization, $payable, request: $request);
+
+        return redirect()->route('finance.index')->with('status', 'Despesa cancelada.');
+    }
+
+    public function toggleRecurrence(ReceivableRecurrence $recurrence, Request $request, WebOrganizationContext $webOrganizationContext, RecordAuditLog $auditLog): RedirectResponse
+    {
+        $membership = $this->financeMembership($request, $webOrganizationContext);
+        $this->assertFinanceAdvanced($membership);
+        abort_if($recurrence->organization_id !== $membership->organization_id, HttpResponse::HTTP_NOT_FOUND);
+
+        $recurrence->update(['is_active' => ! $recurrence->is_active]);
+        $auditLog->execute($recurrence->is_active ? 'web.finance.recurrence.resumed' : 'web.finance.recurrence.paused', $request->user(), $membership->organization, $recurrence, request: $request);
+
+        return redirect()->route('finance.index')->with('status', $recurrence->is_active ? 'Recorrência retomada.' : 'Recorrência pausada.');
+    }
+
     private function receivableQuery(Request $request, OrganizationMember $membership): Builder
     {
         return Receivable::query()

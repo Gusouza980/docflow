@@ -166,6 +166,22 @@ class CalendarEventController extends Controller
         return redirect()->route('calendar.index')->with('status', 'Resumo registrado.');
     }
 
+    public function cancel(CalendarEvent $event, Request $request, WebOrganizationContext $webOrganizationContext, RecordAuditLog $auditLog): RedirectResponse
+    {
+        $membership = $webOrganizationContext->membership($request);
+        abort_unless($membership, HttpResponse::HTTP_NOT_FOUND);
+        $this->authorizeEvent('update', $event, $membership);
+
+        if (in_array($event->status, [CalendarEvent::STATUS_CANCELLED, CalendarEvent::STATUS_DONE], true)) {
+            return redirect()->route('calendar.index')->with('error', 'Este evento já foi encerrado.');
+        }
+
+        $event->update(['status' => CalendarEvent::STATUS_CANCELLED]);
+        $auditLog->execute('web.calendar_event.cancelled', $request->user(), $event->organization, $event, request: $request);
+
+        return redirect()->route('calendar.index')->with('status', 'Evento cancelado.');
+    }
+
     private function eventQuery(Request $request, OrganizationMember $membership): Builder
     {
         return CalendarEvent::query()

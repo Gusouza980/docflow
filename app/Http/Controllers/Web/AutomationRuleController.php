@@ -6,6 +6,7 @@ use App\Actions\Organizations\RecordAuditLog;
 use App\Automations\AutomationPresets;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\StoreAutomationRuleRequest;
+use App\Http\Requests\Web\UpdateAutomationRuleRequest;
 use App\Models\AutomationLog;
 use App\Models\AutomationRule;
 use App\Models\MessageTemplate;
@@ -204,6 +205,51 @@ class AutomationRuleController extends Controller
     /**
      * @return array<string, mixed>
      */
+    public function update(
+        UpdateAutomationRuleRequest $request,
+        AutomationRule $automationRule,
+        WebOrganizationContext $webOrganizationContext,
+        PlanLimitChecker $planLimitChecker,
+        RecordAuditLog $auditLog,
+    ): RedirectResponse {
+        $membership = $this->manageMembership($request, $webOrganizationContext, $automationRule, $planLimitChecker);
+
+        $data = $request->validated();
+        $actions = $automationRule->actions;
+
+        if (! empty($data['task_template_id'])) {
+            $template = TaskTemplate::query()->findOrFail($data['task_template_id']);
+            abort_unless($template->organization_id === $membership->organization_id, HttpResponse::HTTP_NOT_FOUND);
+            $actions[0]['params']['task_template_id'] = $template->id;
+        }
+
+        if (! empty($data['message_template_id'])) {
+            $template = MessageTemplate::query()->findOrFail($data['message_template_id']);
+            abort_unless($template->organization_id === $membership->organization_id, HttpResponse::HTTP_NOT_FOUND);
+            $actions[0]['params']['message_template_id'] = $template->id;
+        }
+
+        $automationRule->update(['name' => $data['name'], 'actions' => $actions]);
+        $auditLog->execute('web.automation_rule.updated', $request->user(), $membership->organization, $automationRule, request: $request);
+
+        return back()->with('status', 'Automação atualizada.');
+    }
+
+    public function destroy(
+        AutomationRule $automationRule,
+        Request $request,
+        WebOrganizationContext $webOrganizationContext,
+        PlanLimitChecker $planLimitChecker,
+        RecordAuditLog $auditLog,
+    ): RedirectResponse {
+        $membership = $this->manageMembership($request, $webOrganizationContext, $automationRule, $planLimitChecker);
+
+        $auditLog->execute('web.automation_rule.deleted', $request->user(), $membership->organization, $automationRule, request: $request);
+        $automationRule->delete();
+
+        return redirect()->route('automations.index')->with('status', 'Automação excluída.');
+    }
+
     private function summary(AutomationRule $rule): array
     {
         return [

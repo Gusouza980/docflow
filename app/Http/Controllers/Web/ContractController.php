@@ -10,6 +10,7 @@ use App\Actions\Organizations\RecordAuditLog;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\RenewContractRequest;
 use App\Http\Requests\Web\StoreContractRequest;
+use App\Http\Requests\Web\UpdateContractRequest;
 use App\Models\Client;
 use App\Models\ClientService;
 use App\Models\Contract;
@@ -20,6 +21,7 @@ use App\Support\WebOrganizationContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -249,6 +251,42 @@ class ContractController extends Controller
     /**
      * @return array<string, mixed>
      */
+    public function update(
+        UpdateContractRequest $request,
+        Contract $contract,
+        WebOrganizationContext $webOrganizationContext,
+        RecordAuditLog $auditLog,
+    ): RedirectResponse {
+        $membership = $webOrganizationContext->membership($request);
+        abort_unless($membership, HttpResponse::HTTP_NOT_FOUND);
+        abort_unless($contract->organization_id === $membership->organization_id, HttpResponse::HTTP_NOT_FOUND);
+        Gate::authorize('update', $contract);
+
+        if (! in_array($contract->status, [Contract::STATUS_DRAFT, Contract::STATUS_ACTIVE], true)) {
+            return back()->with('error', 'Só contratos em rascunho ou ativos podem ser editados.');
+        }
+
+        $data = $request->validated();
+
+        // The start date is part of the billing schedule: freeze it once active.
+        if ($contract->status === Contract::STATUS_ACTIVE) {
+            unset($data['starts_at']);
+        }
+
+        DB::transaction(function () use ($contract, $data): void {
+            $contract->update($data);
+
+            $contract->receivableRecurrence?->update([
+                'amount_cents' => (int) $contract->amount_cents,
+                'end_date' => $contract->ends_at?->toDateString(),
+            ]);
+        });
+
+        $auditLog->execute('web.contract.updated', $request->user(), $membership->organization, $contract, request: $request);
+
+        return redirect()->route('contracts.show', $contract)->with('status', 'Contrato atualizado.');
+    }
+
     private function summary(Contract $contract): array
     {
         return [

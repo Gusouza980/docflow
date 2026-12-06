@@ -10,7 +10,9 @@ use App\Http\Requests\Web\ConvertLeadRequest;
 use App\Http\Requests\Web\StoreLeadActivityRequest;
 use App\Http\Requests\Web\StoreLeadRequest;
 use App\Http\Requests\Web\StoreProposalRequest;
+use App\Http\Requests\Web\UpdateLeadRequest;
 use App\Http\Requests\Web\UpdateLeadStageRequest;
+use App\Http\Requests\Web\UpdateProposalRequest;
 use App\Http\Requests\Web\UpdateProposalStatusRequest;
 use App\Models\Contract;
 use App\Models\Lead;
@@ -357,6 +359,67 @@ class LeadController extends Controller
     /**
      * @return array<string, mixed>
      */
+    public function update(
+        UpdateLeadRequest $request,
+        Lead $lead,
+        WebOrganizationContext $webOrganizationContext,
+        PlanLimitChecker $planLimitChecker,
+    ): RedirectResponse {
+        $membership = $webOrganizationContext->membership($request);
+        abort_unless($membership, HttpResponse::HTTP_NOT_FOUND);
+        $planLimitChecker->assertFeature($membership->organization, 'crm');
+        abort_unless($lead->organization_id === $membership->organization_id, HttpResponse::HTTP_NOT_FOUND);
+        abort_unless($this->canManageCrm($membership), HttpResponse::HTTP_FORBIDDEN);
+
+        $lead->update($request->validated());
+
+        return redirect()->route('leads.show', $lead)->with('status', 'Lead atualizado.');
+    }
+
+    public function destroy(
+        Request $request,
+        Lead $lead,
+        WebOrganizationContext $webOrganizationContext,
+        PlanLimitChecker $planLimitChecker,
+    ): RedirectResponse {
+        $membership = $webOrganizationContext->membership($request);
+        abort_unless($membership, HttpResponse::HTTP_NOT_FOUND);
+        $planLimitChecker->assertFeature($membership->organization, 'crm');
+        abort_unless($lead->organization_id === $membership->organization_id, HttpResponse::HTTP_NOT_FOUND);
+        abort_unless($this->canManageCrm($membership), HttpResponse::HTTP_FORBIDDEN);
+
+        if ($lead->converted_at !== null) {
+            return back()->with('error', 'Este lead já virou cliente e não pode ser excluído.');
+        }
+
+        $lead->delete();
+
+        return redirect()->route('leads.index')->with('status', 'Lead excluído.');
+    }
+
+    public function updateProposal(
+        UpdateProposalRequest $request,
+        Lead $lead,
+        Proposal $proposal,
+        WebOrganizationContext $webOrganizationContext,
+        PlanLimitChecker $planLimitChecker,
+    ): RedirectResponse {
+        $membership = $webOrganizationContext->membership($request);
+        abort_unless($membership, HttpResponse::HTTP_NOT_FOUND);
+        $planLimitChecker->assertFeature($membership->organization, 'crm');
+        abort_unless($lead->organization_id === $membership->organization_id, HttpResponse::HTTP_NOT_FOUND);
+        abort_unless($proposal->lead_id === $lead->id, HttpResponse::HTTP_NOT_FOUND);
+        abort_unless($this->canManageCrm($membership), HttpResponse::HTTP_FORBIDDEN);
+
+        if (! in_array($proposal->status, [Proposal::STATUS_DRAFT, Proposal::STATUS_SENT], true)) {
+            return back()->with('error', 'Propostas aceitas ou recusadas não podem ser editadas.');
+        }
+
+        $proposal->update($request->validated());
+
+        return back()->with('status', 'Proposta atualizada.');
+    }
+
     private function leadSummary(Lead $lead): array
     {
         return [

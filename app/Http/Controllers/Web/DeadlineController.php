@@ -144,6 +144,22 @@ class DeadlineController extends Controller
         return redirect()->route('deadlines.index')->with('status', 'Prazo concluído.');
     }
 
+    public function cancel(Deadline $deadline, Request $request, WebOrganizationContext $webOrganizationContext, RecordAuditLog $auditLog): RedirectResponse
+    {
+        $membership = $webOrganizationContext->membership($request);
+        abort_unless($membership, HttpResponse::HTTP_NOT_FOUND);
+        $this->authorizeDeadline('update', $deadline, $membership);
+
+        if (in_array($deadline->status, [Deadline::STATUS_COMPLETED, Deadline::STATUS_CANCELLED], true)) {
+            return redirect()->route('deadlines.index')->with('error', 'Este prazo já foi encerrado.');
+        }
+
+        $deadline->update(['status' => Deadline::STATUS_CANCELLED]);
+        $auditLog->execute('web.deadline.cancelled', $request->user(), $deadline->organization, $deadline, request: $request);
+
+        return redirect()->route('deadlines.index')->with('status', 'Prazo cancelado.');
+    }
+
     private function deadlineQuery(Request $request, OrganizationMember $membership): Builder
     {
         return Deadline::query()

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\PayableFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Payable extends Model
 {
-    /** @use HasFactory<\Database\Factories\PayableFactory> */
+    /** @use HasFactory<PayableFactory> */
     use HasFactory, SoftDeletes;
 
     public const STATUS_OPEN = 'open';
@@ -18,6 +19,8 @@ class Payable extends Model
     public const STATUS_PARTIAL = 'partial';
 
     public const STATUS_PAID = 'paid';
+
+    public const STATUS_CANCELLED = 'cancelled';
 
     protected $fillable = [
         'organization_id',

@@ -173,6 +173,19 @@ class DocumentController extends Controller
         return $this->fileResponse($document, $request, $webOrganizationContext, $auditLog, 'download');
     }
 
+    public function destroy(Document $document, Request $request, WebOrganizationContext $webOrganizationContext, RecordAuditLog $auditLog): RedirectResponse
+    {
+        $membership = $webOrganizationContext->membership($request);
+
+        abort_unless($membership, HttpResponse::HTTP_NOT_FOUND);
+        $this->authorizeDocument('delete', $document, $membership);
+
+        $auditLog->execute('web.document.deleted', $request->user(), $document->organization, $document, ['title' => $document->title], $request);
+        $document->delete();
+
+        return redirect()->route('documents.index')->with('status', 'Documento removido. Os arquivos continuam preservados.');
+    }
+
     private function documentQuery(Request $request, OrganizationMember $membership): Builder
     {
         return Document::query()
