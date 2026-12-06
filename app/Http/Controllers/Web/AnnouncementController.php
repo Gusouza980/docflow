@@ -37,7 +37,7 @@ class AnnouncementController extends Controller
         return Inertia::render('Announcements/Index', [
             'announcements' => $announcements->map(fn (Announcement $announcement): array => $this->announcementSummary($announcement))->values(),
             'options' => [
-                'clients' => Client::query()
+                'clients' => Client::query()->accessibleBy($membership)
                     ->whereBelongsTo($membership->organization)
                     ->orderBy('display_name')
                     ->get(['id', 'display_name'])

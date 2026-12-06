@@ -40,13 +40,7 @@ class SearchController extends Controller
                 $query->where('display_name', 'like', "%{$term}%")
                     ->orWhere('document_number', 'like', "%{$term}%");
             })
-            ->when(! $membership->isAdmin() && ! $membership->isManager(), function (Builder $query) use ($membership): void {
-                $query->where(function (Builder $query) use ($membership): void {
-                    $query->where('access_policy', Client::ACCESS_ALL_MEMBERS)
-                        ->orWhereHas('responsibles', fn (Builder $query) => $query->whereKey($membership->id))
-                        ->orWhereHas('accessMembers', fn (Builder $query) => $query->whereKey($membership->id));
-                });
-            })
+            ->accessibleBy($membership)
             ->orderBy('display_name')
             ->limit(20)
             ->get()
@@ -66,16 +60,7 @@ class SearchController extends Controller
         return Task::query()
             ->whereBelongsTo($membership->organization)
             ->where('title', 'like', "%{$term}%")
-            ->when(! $membership->isAdmin() && ! $membership->isManager(), function (Builder $query) use ($membership): void {
-                $query->where(function (Builder $query) use ($membership): void {
-                    $query->whereNull('client_id')
-                        ->orWhereHas('client', function (Builder $query) use ($membership): void {
-                            $query->where('access_policy', Client::ACCESS_ALL_MEMBERS)
-                                ->orWhereHas('responsibles', fn (Builder $query) => $query->whereKey($membership->id))
-                                ->orWhereHas('accessMembers', fn (Builder $query) => $query->whereKey($membership->id));
-                        });
-                });
-            })
+            ->visibleThroughClient($membership)
             ->orderBy('title')
             ->limit(20)
             ->get()

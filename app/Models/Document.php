@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Enums\DocumentSensitivity;
 use App\Enums\DocumentVisibility;
+use App\Models\Concerns\VisibleThroughClient;
 use Database\Factories\DocumentFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,7 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Document extends Model
 {
     /** @use HasFactory<DocumentFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, VisibleThroughClient;
 
     public const STATUS_RECEIVED = 'received';
 
@@ -99,5 +101,22 @@ class Document extends Model
     public function requestItems(): HasMany
     {
         return $this->hasMany(DocumentRequestItem::class);
+    }
+
+    /**
+     * Confidential documents are for managers only; the rest follows client access.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeVisibleTo(Builder $query, ?OrganizationMember $member): Builder
+    {
+        if ($member?->isAdmin() || $member?->isManager()) {
+            return $query;
+        }
+
+        return $query
+            ->where('visibility', '!=', DocumentVisibility::Confidential)
+            ->visibleThroughClient($member);
     }
 }

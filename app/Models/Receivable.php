@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\VisibleThroughClient;
 use Database\Factories\ReceivableFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Receivable extends Model
 {
     /** @use HasFactory<ReceivableFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, VisibleThroughClient;
 
     public const STATUS_OPEN = 'open';
 

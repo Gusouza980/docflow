@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ClientPriority;
 use Database\Factories\ClientFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -110,6 +111,40 @@ class Client extends Model
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(ClientTag::class, 'client_tag')->withTimestamps();
+    }
+
+    /**
+     * The single definition of "which clients may this member open".
+     *
+     * - admins and managers: every client of the organization
+     * - everyone else: clients open to all members, plus those they are
+     *   responsible for or were explicitly granted access to
+     *
+     * Every listing, search, dashboard and option list must go through this scope.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeAccessibleBy(Builder $query, ?OrganizationMember $member): Builder
+    {
+        if ($member === null) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        if ($member->isAdmin() || $member->isManager()) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $scoped) use ($member): void {
+            $scoped->where('access_policy', self::ACCESS_ALL_MEMBERS)
+                ->orWhereHas('responsibles', fn (Builder $responsibles) => $responsibles->whereKey($member->id))
+                ->orWhereHas('accessMembers', fn (Builder $granted) => $granted->whereKey($member->id));
+        });
+    }
+
+    public function isAccessibleBy(OrganizationMember $member): bool
+    {
+        return static::query()->whereKey($this->getKey())->accessibleBy($member)->exists();
     }
 
     public function responsibles(): BelongsToMany

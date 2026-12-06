@@ -464,13 +464,7 @@ class ClientController extends Controller
             ->when($request->string('type')->toString(), fn ($query, string $type) => $query->where('type', $type))
             ->when($request->string('risk_level')->toString(), fn ($query, string $riskLevel) => $query->where('risk_level', $riskLevel))
             ->when($request->integer('responsible_member_id'), fn ($query, int $memberId) => $query->whereHas('responsibles', fn ($query) => $query->whereKey($memberId)))
-            ->when(! $membership->isAdmin() && ! $membership->isManager(), function ($query) use ($membership): void {
-                $query->where(function ($query) use ($membership): void {
-                    $query->where('access_policy', Client::ACCESS_ALL_MEMBERS)
-                        ->orWhereHas('responsibles', fn ($query) => $query->whereKey($membership->id))
-                        ->orWhereHas('accessMembers', fn ($query) => $query->whereKey($membership->id));
-                });
-            });
+            ->accessibleBy($membership);
     }
 
     /**

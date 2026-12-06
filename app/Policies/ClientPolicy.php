@@ -78,15 +78,6 @@ class ClientPolicy
             return false;
         }
 
-        if ($membership->isAdmin() || $membership->isManager()) {
-            return true;
-        }
-
-        if ($client->access_policy === Client::ACCESS_ALL_MEMBERS) {
-            return true;
-        }
-
-        return $client->responsibles()->whereKey($membership->id)->exists()
-            || $client->accessMembers()->whereKey($membership->id)->exists();
+        return $client->isAccessibleBy($membership);
     }
 }

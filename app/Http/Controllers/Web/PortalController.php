@@ -41,7 +41,7 @@ class PortalController extends Controller
             return redirect()->route('organizations.index')->with('error', 'Selecione uma organização para gerenciar o portal.');
         }
 
-        $clients = Client::query()
+        $clients = Client::query()->accessibleBy($membership)
             ->whereBelongsTo($membership->organization)
             ->orderBy('display_name')
             ->get(['id', 'display_name']);

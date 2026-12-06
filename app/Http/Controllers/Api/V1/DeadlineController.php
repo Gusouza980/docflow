@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api\V1;
 use App\Actions\Organizations\RecordAuditLog;
 use App\Enums\TaskPriority;
 use App\Http\Controllers\Controller;
-use App\Models\Client;
 use App\Models\Deadline;
 use App\Models\InternalReminder;
 use App\Models\OrganizationMember;
@@ -29,16 +28,7 @@ class DeadlineController extends Controller
             ->when($request->integer('assigned_to_member_id'), fn ($query, int $memberId) => $query->where('assigned_to_member_id', $memberId))
             ->when($request->string('status')->toString(), fn ($query, string $status) => $query->where('status', $status))
             ->when($request->boolean('overdue'), fn ($query) => $query->whereDate('due_at', '<', now()->toDateString())->where('status', '!=', Deadline::STATUS_COMPLETED))
-            ->when(! $membership?->isAdmin() && ! $membership?->isManager(), function ($query) use ($membership): void {
-                $query->where(function ($query) use ($membership): void {
-                    $query->whereNull('client_id')
-                        ->orWhereHas('client', function ($query) use ($membership): void {
-                            $query->where('access_policy', Client::ACCESS_ALL_MEMBERS)
-                                ->orWhereHas('responsibles', fn ($query) => $query->whereKey($membership->id))
-                                ->orWhereHas('accessMembers', fn ($query) => $query->whereKey($membership->id));
-                        });
-                });
-            })
+            ->visibleThroughClient($membership)
             ->orderBy('due_at')
             ->paginate($request->integer('per_page', 15));
 

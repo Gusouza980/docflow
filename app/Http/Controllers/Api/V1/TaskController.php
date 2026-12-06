@@ -31,16 +31,7 @@ class TaskController extends Controller
             ->when($request->string('priority')->toString(), fn ($query, string $priority) => $query->where('priority', $priority))
             ->when($request->boolean('overdue'), fn ($query) => $query->whereDate('due_at', '<', now()->toDateString())->whereNotIn('status', [Task::STATUS_COMPLETED, Task::STATUS_CANCELLED]))
             ->when($request->boolean('critical'), fn ($query) => $query->where('priority', TaskPriority::Critical))
-            ->when(! $membership?->isAdmin() && ! $membership?->isManager(), function ($query) use ($membership): void {
-                $query->where(function ($query) use ($membership): void {
-                    $query->whereNull('client_id')
-                        ->orWhereHas('client', function ($query) use ($membership): void {
-                            $query->where('access_policy', Client::ACCESS_ALL_MEMBERS)
-                                ->orWhereHas('responsibles', fn ($query) => $query->whereKey($membership->id))
-                                ->orWhereHas('accessMembers', fn ($query) => $query->whereKey($membership->id));
-                        });
-                });
-            })
+            ->visibleThroughClient($membership)
             ->orderBy('due_at')
             ->paginate($request->integer('per_page', 15));
 
@@ -160,16 +151,7 @@ class TaskController extends Controller
         $member = OrganizationMember::findOrFail($memberId);
         $client = Client::findOrFail($clientId);
 
-        if ($client->access_policy === Client::ACCESS_ALL_MEMBERS) {
-            return;
-        }
-
-        $hasAccess = $client->responsibles()->whereKey($member->id)->exists()
-            || $client->accessMembers()->whereKey($member->id)->exists()
-            || $member->isAdmin()
-            || $member->isManager();
-
-        abort_unless($hasAccess, Response::HTTP_UNPROCESSABLE_ENTITY, 'Assigned member does not have access to the client.');
+        abort_unless($client->isAccessibleBy($member), Response::HTTP_UNPROCESSABLE_ENTITY, 'Assigned member does not have access to the client.');
     }
 
     private function createReminder(Task $task, string $type, int $userId, int $organizationId, mixed $remindAt): void

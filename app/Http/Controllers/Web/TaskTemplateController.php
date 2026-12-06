@@ -172,7 +172,7 @@ class TaskTemplateController extends Controller
     private function options(OrganizationMember $membership): array
     {
         return [
-            'clients' => Client::query()
+            'clients' => Client::query()->accessibleBy($membership)
                 ->whereBelongsTo($membership->organization)
                 ->orderBy('display_name')
                 ->get(['id', 'display_name'])

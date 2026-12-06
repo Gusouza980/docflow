@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\TaskPriority;
+use App\Models\Concerns\VisibleThroughClient;
 use Database\Factories\DeadlineFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Deadline extends Model
 {
     /** @use HasFactory<DeadlineFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, VisibleThroughClient;
 
     public const STATUS_PENDING = 'pending';
 

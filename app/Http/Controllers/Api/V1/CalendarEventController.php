@@ -7,7 +7,6 @@ use App\Enums\CalendarEventType;
 use App\Enums\TaskPriority;
 use App\Http\Controllers\Controller;
 use App\Models\CalendarEvent;
-use App\Models\Client;
 use App\Models\InternalReminder;
 use App\Models\OrganizationMember;
 use App\Models\Task;
@@ -32,16 +31,7 @@ class CalendarEventController extends Controller
             ->when($request->date('to'), fn ($query, $to) => $query->where('starts_at', '<=', $to))
             ->when($request->string('type')->toString(), fn ($query, string $type) => $query->where('type', $type))
             ->when($request->integer('client_id'), fn ($query, int $clientId) => $query->where('client_id', $clientId))
-            ->when(! $membership?->isAdmin() && ! $membership?->isManager(), function ($query) use ($membership): void {
-                $query->where(function ($query) use ($membership): void {
-                    $query->whereNull('client_id')
-                        ->orWhereHas('client', function ($query) use ($membership): void {
-                            $query->where('access_policy', Client::ACCESS_ALL_MEMBERS)
-                                ->orWhereHas('responsibles', fn ($query) => $query->whereKey($membership->id))
-                                ->orWhereHas('accessMembers', fn ($query) => $query->whereKey($membership->id));
-                        });
-                });
-            })
+            ->visibleThroughClient($membership)
             ->orderBy('starts_at')
             ->paginate($request->integer('per_page', 50));
 

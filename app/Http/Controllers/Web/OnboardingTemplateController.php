@@ -56,7 +56,7 @@ class OnboardingTemplateController extends Controller
                 ]),
             ]);
 
-        $clients = Client::query()
+        $clients = Client::query()->accessibleBy($membership)
             ->where('organization_id', $membership->organization_id)
             ->orderBy('display_name')
             ->limit(200)

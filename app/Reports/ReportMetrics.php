@@ -437,13 +437,7 @@ class ReportMetrics
     {
         return Client::query()
             ->whereBelongsTo($membership->organization)
-            ->when(! $membership->isAdmin() && ! $membership->isManager(), function (Builder $query) use ($membership): void {
-                $query->where(function (Builder $query) use ($membership): void {
-                    $query->where('access_policy', Client::ACCESS_ALL_MEMBERS)
-                        ->orWhereHas('responsibles', fn (Builder $query) => $query->whereKey($membership->id))
-                        ->orWhereHas('accessMembers', fn (Builder $query) => $query->whereKey($membership->id));
-                });
-            });
+            ->accessibleBy($membership);
     }
 
     /**

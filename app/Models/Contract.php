@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\VisibleThroughClient;
 use Database\Factories\ContractFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Contract extends Model
 {
     /** @use HasFactory<ContractFactory> */
-    use HasFactory;
+    use HasFactory, VisibleThroughClient;
 
     public const STATUS_DRAFT = 'draft';
 

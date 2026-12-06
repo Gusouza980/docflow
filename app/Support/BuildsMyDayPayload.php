@@ -233,11 +233,7 @@ class BuildsMyDayPayload
 
         $clientIds = Client::query()
             ->where('organization_id', $membership->organization_id)
-            ->where(function ($clients) use ($membership): void {
-                $clients->where('access_policy', Client::ACCESS_ALL_MEMBERS)
-                    ->orWhereHas('responsibles', fn ($query) => $query->whereKey($membership->id))
-                    ->orWhereHas('accessMembers', fn ($query) => $query->whereKey($membership->id));
-            })
+            ->accessibleBy($membership)
             ->pluck('id');
 
         if (! $allowMissingClient) {

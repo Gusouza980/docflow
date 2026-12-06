@@ -15,13 +15,7 @@ class DashboardController extends Controller
         $membership = $organizationContext->membership();
         $baseQuery = Client::query()
             ->whereBelongsTo($organizationContext->organization())
-            ->when(! $membership?->isAdmin() && ! $membership?->isManager(), function ($query) use ($membership): void {
-                $query->where(function ($query) use ($membership): void {
-                    $query->where('access_policy', Client::ACCESS_ALL_MEMBERS)
-                        ->orWhereHas('responsibles', fn ($query) => $query->whereKey($membership->id))
-                        ->orWhereHas('accessMembers', fn ($query) => $query->whereKey($membership->id));
-                });
-            });
+            ->accessibleBy($membership);
 
         $overview = $reportMetrics->overview($membership);
 

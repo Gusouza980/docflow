@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CalendarEventType;
+use App\Models\Concerns\VisibleThroughClient;
 use Database\Factories\CalendarEventFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class CalendarEvent extends Model
 {
     /** @use HasFactory<CalendarEventFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, VisibleThroughClient;
 
     public const STATUS_SCHEDULED = 'scheduled';
 

@@ -128,15 +128,6 @@ class TaskTemplateController extends Controller
         $member = OrganizationMember::findOrFail($memberId);
         $client = Client::findOrFail($clientId);
 
-        if ($client->access_policy === Client::ACCESS_ALL_MEMBERS) {
-            return;
-        }
-
-        $hasAccess = $client->responsibles()->whereKey($member->id)->exists()
-            || $client->accessMembers()->whereKey($member->id)->exists()
-            || $member->isAdmin()
-            || $member->isManager();
-
-        abort_unless($hasAccess, Response::HTTP_UNPROCESSABLE_ENTITY, 'Assigned member does not have access to the client.');
+        abort_unless($client->isAccessibleBy($member), Response::HTTP_UNPROCESSABLE_ENTITY, 'Assigned member does not have access to the client.');
     }
 }

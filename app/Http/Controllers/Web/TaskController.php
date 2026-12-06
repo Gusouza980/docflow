@@ -173,16 +173,7 @@ class TaskController extends Controller
             ->when($request->string('priority')->toString(), fn (Builder $query, string $priority) => $query->where('priority', $priority))
             ->when($request->string('flag')->toString() === 'overdue', fn (Builder $query) => $query->whereDate('due_at', '<', now()->toDateString())->whereNotIn('status', [Task::STATUS_COMPLETED, Task::STATUS_CANCELLED]))
             ->when($request->string('flag')->toString() === 'critical', fn (Builder $query) => $query->where('priority', TaskPriority::Critical))
-            ->when(! $membership->isAdmin() && ! $membership->isManager(), function (Builder $query) use ($membership): void {
-                $query->where(function (Builder $query) use ($membership): void {
-                    $query->whereNull('client_id')
-                        ->orWhereHas('client', function (Builder $query) use ($membership): void {
-                            $query->where('access_policy', Client::ACCESS_ALL_MEMBERS)
-                                ->orWhereHas('responsibles', fn (Builder $query) => $query->whereKey($membership->id))
-                                ->orWhereHas('accessMembers', fn (Builder $query) => $query->whereKey($membership->id));
-                        });
-                });
-            });
+            ->visibleThroughClient($membership);
     }
 
     private function taskSummary(Task $task): array
@@ -223,7 +214,7 @@ class TaskController extends Controller
     private function options(OrganizationMember $membership): array
     {
         return [
-            'clients' => Client::query()
+            'clients' => Client::query()->accessibleBy($membership)
                 ->whereBelongsTo($membership->organization)
                 ->orderBy('display_name')
                 ->get(['id', 'display_name'])
@@ -249,16 +240,7 @@ class TaskController extends Controller
         $member = OrganizationMember::findOrFail($memberId);
         $client = Client::findOrFail($clientId);
 
-        if ($client->access_policy === Client::ACCESS_ALL_MEMBERS) {
-            return;
-        }
-
-        $hasAccess = $client->responsibles()->whereKey($member->id)->exists()
-            || $client->accessMembers()->whereKey($member->id)->exists()
-            || $member->isAdmin()
-            || $member->isManager();
-
-        abort_unless($hasAccess, HttpResponse::HTTP_UNPROCESSABLE_ENTITY, 'Responsável não tem acesso ao cliente.');
+        abort_unless($client->isAccessibleBy($member), HttpResponse::HTTP_UNPROCESSABLE_ENTITY, 'Responsável não tem acesso ao cliente.');
     }
 
     private function createReminder(Task $task, int $userId): void

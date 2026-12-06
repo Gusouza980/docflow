@@ -77,13 +77,7 @@ class MessageBatchController extends Controller
                     ]),
                 'clients' => Client::query()
                     ->where('organization_id', $membership->organization_id)
-                    ->when(! $membership->isAdmin() && ! $membership->isManager(), function ($query) use ($membership): void {
-                        $query->where(function ($query) use ($membership): void {
-                            $query->where('access_policy', Client::ACCESS_ALL_MEMBERS)
-                                ->orWhereHas('responsibles', fn ($query) => $query->whereKey($membership->id))
-                                ->orWhereHas('accessMembers', fn ($query) => $query->whereKey($membership->id));
-                        });
-                    })
+                    ->accessibleBy($membership)
                     ->orderBy('display_name')
                     ->get(['id', 'display_name'])
                     ->map(fn (Client $client): array => [

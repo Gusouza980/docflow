@@ -168,16 +168,7 @@ class DeadlineController extends Controller
             ->when($request->integer('assigned_to_member_id'), fn (Builder $query, int $memberId) => $query->where('assigned_to_member_id', $memberId))
             ->when($request->string('status')->toString(), fn (Builder $query, string $status) => $query->where('status', $status))
             ->when($request->boolean('overdue'), fn (Builder $query) => $query->whereDate('due_at', '<', now()->toDateString())->where('status', '!=', Deadline::STATUS_COMPLETED))
-            ->when(! $membership->isAdmin() && ! $membership->isManager(), function (Builder $query) use ($membership): void {
-                $query->where(function (Builder $query) use ($membership): void {
-                    $query->whereNull('client_id')
-                        ->orWhereHas('client', function (Builder $query) use ($membership): void {
-                            $query->where('access_policy', Client::ACCESS_ALL_MEMBERS)
-                                ->orWhereHas('responsibles', fn (Builder $query) => $query->whereKey($membership->id))
-                                ->orWhereHas('accessMembers', fn (Builder $query) => $query->whereKey($membership->id));
-                        });
-                });
-            });
+            ->visibleThroughClient($membership);
     }
 
     private function deadlineSummary(Deadline $deadline): array
@@ -201,7 +192,7 @@ class DeadlineController extends Controller
     private function options(OrganizationMember $membership): array
     {
         return [
-            'clients' => Client::query()->whereBelongsTo($membership->organization)->orderBy('display_name')->get(['id', 'display_name'])->map(fn (Client $client): array => ['value' => $client->id, 'label' => $client->display_name])->values(),
+            'clients' => Client::query()->accessibleBy($membership)->whereBelongsTo($membership->organization)->orderBy('display_name')->get(['id', 'display_name'])->map(fn (Client $client): array => ['value' => $client->id, 'label' => $client->display_name])->values(),
             'members' => OrganizationMember::query()->with('user')->whereBelongsTo($membership->organization)->where('status', OrganizationMember::STATUS_ACTIVE)->get()->map(fn (OrganizationMember $member): array => ['value' => $member->id, 'label' => $member->user?->name ?? "Membro #{$member->id}"])->values(),
             'urgencies' => TaskPriority::options(),
         ];

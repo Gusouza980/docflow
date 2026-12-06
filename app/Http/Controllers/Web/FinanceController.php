@@ -534,7 +534,7 @@ class FinanceController extends Controller
     private function options(OrganizationMember $membership): array
     {
         return [
-            'clients' => Client::query()->whereBelongsTo($membership->organization)->orderBy('display_name')->get(['id', 'display_name'])->map(fn (Client $client): array => ['value' => $client->id, 'label' => $client->display_name])->values(),
+            'clients' => Client::query()->accessibleBy($membership)->whereBelongsTo($membership->organization)->orderBy('display_name')->get(['id', 'display_name'])->map(fn (Client $client): array => ['value' => $client->id, 'label' => $client->display_name])->values(),
             'categories' => FinancialCategory::query()->whereBelongsTo($membership->organization)->where('is_active', true)->orderBy('name')->get(['id', 'name', 'type'])->map(fn (FinancialCategory $category): array => ['value' => $category->id, 'label' => "{$category->name} ({$category->type})", 'type' => $category->type])->values(),
         ];
     }

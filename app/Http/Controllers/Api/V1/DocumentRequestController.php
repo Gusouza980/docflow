@@ -31,13 +31,7 @@ class DocumentRequestController extends Controller
             ->when($request->integer('client_id'), fn ($query, int $clientId) => $query->where('client_id', $clientId))
             ->when($request->string('status')->toString(), fn ($query, string $status) => $query->where('status', $status))
             ->when($request->boolean('overdue'), fn ($query) => $query->whereDate('due_at', '<', now()->toDateString())->where('status', DocumentRequest::STATUS_PENDING))
-            ->when(! $membership?->isAdmin() && ! $membership?->isManager(), function ($query) use ($membership): void {
-                $query->whereHas('client', function ($query) use ($membership): void {
-                    $query->where('access_policy', Client::ACCESS_ALL_MEMBERS)
-                        ->orWhereHas('responsibles', fn ($query) => $query->whereKey($membership->id))
-                        ->orWhereHas('accessMembers', fn ($query) => $query->whereKey($membership->id));
-                });
-            })
+            ->visibleThroughClient($membership, allowMissingClient: false)
             ->latest()
             ->paginate($request->integer('per_page', 15));
 

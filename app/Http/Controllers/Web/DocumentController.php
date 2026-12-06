@@ -197,17 +197,7 @@ class DocumentController extends Controller
             ->when($request->string('date_filter')->toString() === 'expired', fn (Builder $query) => $query->whereDate('expires_at', '<', now()->toDateString()))
             ->when($request->string('date_filter')->toString() === 'expiring_soon', fn (Builder $query) => $query->whereBetween('expires_at', [now()->toDateString(), now()->addDays(30)->toDateString()]))
             ->when($request->string('search')->toString(), fn (Builder $query, string $search) => $query->where('title', 'like', "%{$search}%"))
-            ->when(! $membership->isAdmin() && ! $membership->isManager(), function (Builder $query) use ($membership): void {
-                $query->where('visibility', '!=', DocumentVisibility::Confidential)
-                    ->where(function (Builder $query) use ($membership): void {
-                        $query->whereNull('client_id')
-                            ->orWhereHas('client', function (Builder $query) use ($membership): void {
-                                $query->where('access_policy', Client::ACCESS_ALL_MEMBERS)
-                                    ->orWhereHas('responsibles', fn (Builder $query) => $query->whereKey($membership->id))
-                                    ->orWhereHas('accessMembers', fn (Builder $query) => $query->whereKey($membership->id));
-                            });
-                    });
-            });
+            ->visibleTo($membership);
     }
 
     /**
@@ -287,7 +277,7 @@ class DocumentController extends Controller
     private function options(OrganizationMember $membership): array
     {
         return [
-            'clients' => Client::query()
+            'clients' => Client::query()->accessibleBy($membership)
                 ->whereBelongsTo($membership->organization)
                 ->orderBy('display_name')
                 ->get(['id', 'display_name'])

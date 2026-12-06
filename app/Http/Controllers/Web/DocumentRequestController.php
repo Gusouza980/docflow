@@ -146,13 +146,7 @@ class DocumentRequestController extends Controller
             ->when($request->integer('client_id'), fn (Builder $query, int $clientId) => $query->where('client_id', $clientId))
             ->when($request->string('status')->toString(), fn (Builder $query, string $status) => $query->where('status', $status))
             ->when($request->boolean('overdue'), fn (Builder $query) => $query->whereDate('due_at', '<', now()->toDateString())->where('status', DocumentRequest::STATUS_PENDING))
-            ->when(! $membership->isAdmin() && ! $membership->isManager(), function (Builder $query) use ($membership): void {
-                $query->whereHas('client', function (Builder $query) use ($membership): void {
-                    $query->where('access_policy', Client::ACCESS_ALL_MEMBERS)
-                        ->orWhereHas('responsibles', fn (Builder $query) => $query->whereKey($membership->id))
-                        ->orWhereHas('accessMembers', fn (Builder $query) => $query->whereKey($membership->id));
-                });
-            });
+            ->visibleThroughClient($membership, allowMissingClient: false);
     }
 
     /**
@@ -207,7 +201,7 @@ class DocumentRequestController extends Controller
     private function options(OrganizationMember $membership): array
     {
         return [
-            'clients' => Client::query()
+            'clients' => Client::query()->accessibleBy($membership)
                 ->whereBelongsTo($membership->organization)
                 ->orderBy('display_name')
                 ->get(['id', 'display_name'])

@@ -190,16 +190,7 @@ class CalendarEventController extends Controller
             ->when($request->date('to'), fn (Builder $query, $to) => $query->where('starts_at', '<=', $to))
             ->when($request->string('type')->toString(), fn (Builder $query, string $type) => $query->where('type', $type))
             ->when($request->integer('client_id'), fn (Builder $query, int $clientId) => $query->where('client_id', $clientId))
-            ->when(! $membership->isAdmin() && ! $membership->isManager(), function (Builder $query) use ($membership): void {
-                $query->where(function (Builder $query) use ($membership): void {
-                    $query->whereNull('client_id')
-                        ->orWhereHas('client', function (Builder $query) use ($membership): void {
-                            $query->where('access_policy', Client::ACCESS_ALL_MEMBERS)
-                                ->orWhereHas('responsibles', fn (Builder $query) => $query->whereKey($membership->id))
-                                ->orWhereHas('accessMembers', fn (Builder $query) => $query->whereKey($membership->id));
-                        });
-                });
-            });
+            ->visibleThroughClient($membership);
     }
 
     private function eventSummary(CalendarEvent $event): array
@@ -228,7 +219,7 @@ class CalendarEventController extends Controller
     private function options(OrganizationMember $membership): array
     {
         return [
-            'clients' => Client::query()->whereBelongsTo($membership->organization)->orderBy('display_name')->get(['id', 'display_name'])->map(fn (Client $client): array => ['value' => $client->id, 'label' => $client->display_name])->values(),
+            'clients' => Client::query()->accessibleBy($membership)->whereBelongsTo($membership->organization)->orderBy('display_name')->get(['id', 'display_name'])->map(fn (Client $client): array => ['value' => $client->id, 'label' => $client->display_name])->values(),
             'members' => OrganizationMember::query()->with('user')->whereBelongsTo($membership->organization)->where('status', OrganizationMember::STATUS_ACTIVE)->get()->map(fn (OrganizationMember $member): array => ['value' => $member->id, 'label' => $member->user?->name ?? "Membro #{$member->id}"])->values(),
             'types' => CalendarEventType::options(),
         ];

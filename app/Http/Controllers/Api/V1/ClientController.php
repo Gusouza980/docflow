@@ -43,13 +43,7 @@ class ClientController extends Controller
             ->when($request->string('status')->toString(), fn ($query, string $status) => $query->where('status', $status))
             ->when($request->string('type')->toString(), fn ($query, string $type) => $query->where('type', $type))
             ->when($request->integer('responsible_member_id'), fn ($query, int $memberId) => $query->whereHas('responsibles', fn ($query) => $query->whereKey($memberId)))
-            ->when(! $membership?->isAdmin() && ! $membership?->isManager(), function ($query) use ($membership): void {
-                $query->where(function ($query) use ($membership): void {
-                    $query->where('access_policy', Client::ACCESS_ALL_MEMBERS)
-                        ->orWhereHas('responsibles', fn ($query) => $query->whereKey($membership->id))
-                        ->orWhereHas('accessMembers', fn ($query) => $query->whereKey($membership->id));
-                });
-            })
+            ->accessibleBy($membership)
             ->latest()
             ->paginate($request->integer('per_page', 15));
 
