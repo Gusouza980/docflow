@@ -432,13 +432,15 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/auth/forgot-password', [PasswordResetController::class, 'store'])->middleware('throttle:login');
     Route::post('/auth/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:login');
 
-    Route::get('/portal/me', [PortalApiController::class, 'me']);
-    Route::get('/portal/dashboard', [PortalApiController::class, 'dashboard']);
-    Route::get('/portal/document-requests', [PortalApiController::class, 'documentRequests']);
-    Route::get('/portal/receivables', [PortalApiController::class, 'receivables']);
-    Route::get('/portal/tickets', [PortalApiController::class, 'tickets']);
-    Route::post('/portal/tickets', [PortalApiController::class, 'storeTicket']);
-    Route::get('/portal/announcements', [PortalApiController::class, 'announcements']);
+    Route::middleware('throttle:portal-api')->group(function (): void {
+        Route::get('/portal/me', [PortalApiController::class, 'me']);
+        Route::get('/portal/dashboard', [PortalApiController::class, 'dashboard']);
+        Route::get('/portal/document-requests', [PortalApiController::class, 'documentRequests']);
+        Route::get('/portal/receivables', [PortalApiController::class, 'receivables']);
+        Route::get('/portal/tickets', [PortalApiController::class, 'tickets']);
+        Route::post('/portal/tickets', [PortalApiController::class, 'storeTicket'])->middleware('throttle:portal-write');
+        Route::get('/portal/announcements', [PortalApiController::class, 'announcements']);
+    });
 
     Route::middleware(['auth:sanctum', 'reject.platform.admin.api'])->group(function (): void {
         Route::get('/auth/me', [AuthenticatedSessionController::class, 'show']);

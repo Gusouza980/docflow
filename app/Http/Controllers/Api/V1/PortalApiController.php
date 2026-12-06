@@ -12,8 +12,10 @@ use App\Models\ClientPortalAccess;
 use App\Models\Receivable;
 use App\Models\Ticket;
 use App\Models\TicketMessage;
+use App\Support\Portal\PortalAccessGuard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Symfony\Component\HttpFoundation\Response;
 
 class PortalApiController extends Controller
@@ -43,7 +45,7 @@ class PortalApiController extends Controller
         ]);
     }
 
-    public function documentRequests(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function documentRequests(Request $request): AnonymousResourceCollection
     {
         $access = $this->access($request);
 
@@ -75,7 +77,7 @@ class PortalApiController extends Controller
         ]);
     }
 
-    public function tickets(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function tickets(Request $request): AnonymousResourceCollection
     {
         $access = $this->access($request);
 
@@ -107,7 +109,7 @@ class PortalApiController extends Controller
         return new TicketResource($ticket->load('messages'));
     }
 
-    public function announcements(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function announcements(Request $request): AnonymousResourceCollection
     {
         $access = $this->access($request);
 
@@ -131,7 +133,16 @@ class PortalApiController extends Controller
         $access = ClientPortalAccess::findUsableByToken($token);
         abort_unless($access, Response::HTTP_UNAUTHORIZED);
 
-        $access->update(['last_used_at' => now()]);
+        $guard = app(PortalAccessGuard::class);
+        $reason = $guard->denialReason($access);
+
+        if ($reason !== null) {
+            abort(Response::HTTP_FORBIDDEN, $guard->message($access, $reason));
+        }
+
+        if ($access->last_used_at === null || $access->last_used_at->lt(now()->subMinutes(5))) {
+            $access->forceFill(['last_used_at' => now()])->saveQuietly();
+        }
 
         return $access;
     }

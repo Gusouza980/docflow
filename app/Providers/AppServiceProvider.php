@@ -56,7 +56,28 @@ class AppServiceProvider extends ServiceProvider
         }
 
         RateLimiter::for('login', function (Request $request) {
-            return Limit::perMinute(5)->by($request->ip());
+            $email = mb_strtolower(trim((string) $request->input('email')));
+
+            return [
+                Limit::perMinute(5)->by('login:'.$request->ip().'|'.$email),
+                Limit::perMinute(30)->by('login-ip:'.$request->ip()),
+            ];
+        });
+
+        RateLimiter::for('api', function (Request $request) {
+            return Limit::perMinute(120)->by($request->user()?->getAuthIdentifier() ?: $request->ip());
+        });
+
+        RateLimiter::for('portal-api', function (Request $request) {
+            $token = (string) ($request->bearerToken() ?: $request->header('X-Portal-Token'));
+
+            return Limit::perMinute(60)->by('portal-api:'.($token !== '' ? hash('sha256', $token) : $request->ip()));
+        });
+
+        RateLimiter::for('portal-write', function (Request $request) {
+            $access = $request->user('portal');
+
+            return Limit::perMinute(20)->by('portal-write:'.($access?->getAuthIdentifier() ?: $request->ip()));
         });
 
         ResetPassword::createUrlUsing(function (object $notifiable, string $token): string {

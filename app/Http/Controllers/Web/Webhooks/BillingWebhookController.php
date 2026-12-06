@@ -57,7 +57,7 @@ class BillingWebhookController extends Controller
     {
         $secret = (string) config('docflow.billing.webhook_secret');
 
-        if ($secret === '') {
+        if (config('docflow.billing.driver') !== 'manual' || $secret === '') {
             return false;
         }
 

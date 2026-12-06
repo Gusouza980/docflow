@@ -201,7 +201,9 @@ Route::get('/invitations/{token}/accept', function (string $token) {
     return redirect()->route('web.invitations.accept.show', $token);
 });
 
-Route::post('/webhooks/billing/{provider}', [BillingWebhookController::class, 'store'])->name('webhooks.billing');
+Route::post('/webhooks/billing/{provider}', [BillingWebhookController::class, 'store'])
+    ->middleware('throttle:60,1')
+    ->name('webhooks.billing');
 Route::post('/webhooks/tenant/asaas/{organization}', [TenantAsaasWebhookController::class, 'store'])
     ->middleware('throttle:60,1')
     ->name('webhooks.tenant.asaas');
@@ -224,16 +226,16 @@ Route::middleware('portal.auth')->prefix('client-portal')->group(function (): vo
     Route::get('/messages', [ClientPortalController::class, 'messages'])->name('client-portal.messages');
     Route::get('/messages/poll', [ClientPortalController::class, 'pollMessages'])->name('client-portal.messages.poll');
     Route::post('/consent', [ClientPortalController::class, 'storeConsent'])->name('client-portal.consent.store');
-    Route::post('/messages', [ClientPortalController::class, 'storeMessage'])->name('client-portal.messages.store');
-    Route::post('/messages/{message}/ticket', [ClientPortalController::class, 'storeTicketFromMessage'])->name('client-portal.messages.ticket.store');
+    Route::post('/messages', [ClientPortalController::class, 'storeMessage'])->middleware('throttle:portal-write')->name('client-portal.messages.store');
+    Route::post('/messages/{message}/ticket', [ClientPortalController::class, 'storeTicketFromMessage'])->middleware('throttle:portal-write')->name('client-portal.messages.ticket.store');
     Route::get('/documents', [ClientPortalController::class, 'documents'])->name('client-portal.documents.index');
     Route::get('/documents/{documentRequest}', [ClientPortalController::class, 'showDocumentRequest'])->name('client-portal.documents.show');
-    Route::post('/document-items/{item}/upload', [ClientPortalController::class, 'uploadDocumentItem'])->name('client-portal.documents.items.upload');
+    Route::post('/document-items/{item}/upload', [ClientPortalController::class, 'uploadDocumentItem'])->middleware('throttle:portal-write')->name('client-portal.documents.items.upload');
     Route::get('/tickets', [ClientPortalController::class, 'tickets'])->name('client-portal.tickets.index');
-    Route::post('/tickets', [ClientPortalController::class, 'storeTicket'])->name('client-portal.tickets.store');
+    Route::post('/tickets', [ClientPortalController::class, 'storeTicket'])->middleware('throttle:portal-write')->name('client-portal.tickets.store');
     Route::get('/tickets/{ticket}', [ClientPortalController::class, 'showTicket'])->name('client-portal.tickets.show');
     Route::get('/tickets/{ticket}/messages/poll', [ClientPortalController::class, 'ticketMessages'])->name('client-portal.tickets.messages.poll');
-    Route::post('/tickets/{ticket}/messages', [ClientPortalController::class, 'storeTicketMessage'])->name('client-portal.tickets.messages.store');
+    Route::post('/tickets/{ticket}/messages', [ClientPortalController::class, 'storeTicketMessage'])->middleware('throttle:portal-write')->name('client-portal.tickets.messages.store');
     Route::get('/tickets/attachments/{attachment}/download', [ClientPortalController::class, 'downloadTicketAttachment'])->name('client-portal.tickets.attachments.download');
     Route::post('/tickets/{ticket}/rating', [ClientPortalController::class, 'storeTicketRating'])->name('client-portal.tickets.rating.store');
     Route::get('/finance', [ClientPortalController::class, 'finance'])->name('client-portal.finance');
@@ -267,10 +269,10 @@ Route::middleware(['redirect.admin.away', 'auth'])->prefix('plataforma')->group(
     Route::get('/organizations', [OrganizationController::class, 'index'])->name('organizations.index');
     Route::get('/organizations/plan', [OrganizationPlanController::class, 'show'])->name('organizations.plan.show');
     Route::get('/organizations/billing', [OrganizationBillingController::class, 'show'])->name('organizations.billing.show');
-    Route::post('/organizations/billing/change-plan', [OrganizationBillingController::class, 'changePlan'])->name('organizations.billing.change-plan');
-    Route::post('/organizations/billing/cancel', [OrganizationBillingController::class, 'cancel'])->name('organizations.billing.cancel');
-    Route::patch('/organizations/{organization}', [OrganizationController::class, 'update'])->name('organizations.update');
-    Route::put('/organizations/{organization}/payment-gateway', [OrganizationPaymentGatewayController::class, 'update'])->name('organizations.payment-gateway.update');
+    Route::post('/organizations/billing/change-plan', [OrganizationBillingController::class, 'changePlan'])->middleware('deny.impersonation')->name('organizations.billing.change-plan');
+    Route::post('/organizations/billing/cancel', [OrganizationBillingController::class, 'cancel'])->middleware('deny.impersonation')->name('organizations.billing.cancel');
+    Route::patch('/organizations/{organization}', [OrganizationController::class, 'update'])->middleware('deny.impersonation')->name('organizations.update');
+    Route::put('/organizations/{organization}/payment-gateway', [OrganizationPaymentGatewayController::class, 'update'])->middleware('deny.impersonation')->name('organizations.payment-gateway.update');
     Route::post('/organizations/{organization}/switch', [OrganizationController::class, 'switch'])
         ->middleware('deny.impersonation')
         ->name('organizations.switch');
@@ -285,10 +287,10 @@ Route::middleware(['redirect.admin.away', 'auth'])->prefix('plataforma')->group(
         Route::post('/notifications/read-all', [InternalNotificationController::class, 'markAllRead'])->name('notifications.read-all');
 
         Route::get('/team', [OrganizationMemberController::class, 'index'])->name('team.index');
-        Route::post('/organization-invitations', [OrganizationInvitationController::class, 'store'])->name('organization-invitations.store');
-        Route::delete('/organization-invitations/{organizationInvitation}', [OrganizationInvitationController::class, 'destroy'])->name('organization-invitations.destroy');
-        Route::patch('/organization-members/{organizationMember}/suspend', [OrganizationMemberController::class, 'suspend'])->name('organization-members.suspend');
-        Route::patch('/organization-members/{organizationMember}/reactivate', [OrganizationMemberController::class, 'reactivate'])->name('organization-members.reactivate');
+        Route::post('/organization-invitations', [OrganizationInvitationController::class, 'store'])->middleware('deny.impersonation')->name('organization-invitations.store');
+        Route::delete('/organization-invitations/{organizationInvitation}', [OrganizationInvitationController::class, 'destroy'])->middleware('deny.impersonation')->name('organization-invitations.destroy');
+        Route::patch('/organization-members/{organizationMember}/suspend', [OrganizationMemberController::class, 'suspend'])->middleware('deny.impersonation')->name('organization-members.suspend');
+        Route::patch('/organization-members/{organizationMember}/reactivate', [OrganizationMemberController::class, 'reactivate'])->middleware('deny.impersonation')->name('organization-members.reactivate');
 
         Route::get('/leads', [LeadController::class, 'index'])->name('leads.index');
         Route::post('/leads', [LeadController::class, 'store'])->name('leads.store');
@@ -427,7 +429,7 @@ Route::middleware(['redirect.admin.away', 'auth'])->prefix('plataforma')->group(
         Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
 
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
-        Route::post('/reports/export', [ReportController::class, 'export'])->name('reports.export');
+        Route::post('/reports/export', [ReportController::class, 'export'])->middleware('deny.impersonation')->name('reports.export');
         Route::post('/reports/filters', [ReportController::class, 'storeFilter'])->name('reports.filters.store');
         Route::post('/reports/schedules', [ReportController::class, 'storeSchedule'])->name('reports.schedules.store');
         Route::post('/reports/schedules/{schedule}/run', [ReportController::class, 'runSchedule'])->name('reports.schedules.run');
