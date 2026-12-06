@@ -1,8 +1,8 @@
 # Sprint ativa
 
-**Status:** Sprint 28 concluída  
-**Última sync:** 2026-10-31  
-**Branch:** `feat/sprint-28-coesao`
+**Status:** Sprint 29 concluída; Sprint 30 planejada  
+**Última sync:** 2026-12-05  
+**Branch:** `fix/sprint-29-seguranca`
 
 ## Concluído
 
@@ -21,10 +21,20 @@
 | [26](sprint-26-meu-dia-ciclo-mensal/TASKS.md) | Meu dia + pacote documental | [x] |
 | [27](sprint-27-separacao-admin-tenant/TASKS.md) | Separação admin/tenant + impersonação | [x] |
 | [28](sprint-28-coesao/TASKS.md) | Coesão dos fluxos, rotina e vínculos | [x] |
+| [29](sprint-29-seguranca/TASKS.md) | Segurança urgente (API do portal, impersonação, throttle) | [x] |
+
+## Planejadas
+
+| Sprint | Foco | Estado |
+|--------|------|--------|
+| [30](sprint-30-camada-apresentacao/TASKS.md) | Camada de apresentação (rótulos, datas, design system) | [ ] |
+| [31](sprint-31-fluxos-conectados/TASKS.md) | Fluxos conectados (notificações, editar/cancelar) | [ ] |
+| [32](sprint-32-autorizacao-escopo/TASKS.md) | Autorização e escopo | [ ] |
+| [33](sprint-33-robustez/TASKS.md) | Robustez (armazenamento, 2FA, desempenho) | [ ] |
 
 ## Em foco
 
-Sprint 28 fechada. Próximo: aguardar priorização.
+Passo 0: triar as 13 falhas pré-existentes da suíte. Depois, Sprint 30.
 
 ## Notas
 
