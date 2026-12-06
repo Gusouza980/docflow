@@ -2,7 +2,7 @@
 
 **Status:** Sprint 29 concluída; Sprint 30 planejada  
 **Última sync:** 2026-12-05  
-**Branch:** `fix/sprint-29-seguranca`
+**Branch:** `feat/design-system` (empilhada sobre `fix/sprint-29-seguranca`)
 
 ## Concluído
 
@@ -34,7 +34,7 @@
 
 ## Em foco
 
-Passo 0: triar as 13 falhas pré-existentes da suíte. Depois, Sprint 30.
+Passo 0 concluído (suíte verde: 384 testes). Próximo: Sprint 30.
 
 ## Notas
 
