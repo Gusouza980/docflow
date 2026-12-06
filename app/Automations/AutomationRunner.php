@@ -48,6 +48,30 @@ class AutomationRunner
     }
 
     /**
+     * Like dispatch(), but skips the queue entirely when the organization has no
+     * active rule for the trigger (keeps hot paths such as receivable creation cheap).
+     *
+     * @param  array<string, mixed>  $context
+     */
+    public function dispatchIfSubscribed(
+        Organization $organization,
+        string $trigger,
+        Model $subject,
+        array $context = [],
+        ?string $dedupeSuffix = null,
+    ): void {
+        $subscribed = AutomationRule::query()
+            ->where('organization_id', $organization->id)
+            ->where('trigger', $trigger)
+            ->where('is_active', true)
+            ->exists();
+
+        if ($subscribed) {
+            $this->dispatch($organization, $trigger, $subject, $context, $dedupeSuffix);
+        }
+    }
+
+    /**
      * @param  array<string, mixed>  $context
      */
     public function execute(

@@ -11,6 +11,10 @@ import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import { formatBrlCurrency } from '../../lib/money';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
+import DropdownMenu from '../../Components/Overlays/DropdownMenu.vue';
+import LeadEditModal from '../../Components/Crm/LeadEditModal.vue';
+import ProposalEditModal from '../../Components/Crm/ProposalEditModal.vue';
+import { useConfirmedVisit } from '../../composables/useConfirm';
 
 const props = defineProps({
     lead: { type: Object, required: true },
@@ -19,7 +23,10 @@ const props = defineProps({
 });
 
 const page = usePage();
+const confirmVisit = useConfirmedVisit();
 const startOnboarding = ref(false);
+const editingLead = ref(false);
+const editingProposal = ref(null);
 
 const stageForm = useForm({
     stage: props.lead.stage,
@@ -86,7 +93,17 @@ const money = formatBrlCurrency;
                             <p class="mt-1 text-sm text-slate-500">{{ lead.email || 'Sem e-mail' }} · {{ lead.phone || 'Sem telefone' }}</p>
                             <p class="mt-2 text-xs text-slate-500">Origem: {{ lead.origin_label || '—' }} · Interesse: {{ lead.service_interest || '—' }}</p>
                         </div>
-                        <Badge tone="secondary">{{ lead.stage_label }}</Badge>
+                        <div class="flex items-center gap-2">
+                            <Badge tone="secondary">{{ lead.stage_label }}</Badge>
+                            <DropdownMenu
+                                v-if="can.manage"
+                                icon-only
+                                :items="[
+                                    { label: 'Editar dados', icon: 'edit', onClick: () => (editingLead = true) },
+                                    ...(lead.is_converted ? [] : [{ separator: true }, { label: 'Excluir lead', icon: 'trash', danger: true, onClick: () => confirmVisit(`/plataforma/leads/${lead.id}`, { method: 'delete', title: `Excluir ${lead.name}?`, message: 'O histórico de atividades e as propostas deste lead também são removidos.', confirmLabel: 'Excluir lead', tone: 'danger' }) }]),
+                                ]"
+                            />
+                        </div>
                     </div>
                     <p class="mt-3 text-sm font-medium text-slate-800">{{ money(lead.estimated_value_cents) }}</p>
                     <p v-if="lead.client" class="mt-2 text-sm">
@@ -151,6 +168,7 @@ const money = formatBrlCurrency;
                             </div>
                             <p class="mt-1 text-xs text-slate-500">{{ money(proposal.amount_cents) }}</p>
                             <div v-if="can.manage" class="mt-2 flex flex-wrap items-center gap-2">
+                                <Button v-if="['draft', 'sent'].includes(proposal.status)" size="sm" variant="soft" icon="edit" @click="editingProposal = proposal">Editar</Button>
                                 <Button size="sm" variant="secondary" @click="updateProposalStatus(proposal.id, 'sent')">Enviada</Button>
                                 <Button size="sm" variant="secondary" @click="updateProposalStatus(proposal.id, 'accepted')">Aceita</Button>
                                 <Button v-if="lead.client && proposal.status !== 'accepted'" size="sm" variant="secondary" @click="updateProposalStatus(proposal.id, 'accepted', true)">Aceitar e criar contrato</Button>
@@ -162,5 +180,7 @@ const money = formatBrlCurrency;
                 </section>
             </div>
         </div>
+        <LeadEditModal v-if="editingLead" :lead="lead" :origins="options.origins ?? []" @close="editingLead = false" />
+        <ProposalEditModal v-if="editingProposal" :lead-id="lead.id" :proposal="editingProposal" @close="editingProposal = null" />
     </AppLayout>
 </template>

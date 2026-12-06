@@ -79,7 +79,7 @@ function submitCreate() {
                 <Select id="automation-preset" v-model="createForm.preset_key" label="Preset" :options="presets" required :error="createForm.errors.preset_key" />
                 <TextInput id="automation-name" v-model="createForm.name" label="Nome (opcional)" :error="createForm.errors.name" />
                 <Select
-                    v-if="selectedPreset?.value === 'client_created_tasks'"
+                    v-if="['client_created_tasks', 'contract_activated_tasks'].includes(selectedPreset?.value)"
                     id="automation-template"
                     v-model="createForm.task_template_id"
                     label="Modelo de tarefas"

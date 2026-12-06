@@ -9,6 +9,7 @@ use App\Models\ClientProfileUpdateRequest;
 use App\Models\Contract;
 use App\Models\Deadline;
 use App\Models\Document;
+use App\Models\DocumentRequest;
 use App\Models\DocumentRequestItem;
 use App\Models\InternalReminder;
 use App\Models\Proposal;
@@ -106,6 +107,18 @@ class PresentsInternalReminder
                 'body' => $body,
                 'url' => route('documents.show', $remindable),
             ];
+        }
+
+        if ($remindable instanceof Task) {
+            return ['title' => 'Automação', 'body' => $body, 'url' => route('tasks.show', $remindable)];
+        }
+
+        if ($remindable instanceof Deadline) {
+            return ['title' => 'Automação', 'body' => $body, 'url' => route('deadlines.index')];
+        }
+
+        if ($remindable instanceof DocumentRequest) {
+            return ['title' => 'Automação', 'body' => $body, 'url' => route('document-requests.show', $remindable)];
         }
 
         if ($remindable instanceof Receivable) {

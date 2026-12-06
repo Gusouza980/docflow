@@ -41,8 +41,8 @@ class RoutineCohesionTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('counts.deadlines', 1)
-                ->where('sections.4.items.0.title', 'Entregar DAS')
-                ->where('sections.4.items.0.href', '/plataforma/deadlines?client_id='.$client->id));
+                ->where('sections.5.items.0.title', 'Entregar DAS')
+                ->where('sections.5.items.0.href', '/plataforma/deadlines?client_id='.$client->id));
     }
 
     public function test_client_hub_lists_tasks_deadlines_and_receivables(): void

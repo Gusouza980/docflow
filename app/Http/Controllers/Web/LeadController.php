@@ -182,6 +182,10 @@ class LeadController extends Controller
                     'value' => $value,
                     'label' => $label,
                 ])->values(),
+                'origins' => collect(Lead::originLabels())->map(fn (string $label, string $value): array => [
+                    'value' => $value,
+                    'label' => $label,
+                ])->values(),
                 'activity_types' => collect(LeadActivity::typeLabels())->map(fn (string $label, string $value): array => [
                     'value' => $value,
                     'label' => $label,

@@ -5,9 +5,12 @@ namespace App\Console\Commands\Automations;
 use App\Automations\AutomationRunner;
 use App\Models\AutomationRule;
 use App\Models\Contract;
+use App\Models\Deadline;
 use App\Models\Document;
+use App\Models\DocumentRequest;
 use App\Models\Organization;
 use App\Models\Receivable;
+use App\Models\Task;
 use App\Support\Billing\PlanLimitChecker;
 use App\Support\SchedulerRunLogger;
 use Illuminate\Console\Command;
@@ -38,6 +41,9 @@ class DispatchDueAutomationsCommand extends Command
                 AutomationRule::TRIGGER_DOCUMENT_EXPIRING,
                 AutomationRule::TRIGGER_CONTRACT_EXPIRING,
                 AutomationRule::TRIGGER_RECEIVABLE_OVERDUE,
+                AutomationRule::TRIGGER_TASK_OVERDUE,
+                AutomationRule::TRIGGER_DEADLINE_APPROACHING,
+                AutomationRule::TRIGGER_DOCUMENT_REQUEST_OVERDUE,
             ])
             ->distinct()
             ->pluck('organization_id');
@@ -105,6 +111,55 @@ class DispatchDueAutomationsCommand extends Command
                         subject: $receivable,
                         context: ['client_id' => $receivable->client_id],
                         dedupeSuffix: $receivable->due_at?->toDateString(),
+                    );
+                });
+
+            Task::query()
+                ->where('organization_id', $organization->id)
+                ->whereNotIn('status', [Task::STATUS_COMPLETED, Task::STATUS_CANCELLED])
+                ->whereDate('due_at', '<', now()->toDateString())
+                ->orderBy('due_at')
+                ->limit(200)
+                ->each(function (Task $task) use ($runner, $organization): void {
+                    $runner->dispatch(
+                        organization: $organization,
+                        trigger: AutomationRule::TRIGGER_TASK_OVERDUE,
+                        subject: $task,
+                        context: ['client_id' => $task->client_id],
+                        dedupeSuffix: $task->due_at?->toDateString(),
+                    );
+                });
+
+            Deadline::query()
+                ->where('organization_id', $organization->id)
+                ->whereNotIn('status', [Deadline::STATUS_COMPLETED, Deadline::STATUS_CANCELLED])
+                ->whereBetween('due_at', [now()->toDateString(), now()->addDays(14)->toDateString()])
+                ->limit(200)
+                ->each(function (Deadline $deadline) use ($runner, $organization): void {
+                    $runner->dispatch(
+                        organization: $organization,
+                        trigger: AutomationRule::TRIGGER_DEADLINE_APPROACHING,
+                        subject: $deadline,
+                        context: [
+                            'within_days' => now()->startOfDay()->diffInDays($deadline->due_at),
+                            'client_id' => $deadline->client_id,
+                        ],
+                        dedupeSuffix: $deadline->due_at?->toDateString(),
+                    );
+                });
+
+            DocumentRequest::query()
+                ->where('organization_id', $organization->id)
+                ->where('status', DocumentRequest::STATUS_PENDING)
+                ->whereDate('due_at', '<', now()->toDateString())
+                ->limit(200)
+                ->each(function (DocumentRequest $request) use ($runner, $organization): void {
+                    $runner->dispatch(
+                        organization: $organization,
+                        trigger: AutomationRule::TRIGGER_DOCUMENT_REQUEST_OVERDUE,
+                        subject: $request,
+                        context: ['client_id' => $request->client_id],
+                        dedupeSuffix: $request->due_at?->toDateString(),
                     );
                 });
         }

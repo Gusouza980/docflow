@@ -141,6 +141,8 @@ class ContractController extends Controller
                 'scope_included' => $contract->scope_included,
                 'scope_excluded' => $contract->scope_excluded,
                 'auto_renew' => $contract->auto_renew,
+                'starts_at_input' => $contract->starts_at?->toDateString(),
+                'ends_at_input' => $contract->ends_at?->toDateString(),
                 'canceled_at' => DisplayFormat::dateTime($contract->canceled_at),
                 'cancel_reason' => $contract->cancel_reason,
                 'receivable_recurrence' => $contract->receivableRecurrence

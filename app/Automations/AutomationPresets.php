@@ -72,6 +72,61 @@ class AutomationPresets
                     ],
                 ],
             ],
+            'task_overdue_notify' => [
+                'name' => 'Tarefa atrasada → notificar equipe',
+                'trigger' => AutomationRule::TRIGGER_TASK_OVERDUE,
+                'conditions' => [],
+                'actions' => [
+                    [
+                        'type' => AutomationRule::ACTION_NOTIFY_ORGANIZATION_MEMBERS,
+                        'params' => [
+                            'roles' => ['admin', 'manager'],
+                            'message' => 'Tarefa atrasada.',
+                        ],
+                    ],
+                ],
+            ],
+            'deadline_approaching_notify' => [
+                'name' => 'Prazo se aproximando → notificar equipe',
+                'trigger' => AutomationRule::TRIGGER_DEADLINE_APPROACHING,
+                'conditions' => ['within_days' => 3],
+                'actions' => [
+                    [
+                        'type' => AutomationRule::ACTION_NOTIFY_ORGANIZATION_MEMBERS,
+                        'params' => [
+                            'roles' => ['admin', 'manager', 'professional'],
+                            'message' => 'Prazo importante se aproximando.',
+                        ],
+                    ],
+                ],
+            ],
+            'document_request_overdue_notify' => [
+                'name' => 'Solicitação vencida → notificar equipe',
+                'trigger' => AutomationRule::TRIGGER_DOCUMENT_REQUEST_OVERDUE,
+                'conditions' => [],
+                'actions' => [
+                    [
+                        'type' => AutomationRule::ACTION_NOTIFY_ORGANIZATION_MEMBERS,
+                        'params' => [
+                            'roles' => ['admin', 'manager'],
+                            'message' => 'Solicitação de documentos vencida sem resposta do cliente.',
+                        ],
+                    ],
+                ],
+            ],
+            'contract_activated_tasks' => [
+                'name' => 'Contrato ativado → tarefas do modelo',
+                'trigger' => AutomationRule::TRIGGER_CONTRACT_ACTIVATED,
+                'conditions' => [],
+                'actions' => [
+                    [
+                        'type' => AutomationRule::ACTION_CREATE_TASKS_FROM_TEMPLATE,
+                        'params' => [
+                            'task_template_id' => null,
+                        ],
+                    ],
+                ],
+            ],
             'receivable_overdue_email' => [
                 'name' => 'Cobrança vencida → e-mail ao cliente',
                 'trigger' => AutomationRule::TRIGGER_RECEIVABLE_OVERDUE,

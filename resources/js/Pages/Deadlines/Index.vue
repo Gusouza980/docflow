@@ -15,7 +15,10 @@ import DatePicker from '../../Components/Forms/DatePicker.vue';
 import Select from '../../Components/Forms/Select.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
 import PageHeader from '../../Components/Layout/PageHeader.vue';
+import { useConfirmedVisit } from '../../composables/useConfirm';
+import DropdownMenu from '../../Components/Overlays/DropdownMenu.vue';
 
+const confirmVisit = useConfirmedVisit();
 const props = defineProps({
     deadlines: { type: Object, required: true },
     filters: { type: Object, default: () => ({}) },
@@ -133,7 +136,7 @@ function submitComplete() {
                 <template #cell-urgency="{ row }"><Badge :tone="row.urgency === 'critical' ? 'danger' : 'secondary'">{{ row.urgency_label }}</Badge></template>
                 <template #cell-assignee="{ row }">{{ row.assignee?.name ?? 'Sem responsável' }}</template>
                 <template #cell-due_at="{ row }"><DisplayDate :value="row.due_at" fallback="Sem data" /></template>
-                <template #cell-actions="{ row }"><div class="flex justify-end gap-2"><Button size="sm" variant="secondary" @click="requestReview(row)">Revisar</Button><Button v-if="row.status === 'review_requested'" size="sm" variant="secondary" @click="approveReview(row)">Aprovar</Button><Button size="sm" @click="complete(row)">Concluir</Button></div></template>
+                <template #cell-actions="{ row }"><div class="flex justify-end gap-2"><Button size="sm" variant="secondary" @click="requestReview(row)">Revisar</Button><Button v-if="row.status === 'review_requested'" size="sm" variant="secondary" @click="approveReview(row)">Aprovar</Button><Button size="sm" @click="complete(row)">Concluir</Button><DropdownMenu v-if="!(['completed', 'cancelled'].includes(row.status))" icon-only :items="[{ label: 'Cancelar prazo', icon: 'x-circle', danger: true, onClick: () => confirmVisit(`/plataforma/deadlines/${row.id}/cancel`, { method: 'patch', title: `Cancelar o prazo “${row.title}”?`, message: 'Ele sai da fila de pendências. O histórico continua registrado.', confirmLabel: 'Cancelar prazo', cancelLabel: 'Manter', tone: 'danger' }) }]" /></div></template>
             </DataTable>
             <Pagination :current-page="deadlines.meta.current_page" :total-pages="deadlines.meta.last_page" :per-page="deadlines.meta.per_page" />
         </div>

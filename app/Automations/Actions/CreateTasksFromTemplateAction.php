@@ -4,6 +4,7 @@ namespace App\Automations\Actions;
 
 use App\Models\AutomationRule;
 use App\Models\Client;
+use App\Models\OrganizationMember;
 use App\Models\Task;
 use App\Models\TaskTemplate;
 use App\Models\TaskTemplateItem;
@@ -37,9 +38,19 @@ class CreateTasksFromTemplateAction
             ? $subject->id
             : ($context['client_id'] ?? null);
 
+        $client = $subject instanceof Client ? $subject : ($clientId ? Client::query()->find($clientId) : null);
+
+        // Subjects other than a client (a contract, for instance) fall back to the
+        // client's primary responsible, then to an active administrator.
         $assignedMemberId = $params['assigned_to_member_id']
             ?? $context['assigned_to_member_id']
-            ?? ($subject instanceof Client ? $subject->primary_responsible_member_id : null);
+            ?? $client?->primary_responsible_member_id
+            ?? OrganizationMember::query()
+                ->where('organization_id', $rule->organization_id)
+                ->where('status', OrganizationMember::STATUS_ACTIVE)
+                ->where('role', OrganizationMember::ROLE_ADMIN)
+                ->orderBy('id')
+                ->value('id');
 
         $tasks = DB::transaction(function () use ($template, $clientId, $assignedMemberId): array {
             $baseDate = now();

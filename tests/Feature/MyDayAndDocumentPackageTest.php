@@ -96,13 +96,13 @@ class MyDayAndDocumentPackageTest extends TestCase
                 ->where('counts.tickets', 1)
                 ->where('counts.total', 4)
                 ->where('can_access_finance', true)
-                ->where('sections.0.items.0.title', 'Revisar balancete')
-                ->where('sections.0.items.0.overdue', true)
-                ->where('sections.1.items.0.title', 'Folha de pagamento')
-                ->where('sections.2.items.0.title', 'Mensalidade agosto')
-                ->where('sections.2.items.0.href', '/plataforma/finance?receivable='.$receivable->id)
+                ->where('sections.1.items.0.title', 'Revisar balancete')
+                ->where('sections.1.items.0.overdue', true)
+                ->where('sections.2.items.0.title', 'Folha de pagamento')
+                ->where('sections.3.items.0.title', 'Mensalidade agosto')
+                ->where('sections.3.items.0.href', '/plataforma/finance?receivable='.$receivable->id)
                 ->where('counts.deadlines', 0)
-                ->where('sections.3.items.0.title', 'Dúvida do cliente'));
+                ->where('sections.4.items.0.title', 'Dúvida do cliente'));
     }
 
     public function test_my_day_hides_other_organization_and_restricted_client(): void
@@ -198,9 +198,9 @@ class MyDayAndDocumentPackageTest extends TestCase
                 ->where('counts.tasks', 1)
                 ->where('counts.documents', 1)
                 ->where('counts.receivables', 1)
-                ->where('sections.0.items.0.title', 'Tarefa visível')
-                ->where('sections.1.items.0.title', 'Doc visível')
-                ->where('sections.2.items.0.title', 'Cobrança visível'));
+                ->where('sections.1.items.0.title', 'Tarefa visível')
+                ->where('sections.2.items.0.title', 'Doc visível')
+                ->where('sections.3.items.0.title', 'Cobrança visível'));
     }
 
     public function test_professional_does_not_see_receivables_on_my_day(): void
@@ -310,7 +310,7 @@ class MyDayAndDocumentPackageTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('counts.tasks', 1)
-                ->where('sections.0.items.0.title', 'Organizar pasta interna'));
+                ->where('sections.1.items.0.title', 'Organizar pasta interna'));
     }
 
     public function test_monthly_package_skips_soft_deleted_request_for_the_same_month(): void

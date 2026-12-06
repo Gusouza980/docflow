@@ -13,7 +13,10 @@ import DatePicker from '../../Components/Forms/DatePicker.vue';
 import Select from '../../Components/Forms/Select.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
 import { useLabels } from '../../composables/useLabels';
+import { useConfirmedVisit } from '../../composables/useConfirm';
+import DropdownMenu from '../../Components/Overlays/DropdownMenu.vue';
 
+const confirmVisit = useConfirmedVisit();
 const { label: labelFor } = useLabels();
 const props = defineProps({
     document: { type: Object, required: true },
@@ -94,6 +97,7 @@ function submitVersion() {
                     <a :href="document.download_href" class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50">Baixar</a>
                     <Button v-if="can.update" variant="secondary" @click="versionModalOpen = true">Nova versão</Button>
                     <Button v-if="can.update" @click="editModalOpen = true">Editar</Button>
+                    <DropdownMenu v-if="can.update" icon-only :items="[{ label: 'Remover documento', icon: 'trash', danger: true, onClick: () => confirmVisit(`/plataforma/documents/${document.id}`, { method: 'delete', title: 'Remover este documento?', message: 'Ele sai das listas. Os arquivos e versões continuam preservados no armazenamento.', confirmLabel: 'Remover', tone: 'danger' }) }]" />
                 </div>
             </div>
 

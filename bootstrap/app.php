@@ -132,7 +132,7 @@ return Application::configure(basePath: dirname(__DIR__))
             ->withoutOverlapping();
 
         $schedule->command('finance:mark-delinquent-clients')
-            ->weeklyOn(1, '08:30')
+            ->dailyAt('08:30')
             ->withoutOverlapping();
 
         $schedule->command('subscriptions:expire-trials')

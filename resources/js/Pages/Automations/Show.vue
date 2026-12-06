@@ -6,7 +6,10 @@ import Button from '../../Components/UI/Button.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
 import { useLabels } from '../../composables/useLabels';
+import { useConfirmedVisit } from '../../composables/useConfirm';
+import DropdownMenu from '../../Components/Overlays/DropdownMenu.vue';
 
+const confirmVisit = useConfirmedVisit();
 const { label: labelFor } = useLabels();
 const props = defineProps({
     rule: { type: Object, required: true },
@@ -51,6 +54,7 @@ function resume() {
                         <Badge :tone="rule.is_active ? 'success' : 'secondary'">{{ rule.is_active ? 'Ativa' : 'Pausada' }}</Badge>
                         <Button v-if="can.manage && rule.is_active" size="sm" variant="secondary" :disabled="actionForm.processing" @click="pause">Pausar</Button>
                         <Button v-if="can.manage && !rule.is_active" size="sm" :disabled="actionForm.processing" @click="resume">Reativar</Button>
+                        <DropdownMenu v-if="can.manage" icon-only :items="[{ label: 'Excluir automação', icon: 'trash', danger: true, onClick: () => confirmVisit(`/plataforma/automations/${rule.id}`, { method: 'delete', title: `Excluir “${rule.name}”?`, message: 'O histórico de execuções também é removido.', confirmLabel: 'Excluir', tone: 'danger' }) }]" />
                     </div>
                 </div>
             </Card>

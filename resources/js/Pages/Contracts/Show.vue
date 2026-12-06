@@ -9,6 +9,8 @@ import DatePicker from '../../Components/Forms/DatePicker.vue';
 import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
 import { useConfirm } from '../../composables/useConfirm';
+import ContractEditModal from '../../Components/Contracts/ContractEditModal.vue';
+import { ref } from 'vue';
 
 const { confirm } = useConfirm();
 const props = defineProps({
@@ -17,6 +19,7 @@ const props = defineProps({
 });
 
 const page = usePage();
+const editOpen = ref(false);
 
 const renewForm = useForm({
     ends_at: '',
@@ -72,7 +75,10 @@ async function cancel() {
                         <p class="mt-2 text-sm text-slate-700">{{ money(contract.amount_cents) }} · {{ contract.billing_interval_label }}</p>
                         <p class="mt-1 text-sm text-slate-500"><DisplayDate :value="contract.starts_at" mode="datetime" fallback="—" /> → <DisplayDate :value="contract.ends_at" fallback="sem término" /></p>
                     </div>
-                    <Badge :tone="contract.is_expiring_soon ? 'warning' : 'secondary'">{{ contract.status_label }}</Badge>
+                    <div class="flex items-center gap-2">
+                        <Badge :tone="contract.is_expiring_soon ? 'warning' : 'secondary'">{{ contract.status_label }}</Badge>
+                        <Button v-if="can.manage && ['draft', 'active'].includes(contract.status)" size="sm" variant="secondary" icon="edit" @click="editOpen = true">Editar</Button>
+                    </div>
                 </div>
             </Card>
 
@@ -134,5 +140,6 @@ async function cancel() {
                 </div>
             </Card>
         </div>
+        <ContractEditModal v-if="editOpen" :contract="contract" @close="editOpen = false" />
     </AppLayout>
 </template>

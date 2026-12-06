@@ -96,7 +96,7 @@ class AutomationRuleController extends Controller
         $preset = AutomationPresets::get($data['preset_key']);
         $actions = $preset['actions'];
 
-        if ($data['preset_key'] === 'client_created_tasks') {
+        if (in_array($data['preset_key'], ['client_created_tasks', 'contract_activated_tasks'], true)) {
             abort_unless(! empty($data['task_template_id']), HttpResponse::HTTP_UNPROCESSABLE_ENTITY);
 
             $template = TaskTemplate::query()->findOrFail($data['task_template_id']);

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\CalendarEvent;
 use App\Models\Client;
 use App\Models\Deadline;
 use App\Models\DocumentRequestItem;
@@ -29,9 +30,11 @@ class BuildsMyDayPayload
         $receivables = $canAccessFinance ? $this->receivables($membership) : [];
         $tickets = $this->tickets($membership);
         $deadlines = $this->deadlines($membership);
+        $meetings = $this->meetings($membership);
 
         return [
             'sections' => [
+                ['key' => 'meetings', 'label' => 'Reuniões de hoje', 'items' => $meetings],
                 ['key' => 'tasks', 'label' => 'Tarefas', 'items' => $tasks],
                 ['key' => 'documents', 'label' => 'Documentos', 'items' => $documents],
                 ['key' => 'receivables', 'label' => 'Cobranças', 'items' => $receivables],
@@ -44,7 +47,8 @@ class BuildsMyDayPayload
                 'receivables' => count($receivables),
                 'tickets' => count($tickets),
                 'deadlines' => count($deadlines),
-                'total' => count($tasks) + count($documents) + count($receivables) + count($tickets) + count($deadlines),
+                'meetings' => count($meetings),
+                'total' => count($meetings) + count($tasks) + count($documents) + count($receivables) + count($tickets) + count($deadlines),
             ],
             'can_access_finance' => $canAccessFinance,
         ];
@@ -88,6 +92,9 @@ class BuildsMyDayPayload
             ->whereIn('status', [
                 DocumentRequestItem::STATUS_REQUESTED,
                 DocumentRequestItem::STATUS_REJECTED,
+                // Received files are waiting for someone to approve or reject them.
+                DocumentRequestItem::STATUS_RECEIVED,
+                DocumentRequestItem::STATUS_UNDER_REVIEW,
             ])
             ->whereHas('documentRequest', fn (Builder $query) => $this->visibleClients($query, $membership, 'client_id'))
             ->orderByRaw('case when due_at is not null and due_at < ? then 0 else 1 end', [now()->toDateString()])
@@ -102,6 +109,38 @@ class BuildsMyDayPayload
                 dueAt: $item->due_at,
                 status: $item->status,
                 href: route('document-requests.show', $item->document_request_id, absolute: false),
+            ))
+            ->all();
+    }
+
+    /**
+     * Events happening today that involve this member (as participant or creator).
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function meetings(OrganizationMember $membership): array
+    {
+        return CalendarEvent::query()
+            ->with('client')
+            ->where('organization_id', $membership->organization_id)
+            ->whereIn('status', [CalendarEvent::STATUS_SCHEDULED, CalendarEvent::STATUS_CONFIRMED])
+            ->whereBetween('starts_at', [now()->startOfDay(), now()->endOfDay()])
+            ->where(function (Builder $query) use ($membership): void {
+                $query->whereHas('participants', fn (Builder $participants) => $participants->where('organization_member_id', $membership->id))
+                    ->orWhere('created_by_user_id', $membership->user_id);
+            })
+            ->where(fn (Builder $query) => $this->visibleClients($query, $membership, 'client_id', allowMissingClient: true))
+            ->orderBy('starts_at')
+            ->limit(20)
+            ->get()
+            ->map(fn (CalendarEvent $event): array => $this->item(
+                id: 'meeting-'.$event->id,
+                type: 'meeting',
+                title: $event->starts_at->format('H:i').' · '.$event->title,
+                clientName: $event->client?->display_name,
+                dueAt: $event->starts_at,
+                status: $event->status,
+                href: route('calendar.index', absolute: false),
             ))
             ->all();
     }

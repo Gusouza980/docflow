@@ -17,7 +17,10 @@ import Select from '../../Components/Forms/Select.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import { formatBrlCurrency, formatBrlFromCents } from '../../lib/money';
+import { useConfirmedVisit } from '../../composables/useConfirm';
+import DropdownMenu from '../../Components/Overlays/DropdownMenu.vue';
 
+const confirmVisit = useConfirmedVisit();
 const props = defineProps({
     metrics: { type: Object, required: true },
     receivables: { type: Object, required: true },
@@ -299,7 +302,7 @@ async function copyText(value) {
                 <template #cell-amount="{ row }">{{ money(row.amount_cents) }}</template>
                 <template #cell-next_due_date="{ row }"><DisplayDate :value="row.next_due_date" fallback="—" /></template>
                 <template #cell-status="{ row }"><Badge :tone="row.is_active ? (row.is_due ? 'warning' : 'success') : 'secondary'">{{ row.is_active ? (row.is_due ? 'Pronta p/ gerar' : 'Ativa') : 'Inativa' }}</Badge></template>
-                <template #cell-actions="{ row }"><div class="flex justify-end"><Button v-if="row.is_active" size="sm" variant="secondary" @click="generateRecurrence(row)">Gerar agora</Button></div></template>
+                <template #cell-actions="{ row }"><div class="flex justify-end"><Button v-if="row.is_active" size="sm" variant="secondary" @click="generateRecurrence(row)">Gerar agora</Button><DropdownMenu icon-only :items="[{ label: row.is_active ? 'Pausar recorrência' : 'Retomar recorrência', icon: row.is_active ? 'x-circle' : 'refresh', danger: row.is_active, onClick: () => confirmVisit(`/plataforma/finance/recurrences/${row.id}/toggle`, { method: 'patch', title: row.is_active ? 'Pausar esta recorrência?' : 'Retomar esta recorrência?', message: row.is_active ? 'Nenhuma nova cobrança é gerada até você retomar.' : 'As cobranças voltam a ser geradas nos próximos vencimentos.', confirmLabel: row.is_active ? 'Pausar' : 'Retomar', tone: row.is_active ? 'danger' : 'primary' }) }]" /></div></template>
             </DataTable>
 
             <DataTable :columns="receivableColumns" :rows="receivables.data" empty-title="Nenhuma cobrança encontrada">
@@ -318,7 +321,7 @@ async function copyText(value) {
                 <template #cell-status="{ row }"><StatusPill :status="row.status" /></template>
                 <template #cell-amount="{ row }"><span>{{ money(row.balance_cents) }}</span><span class="block text-xs text-slate-500">de {{ money(row.amount_cents) }}</span></template>
                 <template #cell-due_at="{ row }"><span :class="row.is_overdue ? 'font-semibold text-red-700' : ''"><DisplayDate :value="row.due_at" fallback="Sem prazo" /></span></template>
-                <template #cell-actions="{ row }"><div class="flex justify-end"><Button v-if="row.status !== 'paid'" size="sm" variant="secondary" @click="openPayment('payable', row)">Pagar</Button></div></template>
+                <template #cell-actions="{ row }"><div class="flex justify-end"><Button v-if="!['paid', 'cancelled'].includes(row.status)" size="sm" variant="secondary" @click="openPayment('payable', row)">Pagar</Button><DropdownMenu v-if="row.status === 'open'" icon-only :items="[{ label: 'Cancelar despesa', icon: 'x-circle', danger: true, onClick: () => confirmVisit(`/plataforma/finance/payables/${row.id}/cancel`, { method: 'patch', title: 'Cancelar esta despesa?', message: 'Só despesas sem pagamento registrado podem ser canceladas.', confirmLabel: 'Cancelar despesa', cancelLabel: 'Manter', tone: 'danger' }) }]" /></div></template>
             </DataTable>
         </div>
 

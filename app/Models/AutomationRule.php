@@ -23,6 +23,16 @@ class AutomationRule extends Model
 
     public const TRIGGER_LEAD_STAGE_CHANGED = 'lead.stage_changed';
 
+    public const TRIGGER_TASK_OVERDUE = 'task.overdue';
+
+    public const TRIGGER_DEADLINE_APPROACHING = 'deadline.approaching';
+
+    public const TRIGGER_DOCUMENT_REQUEST_OVERDUE = 'document_request.overdue';
+
+    public const TRIGGER_RECEIVABLE_CREATED = 'receivable.created';
+
+    public const TRIGGER_CONTRACT_ACTIVATED = 'contract.activated';
+
     public const ACTION_CREATE_TASKS_FROM_TEMPLATE = 'create_tasks_from_template';
 
     public const ACTION_CREATE_DOCUMENT_REQUEST = 'create_document_request';
@@ -65,6 +75,11 @@ class AutomationRule extends Model
             self::TRIGGER_RECEIVABLE_OVERDUE,
             self::TRIGGER_CONTRACT_EXPIRING,
             self::TRIGGER_LEAD_STAGE_CHANGED,
+            self::TRIGGER_TASK_OVERDUE,
+            self::TRIGGER_DEADLINE_APPROACHING,
+            self::TRIGGER_DOCUMENT_REQUEST_OVERDUE,
+            self::TRIGGER_RECEIVABLE_CREATED,
+            self::TRIGGER_CONTRACT_ACTIVATED,
         ];
     }
 
@@ -79,6 +94,11 @@ class AutomationRule extends Model
             self::TRIGGER_RECEIVABLE_OVERDUE => 'Cobrança vencida',
             self::TRIGGER_CONTRACT_EXPIRING => 'Contrato a vencer',
             self::TRIGGER_LEAD_STAGE_CHANGED => 'Lead mudou de etapa',
+            self::TRIGGER_TASK_OVERDUE => 'Tarefa atrasada',
+            self::TRIGGER_DEADLINE_APPROACHING => 'Prazo se aproximando',
+            self::TRIGGER_DOCUMENT_REQUEST_OVERDUE => 'Solicitação de documentos vencida',
+            self::TRIGGER_RECEIVABLE_CREATED => 'Cobrança criada',
+            self::TRIGGER_CONTRACT_ACTIVATED => 'Contrato ativado',
         ];
     }
 

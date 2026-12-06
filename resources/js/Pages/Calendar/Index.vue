@@ -17,7 +17,10 @@ import DatePicker from '../../Components/Forms/DatePicker.vue';
 import Select from '../../Components/Forms/Select.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
 import PageHeader from '../../Components/Layout/PageHeader.vue';
+import { useConfirmedVisit } from '../../composables/useConfirm';
+import DropdownMenu from '../../Components/Overlays/DropdownMenu.vue';
 
+const confirmVisit = useConfirmedVisit();
 const props = defineProps({
     events: { type: Object, required: true },
     filters: { type: Object, default: () => ({}) },
@@ -102,7 +105,7 @@ function submitNotes() {
                 <template #cell-type="{ row }"><Badge tone="secondary">{{ row.type_label }}</Badge></template>
                 <template #cell-starts_at="{ row }"><DisplayDate :value="row.starts_at" mode="datetime" fallback="Sem data" /></template>
                 <template #cell-participants="{ row }">{{ row.participants.length }}</template>
-                <template #cell-actions="{ row }"><div class="flex justify-end"><Button size="sm" variant="secondary" @click="openNotes(row)">Ata</Button></div></template>
+                <template #cell-actions="{ row }"><div class="flex justify-end"><Button size="sm" variant="secondary" @click="openNotes(row)">Ata</Button><DropdownMenu v-if="!(['cancelled', 'done'].includes(row.status))" icon-only :items="[{ label: 'Cancelar evento', icon: 'x-circle', danger: true, onClick: () => confirmVisit(`/plataforma/calendar-events/${row.id}/cancel`, { method: 'patch', title: `Cancelar “${row.title}”?`, message: 'Os participantes deixam de ver o evento ativo na agenda.', confirmLabel: 'Cancelar evento', cancelLabel: 'Manter', tone: 'danger' }) }]" /></div></template>
             </DataTable>
             <Pagination :current-page="events.meta.current_page" :total-pages="events.meta.last_page" :per-page="events.meta.per_page" />
         </div>

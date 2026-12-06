@@ -197,6 +197,11 @@ final class Labels
             'receivable.overdue' => 'Cobrança vencida',
             'contract.expiring' => 'Contrato a vencer',
             'lead.stage_changed' => 'Lead mudou de etapa',
+            'task.overdue' => 'Tarefa atrasada',
+            'deadline.approaching' => 'Prazo se aproximando',
+            'document_request.overdue' => 'Solicitação de documentos vencida',
+            'receivable.created' => 'Cobrança criada',
+            'contract.activated' => 'Contrato ativado',
         ],
         'automation_action' => [
             'create_tasks_from_template' => 'Criar tarefas do modelo',
