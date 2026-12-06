@@ -22,9 +22,6 @@ class WebOrganizationContext
         $membership = $this->resolveMembership($request, $user);
 
         if ($membership) {
-            setPermissionsTeamId($membership->organization_id);
-            $user->unsetRelation('roles')->unsetRelation('permissions');
-
             $request->attributes->set('organization', $membership->organization);
             $request->attributes->set('organization_member', $membership);
             $this->organizationContext->set($membership->organization, $membership);

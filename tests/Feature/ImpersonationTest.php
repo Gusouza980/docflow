@@ -28,7 +28,7 @@ class ImpersonationTest extends TestCase
         [$admin, $organization, $owner] = $this->provisionTenant();
 
         $this->actingAs($admin, 'admin')
-            ->post(route('admin.organizations.impersonate', $organization))
+            ->post(route('admin.organizations.impersonate', $organization), ['reason' => 'Chamado de suporte 123'])
             ->assertRedirect(route('dashboard'));
 
         $this->assertAuthenticatedAs($owner, 'web');
@@ -56,7 +56,7 @@ class ImpersonationTest extends TestCase
         [$admin, $organization, $owner] = $this->provisionTenant();
 
         $this->actingAs($admin, 'admin')
-            ->post(route('admin.organizations.impersonate', $organization))
+            ->post(route('admin.organizations.impersonate', $organization), ['reason' => 'Chamado de suporte 123'])
             ->assertRedirect(route('dashboard'));
 
         $this->post(route('impersonation.stop'))
@@ -85,7 +85,7 @@ class ImpersonationTest extends TestCase
         ]);
 
         $this->actingAs($admin, 'admin')
-            ->post(route('admin.organizations.impersonate', $organization))
+            ->post(route('admin.organizations.impersonate', $organization), ['reason' => 'Chamado de suporte 123'])
             ->assertRedirect(route('dashboard'));
 
         $this->post(route('web.invitations.accept', $invitation->token))
@@ -97,7 +97,7 @@ class ImpersonationTest extends TestCase
         [, $organization, $owner] = $this->provisionTenant();
 
         $this->actingAs($owner)
-            ->post(route('admin.organizations.impersonate', $organization))
+            ->post(route('admin.organizations.impersonate', $organization), ['reason' => 'Chamado de suporte 123'])
             ->assertRedirect(route('admin.login'));
     }
 
@@ -108,7 +108,7 @@ class ImpersonationTest extends TestCase
 
         $this->actingAs($admin, 'admin')
             ->from(route('admin.organizations.show', $organization))
-            ->post(route('admin.organizations.impersonate', $organization))
+            ->post(route('admin.organizations.impersonate', $organization), ['reason' => 'Chamado de suporte 123'])
             ->assertRedirect(route('admin.organizations.show', $organization))
             ->assertSessionHasErrors('organization');
     }
@@ -119,7 +119,7 @@ class ImpersonationTest extends TestCase
         $organization->update(['status' => Organization::STATUS_SUSPENDED]);
 
         $this->actingAs($admin, 'admin')
-            ->post(route('admin.organizations.impersonate', $organization))
+            ->post(route('admin.organizations.impersonate', $organization), ['reason' => 'Chamado de suporte 123'])
             ->assertRedirect(route('dashboard'));
 
         $this->get(route('dashboard'))
@@ -159,7 +159,7 @@ class ImpersonationTest extends TestCase
         ]);
 
         $this->actingAs($admin, 'admin')
-            ->post(route('admin.organizations.impersonate', $organization))
+            ->post(route('admin.organizations.impersonate', $organization), ['reason' => 'Chamado de suporte 123'])
             ->assertRedirect(route('dashboard'));
 
         $this->post(route('organizations.switch', $other))->assertForbidden();
@@ -171,7 +171,7 @@ class ImpersonationTest extends TestCase
         [$admin, $organization] = $this->provisionTenant();
 
         $this->actingAs($admin, 'admin')
-            ->post(route('admin.organizations.impersonate', $organization))
+            ->post(route('admin.organizations.impersonate', $organization), ['reason' => 'Chamado de suporte 123'])
             ->assertRedirect(route('dashboard'));
 
         $this->post(route('admin.logout'))->assertRedirect(route('admin.login'));
@@ -188,6 +188,59 @@ class ImpersonationTest extends TestCase
     /**
      * @return array{0: User, 1: Organization, 2: User}
      */
+    public function test_impersonation_requires_a_reason_and_records_it(): void
+    {
+        [$admin, $organization] = $this->provisionTenant();
+
+        $this->actingAs($admin, 'admin')
+            ->post(route('admin.organizations.impersonate', $organization))
+            ->assertSessionHasErrors('reason');
+
+        $this->actingAs($admin, 'admin')
+            ->post(route('admin.organizations.impersonate', $organization), ['reason' => 'Cliente não consegue emitir cobrança'])
+            ->assertRedirect(route('dashboard'));
+
+        $this->assertDatabaseHas('platform_audit_logs', ['action' => PlatformAuditLog::ACTION_IMPERSONATION_STARTED]);
+        $this->assertSame('Cliente não consegue emitir cobrança', PlatformAuditLog::query()->where('action', PlatformAuditLog::ACTION_IMPERSONATION_STARTED)->latest('id')->first()->metadata['reason']);
+    }
+
+    public function test_impersonation_is_read_only_except_for_the_allowlist(): void
+    {
+        [$admin, $organization] = $this->provisionTenant();
+
+        $this->actingAs($admin, 'admin')
+            ->post(route('admin.organizations.impersonate', $organization), ['reason' => 'Chamado de suporte 123'])
+            ->assertRedirect(route('dashboard'));
+
+        $this->get(route('clients.index'))->assertOk();
+
+        $this->post(route('clients.store'), ['display_name' => 'Nao deve criar'])->assertForbidden();
+        $this->patch(route('organizations.update', $organization), ['name' => 'Outro'])->assertForbidden();
+
+        $this->assertDatabaseMissing('clients', ['display_name' => 'Nao deve criar']);
+
+        $this->post(route('impersonation.stop'))->assertRedirect();
+        $this->assertNull(session('impersonator_id'));
+    }
+
+    public function test_impersonation_expires_after_the_configured_time(): void
+    {
+        [$admin, $organization] = $this->provisionTenant();
+
+        $this->actingAs($admin, 'admin')
+            ->post(route('admin.organizations.impersonate', $organization), ['reason' => 'Chamado de suporte 123'])
+            ->assertRedirect(route('dashboard'));
+
+        $this->travel(config('docflow.impersonation.max_minutes') + 1)->minutes();
+
+        $this->get(route('dashboard'))
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertNull(session('impersonator_id'));
+        $this->assertDatabaseHas('platform_audit_logs', ['action' => PlatformAuditLog::ACTION_IMPERSONATION_STOPPED]);
+    }
+
     private function provisionTenant(): array
     {
         $admin = User::factory()->create(['is_platform_admin' => true]);

@@ -8,7 +8,6 @@ use App\Models\OrganizationMember;
 use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Spatie\Permission\Models\Role;
 
 class CreateOrganization
 {
@@ -35,12 +34,6 @@ class CreateOrganization
                 'status' => OrganizationMember::STATUS_ACTIVE,
                 'joined_at' => now(),
             ]);
-
-            setPermissionsTeamId($organization->id);
-
-            $role = Role::findOrCreate(OrganizationMember::ROLE_ADMIN, 'web');
-            $owner->assignRole($role);
-            $owner->unsetRelation('roles')->unsetRelation('permissions');
 
             $this->createTrialSubscription->execute($organization, $plan);
 

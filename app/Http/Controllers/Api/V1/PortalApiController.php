@@ -12,11 +12,9 @@ use App\Models\ClientPortalAccess;
 use App\Models\Receivable;
 use App\Models\Ticket;
 use App\Models\TicketMessage;
-use App\Support\Portal\PortalAccessGuard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Symfony\Component\HttpFoundation\Response;
 
 class PortalApiController extends Controller
 {
@@ -127,23 +125,7 @@ class PortalApiController extends Controller
 
     private function access(Request $request): ClientPortalAccess
     {
-        $token = $request->bearerToken() ?: $request->header('X-Portal-Token');
-        abort_unless($token, Response::HTTP_UNAUTHORIZED);
-
-        $access = ClientPortalAccess::findUsableByToken($token);
-        abort_unless($access, Response::HTTP_UNAUTHORIZED);
-
-        $guard = app(PortalAccessGuard::class);
-        $reason = $guard->denialReason($access);
-
-        if ($reason !== null) {
-            abort(Response::HTTP_FORBIDDEN, $guard->message($access, $reason));
-        }
-
-        if ($access->last_used_at === null || $access->last_used_at->lt(now()->subMinutes(5))) {
-            $access->forceFill(['last_used_at' => now()])->saveQuietly();
-        }
-
-        return $access;
+        // EnsurePortalApiAccess already authenticated the token and checked plan/organization state.
+        return $request->user();
     }
 }

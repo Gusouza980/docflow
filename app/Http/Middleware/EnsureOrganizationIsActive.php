@@ -63,9 +63,6 @@ class EnsureOrganizationIsActive
             ], Response::HTTP_FORBIDDEN);
         }
 
-        setPermissionsTeamId($organization->id);
-        $request->user()->unsetRelation('roles')->unsetRelation('permissions');
-
         $request->attributes->set('organization', $organization);
         $request->attributes->set('organization_member', $membership);
         $this->organizationContext->set($organization, $membership);

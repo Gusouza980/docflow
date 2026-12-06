@@ -6,6 +6,7 @@ use App\Http\Middleware\DenyWhenImpersonating;
 use App\Http\Middleware\EnsureOrganizationAccessible;
 use App\Http\Middleware\EnsureOrganizationIsActive;
 use App\Http\Middleware\EnsurePlatformAdmin;
+use App\Http\Middleware\EnsurePortalApiAccess;
 use App\Http\Middleware\EnsurePortalAuthenticated;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -13,15 +14,13 @@ use App\Http\Middleware\RedirectAdminAwayFromTenant;
 use App\Http\Middleware\RedirectIfAdminAuthenticated;
 use App\Http\Middleware\RedirectIfPortalAuthenticated;
 use App\Http\Middleware\RejectPlatformAdminFromTenantApi;
+use App\Http\Middleware\RestrictImpersonation;
 use App\Support\AuthArea;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
-use Spatie\Permission\Middleware\PermissionMiddleware;
-use Spatie\Permission\Middleware\RoleMiddleware;
-use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -72,15 +71,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'active.organization' => EnsureOrganizationIsActive::class,
             'org.accessible' => EnsureOrganizationAccessible::class,
-            'permission' => PermissionMiddleware::class,
-            'role' => RoleMiddleware::class,
-            'role_or_permission' => RoleOrPermissionMiddleware::class,
             'portal.auth' => EnsurePortalAuthenticated::class,
+            'portal.api' => EnsurePortalApiAccess::class,
             'portal.guest' => RedirectIfPortalAuthenticated::class,
             'platform.admin' => EnsurePlatformAdmin::class,
             'admin.guest' => RedirectIfAdminAuthenticated::class,
             'redirect.admin.away' => RedirectAdminAwayFromTenant::class,
             'deny.impersonation' => DenyWhenImpersonating::class,
+            'impersonation.restrict' => RestrictImpersonation::class,
             'reject.platform.admin.api' => RejectPlatformAdminFromTenantApi::class,
         ]);
 

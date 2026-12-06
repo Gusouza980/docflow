@@ -4,6 +4,11 @@ import { Link, usePage } from '@inertiajs/vue3';
 
 const page = usePage();
 const impersonation = computed(() => page.props.auth?.impersonation ?? null);
+const expiresAt = computed(() => {
+    const value = impersonation.value?.expires_at;
+
+    return value ? new Date(value).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : null;
+});
 </script>
 
 <template>
@@ -17,6 +22,7 @@ const impersonation = computed(() => page.props.auth?.impersonation ?? null);
                 · {{ impersonation.organization_name }}
                 <span v-if="impersonation.organization_suspended" class="font-semibold"> (organização suspensa)</span>
                 <span v-else-if="impersonation.organization_inaccessible" class="font-semibold"> (acesso do tenant bloqueado)</span>
+                <span class="font-semibold"> · somente leitura</span><span v-if="expiresAt"> · expira às {{ expiresAt }}</span>
             </p>
             <Link
                 :href="impersonation.stop_url"

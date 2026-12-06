@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Web;
 
 use App\Http\Requests\Concerns\ConvertsMoneyFields;
+use App\Models\Lead;
 use App\Models\Proposal;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -13,7 +14,7 @@ class StoreProposalRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('create', Lead::class) ?? false;
     }
 
     protected function prepareForValidation(): void

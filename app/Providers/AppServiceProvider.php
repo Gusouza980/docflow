@@ -34,7 +34,6 @@ use App\Support\OrganizationContext;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -127,10 +126,6 @@ class AppServiceProvider extends ServiceProvider
                 'token' => $token,
                 'email' => $email,
             ]));
-        });
-
-        Gate::before(function ($user, string $ability) {
-            return $user->hasRole('super-admin') ? true : null;
         });
     }
 }

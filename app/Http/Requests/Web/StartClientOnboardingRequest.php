@@ -2,13 +2,16 @@
 
 namespace App\Http\Requests\Web;
 
+use App\Support\WebOrganizationContext;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StartClientOnboardingRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        $membership = app(WebOrganizationContext::class)->membership($this);
+
+        return $membership !== null && ($membership->isAdmin() || $membership->isManager());
     }
 
     /**

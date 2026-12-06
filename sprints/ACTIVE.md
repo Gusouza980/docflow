@@ -1,6 +1,6 @@
 # Sprint ativa
 
-**Status:** Sprint 31 concluída  
+**Status:** Sprint 32 concluída  
 **Última sync:** 2026-12-05  
 **Branch:** `feat/design-system` (empilhada sobre `fix/sprint-29-seguranca`)
 
@@ -29,12 +29,12 @@
 |--------|------|--------|
 | [30](sprint-30-camada-apresentacao/TASKS.md) | Camada de apresentação (rótulos, datas, design system) | [x] |
 | [31](sprint-31-fluxos-conectados/TASKS.md) | Fluxos conectados (notificações, editar/cancelar) | [x] |
-| [32](sprint-32-autorizacao-escopo/TASKS.md) | Autorização e escopo | [ ] |
+| [32](sprint-32-autorizacao-escopo/TASKS.md) | Autorização e escopo | [x] |
 | [33](sprint-33-robustez/TASKS.md) | Robustez (armazenamento, 2FA, desempenho) | [ ] |
 
 ## Em foco
 
-Sprint 31 fechada (suíte verde: 433 testes). Próximo: Sprint 32.
+Sprint 32 fechada (suíte verde: 468 testes). Próximo: Sprint 33.
 
 ## Notas
 

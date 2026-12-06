@@ -19,7 +19,7 @@ class ImpersonateOrganizationOwner
         private RecordPlatformAuditLog $recordPlatformAuditLog,
     ) {}
 
-    public function execute(User $platformAdmin, Organization $organization, Request $request): User
+    public function execute(User $platformAdmin, Organization $organization, Request $request, string $reason): User
     {
         abort_unless($platformAdmin->isPlatformAdmin(), 403);
 
@@ -47,6 +47,7 @@ class ImpersonateOrganizationOwner
             metadata: [
                 'owner_user_id' => $owner->id,
                 'owner_email' => $owner->email,
+                'reason' => $reason,
             ],
             request: $request,
         );

@@ -7,6 +7,20 @@ return [
         'delinquent_after_days' => (int) env('DOCFLOW_FINANCE_DELINQUENT_DAYS', 30),
     ],
 
+    /*
+    | Impersonation is for support: read-only, time-boxed and always with a reason.
+    | `allowed_writes` lists the only route names that may change data meanwhile.
+    */
+    'impersonation' => [
+        'max_minutes' => (int) env('DOCFLOW_IMPERSONATION_MAX_MINUTES', 30),
+        'allowed_writes' => ['impersonation.stop', 'logout'],
+    ],
+
+    'portal_api' => [
+        // Lifetime of the bearer token a client receives from POST /api/v1/portal/auth/login.
+        'token_minutes' => (int) env('DOCFLOW_PORTAL_API_TOKEN_MINUTES', 480),
+    ],
+
     'default_plan_slug' => env('DOCFLOW_DEFAULT_PLAN_SLUG', 'essencial'),
 
     'subscription' => [

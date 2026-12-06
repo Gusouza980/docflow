@@ -12,11 +12,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\HasApiTokens;
 
 class ClientPortalAccess extends Model implements AuthenticatableContract
 {
     /** @use HasFactory<ClientPortalAccessFactory> */
-    use Authenticatable, HasFactory, Notifiable;
+    use Authenticatable, HasApiTokens, HasFactory, Notifiable;
 
     public const STATUS_ACTIVE = 'active';
 

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Web;
 
 use App\Automations\AutomationPresets;
+use App\Models\AutomationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -10,7 +11,7 @@ class StoreAutomationRuleRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('create', AutomationRule::class) ?? false;
     }
 
     /**

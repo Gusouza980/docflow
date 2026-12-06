@@ -50,10 +50,8 @@ use App\Models\Ticket;
 use App\Models\TicketMessage;
 use App\Models\User;
 use Carbon\CarbonInterface;
-use Database\Seeders\PermissionSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Spatie\Permission\Models\Role;
 
 class DemoWorkspaceBuilder
 {
@@ -92,8 +90,6 @@ class DemoWorkspaceBuilder
             $organization = $this->organization($definition);
             $subscription = $this->subscription($organization, $definition);
             $this->invoice($organization, $subscription, $definition['invoice_status'] ?? null);
-
-            setPermissionsTeamId($organization->id);
 
             $members = $this->members($organization, $definition['members']);
 
@@ -280,11 +276,6 @@ class DemoWorkspaceBuilder
         foreach ($memberDefinitions as $memberDefinition) {
             $user = $this->user($memberDefinition['name'], $memberDefinition['email']);
             $member = $this->member($organization, $user, $memberDefinition['role']);
-
-            $roleModel = Role::findOrCreate($memberDefinition['role'], 'web');
-            $roleModel->syncPermissions(PermissionSeeder::rolePermissions()[$memberDefinition['role']]);
-            $member->user->assignRole($roleModel);
-            $member->user->unsetRelation('roles')->unsetRelation('permissions');
 
             $members[$memberDefinition['role']] = $member;
         }

@@ -55,7 +55,8 @@ const overrideForm = useForm({
 const extendTrialForm = useForm({ days: 7 });
 const subscriptionPlanForm = useForm({ plan_id: props.organization.plan_id ?? '' });
 const subscriptionActionForm = useForm({});
-const impersonateForm = useForm({});
+const impersonateForm = useForm({ reason: '' });
+const impersonateModalOpen = ref(false);
 
 const memberColumns = [
     { key: 'name', label: 'Nome' },
@@ -116,7 +117,9 @@ function runSubscriptionAction(action) {
 }
 
 function impersonateOwner() {
-    impersonateForm.post(`/admin/organizations/${props.organization.id}/impersonate`);
+    impersonateForm.post(`/admin/organizations/${props.organization.id}/impersonate`, {
+        onError: () => {},
+    });
 }
 </script>
 
@@ -134,7 +137,7 @@ function impersonateOwner() {
                     <p class="text-sm text-slate-500">Criada em <DisplayDate :value="organization.created_at" mode="datetime" /></p>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <Button :disabled="impersonateForm.processing" @click="impersonateOwner">Acessar como dono</Button>
+                    <Button icon="eye" @click="impersonateModalOpen = true">Acessar como dono</Button>
                     <Button v-if="organization.status === 'active'" variant="danger" @click="suspendModalOpen = true">Suspender</Button>
                     <Button v-else variant="secondary" @click="reactivateOrganization">Reativar</Button>
                     <Link href="/admin/organizations"><Button variant="secondary">Voltar</Button></Link>
@@ -242,6 +245,12 @@ function impersonateOwner() {
                 <Button variant="secondary" @click="suspendModalOpen = false">Cancelar</Button>
                 <Button variant="danger" :disabled="suspendForm.processing" @click="suspendOrganization">Confirmar suspensão</Button>
             </template>
+        </Modal>
+        <Modal v-if="impersonateModalOpen" persistent open size="sm" icon="eye" title="Acessar como dono" description="Você verá o sistema como o dono do escritório, somente para leitura e por tempo limitado. O motivo fica registrado na auditoria." @close="impersonateModalOpen = false">
+            <form id="impersonate-form" @submit.prevent="impersonateOwner">
+                <TextareaInput id="impersonate-reason" v-model="impersonateForm.reason" label="Motivo do acesso" required :rows="3" placeholder="Ex.: chamado 123 — cliente não consegue emitir cobrança" :error="impersonateForm.errors.reason" />
+            </form>
+            <template #actions><Button type="submit" form="impersonate-form" :loading="impersonateForm.processing">Acessar</Button></template>
         </Modal>
     </PlatformLayout>
 </template>

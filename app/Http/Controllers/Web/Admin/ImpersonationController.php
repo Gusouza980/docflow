@@ -15,14 +15,22 @@ class ImpersonationController extends Controller
         Request $request,
         ImpersonateOrganizationOwner $impersonateOrganizationOwner,
     ): RedirectResponse {
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'min:8', 'max:255'],
+        ], [
+            'reason.required' => 'Informe o motivo do acesso (ex.: chamado #123 — cliente não consegue emitir cobrança).',
+            'reason.min' => 'Descreva o motivo com pelo menos 8 caracteres.',
+        ]);
+
         $impersonateOrganizationOwner->execute(
             platformAdmin: $request->user('admin'),
             organization: $organization,
             request: $request,
+            reason: $data['reason'],
         );
 
         return redirect()
             ->route('dashboard')
-            ->with('status', "Você está vendo a plataforma como o dono de {$organization->name}.");
+            ->with('status', "Você está vendo a plataforma como o dono de {$organization->name}, em modo somente leitura.");
     }
 }

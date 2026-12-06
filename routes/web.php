@@ -256,7 +256,7 @@ Route::get('/client-portal/{token}', [ClientPortalInviteController::class, 'lega
     ->where('token', '[A-Za-z0-9]{48}')
     ->name('client-portal.show');
 
-Route::middleware(['redirect.admin.away', 'auth'])->prefix('plataforma')->group(function (): void {
+Route::middleware(['redirect.admin.away', 'auth', 'impersonation.restrict'])->prefix('plataforma')->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     Route::post('/impersonation/stop', [ImpersonationStopController::class, 'destroy'])->name('impersonation.stop');
 

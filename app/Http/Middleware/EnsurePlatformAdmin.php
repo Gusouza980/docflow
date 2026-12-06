@@ -8,9 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Platform administration uses users.is_platform_admin — not Spatie super-admin.
- *
- * @see database/seeders/PermissionSeeder.php Spatie super-admin is tenant-scoped hook only.
+ * Platform administration uses users.is_platform_admin.
  */
 class EnsurePlatformAdmin
 {

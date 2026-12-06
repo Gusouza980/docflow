@@ -44,9 +44,6 @@ class OrganizationController extends Controller
     {
         Gate::authorize('view', $organization);
 
-        setPermissionsTeamId($organization->id);
-        $request->user()->unsetRelation('roles')->unsetRelation('permissions');
-
         return new OrganizationResource($organization);
     }
 }

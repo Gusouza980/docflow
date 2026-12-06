@@ -13,7 +13,7 @@ class StoreServiceTypeRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('create', ServiceType::class) ?? false;
     }
 
     protected function prepareForValidation(): void

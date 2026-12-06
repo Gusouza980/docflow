@@ -14,7 +14,7 @@ class StoreContractRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('create', Contract::class) ?? false;
     }
 
     protected function prepareForValidation(): void

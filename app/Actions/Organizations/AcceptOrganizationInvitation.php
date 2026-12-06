@@ -6,7 +6,6 @@ use App\Models\OrganizationInvitation;
 use App\Models\OrganizationMember;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Spatie\Permission\Models\Role;
 
 class AcceptOrganizationInvitation
 {
@@ -31,12 +30,6 @@ class AcceptOrganizationInvitation
                 'status' => OrganizationInvitation::STATUS_ACCEPTED,
                 'accepted_at' => now(),
             ]);
-
-            setPermissionsTeamId($invitation->organization_id);
-
-            $role = Role::findOrCreate($invitation->role, 'web');
-            $user->assignRole($role);
-            $user->unsetRelation('roles')->unsetRelation('permissions');
 
             return $member;
         });

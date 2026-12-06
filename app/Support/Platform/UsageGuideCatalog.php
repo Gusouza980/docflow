@@ -186,7 +186,7 @@ class UsageGuideCatalog
                         'Gestão de CRM/onboarding templates: admin, manager, professional (+ feature).',
                         'Automações: admin/manager + feature `automations`.',
                         'Contratos listagem: bloqueado para readonly.',
-                        'Platform: flag `users.is_platform_admin` (não é papel Spatie do tenant).',
+                        'Platform: flag `users.is_platform_admin` (não é papel do escritório).',
                     ],
                 ],
                 [
