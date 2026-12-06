@@ -36,7 +36,9 @@ use App\Support\Files\NullVirusScanner;
 use App\Support\OrganizationContext;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -82,6 +84,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Surface N+1 queries while developing, without ever breaking a request.
+        Model::preventLazyLoading(! $this->app->isProduction());
+        Model::handleLazyLoadingViolationUsing(function (Model $model, string $relation): void {
+            Log::warning('Lazy loading detected (N+1)', ['model' => $model::class, 'relation' => $relation]);
+        });
+
         Task::observe(TaskObserver::class);
         Deadline::observe(DeadlineObserver::class);
         CalendarEvent::observe(CalendarEventObserver::class);

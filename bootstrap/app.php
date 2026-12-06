@@ -119,6 +119,9 @@ return Application::configure(basePath: dirname(__DIR__))
         });
     })
     ->withSchedule(function (Schedule $schedule): void {
+        $schedule->command('docflow:heartbeat')
+            ->everyMinute();
+
         $schedule->command('finance:generate-recurring-receivables')
             ->dailyAt('06:00')
             ->withoutOverlapping();

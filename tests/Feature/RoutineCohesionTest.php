@@ -74,16 +74,26 @@ class RoutineCohesionTest extends TestCase
             'description' => 'Honorários de outubro',
         ]);
 
-        $this->actingAs($user)
+        $visit = fn (string $tab) => $this->actingAs($user)
             ->withSession(['active_organization_id' => $organization->id])
-            ->get("/plataforma/clients/{$client->id}?tab=tasks")
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('tab', 'tasks')
-                ->where('can.finance', true)
-                ->where('hub.tasks.0.title', 'Revisar contrato')
-                ->where('hub.deadlines.0.title', 'Prazo fiscal')
-                ->where('hub.receivables.0.description', 'Honorários de outubro'));
+            ->get("/plataforma/clients/{$client->id}?tab={$tab}")
+            ->assertOk();
+
+        // Each tab loads only its own data.
+        $visit('tasks')->assertInertia(fn (Assert $page) => $page
+            ->where('tab', 'tasks')
+            ->where('can.finance', true)
+            ->where('hub.tasks.0.title', 'Revisar contrato')
+            ->where('hub.deadlines', [])
+            ->where('hub.receivables', []));
+
+        $visit('deadlines')->assertInertia(fn (Assert $page) => $page
+            ->where('hub.deadlines.0.title', 'Prazo fiscal')
+            ->where('hub.tasks', []));
+
+        $visit('finance')->assertInertia(fn (Assert $page) => $page
+            ->where('hub.receivables.0.description', 'Honorários de outubro')
+            ->where('hub.tasks', []));
     }
 
     public function test_global_search_finds_clients_and_tasks(): void

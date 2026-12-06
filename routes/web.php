@@ -33,6 +33,7 @@ use App\Http\Controllers\Web\DocumentController;
 use App\Http\Controllers\Web\DocumentRequestController;
 use App\Http\Controllers\Web\DocumentRequestItemController;
 use App\Http\Controllers\Web\FinanceController;
+use App\Http\Controllers\Web\HealthStatusController;
 use App\Http\Controllers\Web\ImpersonationStopController;
 use App\Http\Controllers\Web\InternalNotificationController;
 use App\Http\Controllers\Web\LeadController;
@@ -68,6 +69,8 @@ use App\Http\Controllers\Web\Webhooks\BillingWebhookController;
 use App\Http\Controllers\Web\Webhooks\TenantAsaasWebhookController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+
+Route::get('/health/status', HealthStatusController::class)->middleware('throttle:60,1')->name('health.status');
 
 Route::get('/', function () {
     return view('welcome');

@@ -40,6 +40,18 @@ return [
         'require_office_admin' => (bool) env('DOCFLOW_REQUIRE_2FA_OFFICE_ADMIN', false),
     ],
 
+    'health' => [
+        // Shared secret for GET /health/status (header X-Health-Token). Empty disables the endpoint.
+        'token' => env('DOCFLOW_HEALTH_TOKEN'),
+        'monitor_background' => (bool) env('DOCFLOW_HEALTH_MONITOR_BACKGROUND', false),
+        'scheduler_max_age_seconds' => (int) env('DOCFLOW_HEALTH_SCHEDULER_MAX_AGE', 180),
+        'queue_max_age_seconds' => (int) env('DOCFLOW_HEALTH_QUEUE_MAX_AGE', 600),
+        'max_failed_jobs' => (int) env('DOCFLOW_HEALTH_MAX_FAILED_JOBS', 0),
+    ],
+
+    // Mirrors TRUSTED_PROXIES (read directly in bootstrap/app.php) so docflow:health can audit it.
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
     'default_plan_slug' => env('DOCFLOW_DEFAULT_PLAN_SLUG', 'essencial'),
 
     'subscription' => [

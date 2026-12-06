@@ -146,7 +146,11 @@ class ClientController extends Controller
 
         $client->load(['primaryResponsible.user', 'individualProfile', 'companyProfile', 'contacts', 'tags', 'responsibles.user', 'accessMembers.user']);
 
-        $events = AuditLog::query()
+        // The page renders one tab at a time: only that tab's data is queried.
+        $tab = $request->string('tab')->toString() ?: 'overview';
+        $onTab = fn (string ...$tabs): bool => in_array($tab, $tabs, true);
+
+        $events = ! $onTab('overview', 'activity') ? collect() : AuditLog::query()
             ->with('user')
             ->whereMorphedTo('auditable', $client)
             ->latest()
@@ -160,7 +164,6 @@ class ClientController extends Controller
                 'user_name' => $event->user?->name,
             ]);
 
-        $tab = $request->string('tab')->toString() ?: 'overview';
         $ticketFilter = $request->string('ticket_filter')->toString() ?: 'open';
 
         return Inertia::render('Clients/Show', [
@@ -180,14 +183,14 @@ class ClientController extends Controller
                     'portal_accesses' => $client->portalAccesses()->where('status', ClientPortalAccess::STATUS_ACTIVE)->count(),
                 ],
                 'communications' => [
-                    'messages' => $this->portalDashboard->messagesForClient($client),
-                    'has_portal_consent' => CommunicationConsent::query()
+                    'messages' => $onTab('communication') ? $this->portalDashboard->messagesForClient($client) : [],
+                    'has_portal_consent' => $onTab('communication') && CommunicationConsent::query()
                         ->whereBelongsTo($client)
                         ->where('channel', 'portal')
                         ->where('purpose', 'general')
                         ->where('status', CommunicationConsent::STATUS_GRANTED)
                         ->exists(),
-                    'consents' => CommunicationConsent::query()
+                    'consents' => ! $onTab('communication') ? [] : CommunicationConsent::query()
                         ->whereBelongsTo($client)
                         ->latest()
                         ->limit(10)
@@ -199,7 +202,7 @@ class ClientController extends Controller
                             'status' => $consent->status,
                         ]),
                 ],
-                'portal_accesses' => $client->portalAccesses()
+                'portal_accesses' => ! $onTab('portal') ? [] : $client->portalAccesses()
                     ->latest()
                     ->limit(20)
                     ->get()
@@ -212,7 +215,7 @@ class ClientController extends Controller
                         'last_used_at' => DisplayFormat::dateTime($access->last_used_at),
                         'has_password' => $access->hasCompletedOnboarding(),
                     ]),
-                'documents' => $client->documents()
+                'documents' => ! $onTab('documents') ? [] : $client->documents()
                     ->with('category')
                     ->latest()
                     ->limit(15)
@@ -225,7 +228,7 @@ class ClientController extends Controller
                         'expires_at' => DisplayFormat::date($document->expires_at),
                         'href' => route('documents.show', $document, absolute: false),
                     ]),
-                'document_requests' => $client->documentRequests()
+                'document_requests' => ! $onTab('requests') ? [] : $client->documentRequests()
                     ->latest()
                     ->limit(15)
                     ->get()
@@ -236,7 +239,7 @@ class ClientController extends Controller
                         'due_at' => DisplayFormat::date($documentRequest->due_at),
                         'href' => route('document-requests.show', $documentRequest, absolute: false),
                     ]),
-                'tickets' => $this->ticketQuery($client, $request, $membership, $ticketFilter)
+                'tickets' => ! $onTab('tickets') ? [] : $this->ticketQuery($client, $request, $membership, $ticketFilter)
                     ->withCount('messages')
                     ->with(['assignedTo.user', 'openedBy'])
                     ->latest()
@@ -244,7 +247,8 @@ class ClientController extends Controller
                     ->get()
                     ->map(fn (Ticket $ticket): array => $this->ticketPayload->listItem($ticket)),
                 'commercial' => (
-                    $membership->organization_id === $client->organization_id
+                    $onTab('commercial')
+                    && $membership->organization_id === $client->organization_id
                     && $membership->canViewCrm()
                     && Plan::enforced()
                     && app(PlanLimitChecker::class)->hasFeature($client->organization, 'crm')
@@ -275,7 +279,7 @@ class ClientController extends Controller
                             ]),
                         ])
                     : [],
-                'services' => $client->services()
+                'services' => ! $onTab('services') ? [] : $client->services()
                     ->with(['serviceType', 'assignee.user'])
                     ->latest('id')
                     ->get()
@@ -291,7 +295,7 @@ class ClientController extends Controller
                         'assignee_name' => $service->assignee?->user?->name,
                         'notes' => $service->notes,
                     ]),
-                'contracts' => $client->contracts()
+                'contracts' => ! $onTab('contracts') ? [] : $client->contracts()
                     ->latest('id')
                     ->get()
                     ->map(fn (Contract $contract): array => [
@@ -309,7 +313,7 @@ class ClientController extends Controller
                             && $contract->ends_at->gte(now()->startOfDay())
                             && $contract->ends_at->lte(now()->addDays(30)->endOfDay()),
                     ]),
-                'tasks' => $client->tasks()
+                'tasks' => ! $onTab('tasks') ? [] : $client->tasks()
                     ->latest('id')
                     ->limit(20)
                     ->get()
@@ -320,7 +324,7 @@ class ClientController extends Controller
                         'due_at' => DisplayFormat::date($task->due_at),
                         'href' => route('tasks.show', $task, absolute: false),
                     ]),
-                'deadlines' => $client->deadlines()
+                'deadlines' => ! $onTab('deadlines') ? [] : $client->deadlines()
                     ->latest('id')
                     ->limit(20)
                     ->get()
@@ -331,7 +335,7 @@ class ClientController extends Controller
                         'due_at' => DisplayFormat::date($deadline->due_at),
                         'href' => route('deadlines.index', ['client_id' => $client->id], absolute: false),
                     ]),
-                'receivables' => $this->memberCanAccessFinance($membership)
+                'receivables' => $onTab('finance') && $this->memberCanAccessFinance($membership)
                     ? $client->receivables()
                         ->latest('id')
                         ->limit(20)
