@@ -177,7 +177,7 @@ class ReportController extends Controller
         $membership = $this->membership($request, $webOrganizationContext);
         abort_unless($membership->isAdmin() || $membership->isManager(), HttpResponse::HTTP_FORBIDDEN);
 
-        if (Plan::query()->exists()) {
+        if (Plan::enforced()) {
             app(PlanLimitChecker::class)->assertFeature($membership->organization, 'reports_scheduling');
         }
 

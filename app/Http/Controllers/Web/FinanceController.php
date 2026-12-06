@@ -555,7 +555,7 @@ class FinanceController extends Controller
 
     private function assertFinanceAdvanced(OrganizationMember $membership): void
     {
-        if (! Plan::query()->exists()) {
+        if (! Plan::enforced()) {
             return;
         }
 

@@ -41,7 +41,7 @@ class RunReportSchedulesCommand extends Command
             foreach ($schedules as $schedule) {
                 $processed++;
 
-                if (Plan::query()->exists() && ! $planLimitChecker->hasFeature($schedule->organization, 'reports_scheduling')) {
+                if (Plan::enforced() && ! $planLimitChecker->hasFeature($schedule->organization, 'reports_scheduling')) {
                     $skipped++;
 
                     continue;

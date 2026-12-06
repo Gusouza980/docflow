@@ -2,6 +2,7 @@
 
 namespace App\Support\Billing;
 
+use App\Exceptions\PlanNotConfiguredException;
 use App\Models\Organization;
 use App\Models\OrganizationPlanOverride;
 use App\Models\Plan;
@@ -40,7 +41,7 @@ class ResolvesOrganizationPlan
         return Plan::query()
             ->where('is_active', true)
             ->orderBy('sort_order')
-            ->firstOrFail();
+            ->first() ?? throw new PlanNotConfiguredException;
     }
 
     public function activeOverrideFor(Organization $organization): ?OrganizationPlanOverride
@@ -60,7 +61,12 @@ class ResolvesOrganizationPlan
      */
     public function effectiveLimits(Organization $organization): array
     {
-        $plan = $this->planFor($organization);
+        try {
+            $plan = $this->planFor($organization);
+        } catch (PlanNotConfiguredException) {
+            return []; // fail closed: every limit reads as zero
+        }
+
         $limits = $plan->limits ?? [];
         $override = $this->activeOverrideFor($organization);
 
@@ -80,7 +86,12 @@ class ResolvesOrganizationPlan
      */
     public function effectiveFeatures(Organization $organization): array
     {
-        $plan = $this->planFor($organization);
+        try {
+            $plan = $this->planFor($organization);
+        } catch (PlanNotConfiguredException) {
+            return []; // fail closed: every feature reads as unavailable
+        }
+
         $features = app(NormalizesPlanFeatures::class)->backfillMissing($plan->features, $plan->slug);
         $override = $this->activeOverrideFor($organization);
 

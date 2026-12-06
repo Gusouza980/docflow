@@ -45,7 +45,7 @@ class PortalAccessGuard
             return self::ORGANIZATION_BLOCKED;
         }
 
-        if (Plan::query()->exists() && ! $this->planLimitChecker->hasFeature($access->organization, 'portal')) {
+        if (Plan::enforced() && ! $this->planLimitChecker->hasFeature($access->organization, 'portal')) {
             return self::FEATURE_UNAVAILABLE;
         }
 

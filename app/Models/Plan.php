@@ -18,6 +18,18 @@ class Plan extends Model
 
     public const LIMIT_UNLIMITED = -1;
 
+    /**
+     * Whether plan features and limits are enforced.
+     *
+     * Local and test environments may run without any plan seeded (everything is open).
+     * Production never does: an empty catalogue there means every paid feature is closed
+     * until plans exist, instead of silently opening everything.
+     */
+    public static function enforced(): bool
+    {
+        return app()->environment('production') || static::query()->exists();
+    }
+
     protected $fillable = [
         'slug',
         'name',

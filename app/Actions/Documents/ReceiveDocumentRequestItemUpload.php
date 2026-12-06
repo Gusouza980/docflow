@@ -7,10 +7,9 @@ use App\Models\Document;
 use App\Models\DocumentRequest;
 use App\Models\DocumentRequestItem;
 use App\Models\DocumentVersion;
+use App\Support\Files\FileVault;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class ReceiveDocumentRequestItemUpload
 {
@@ -69,24 +68,20 @@ class ReceiveDocumentRequestItemUpload
     private function createVersion(Document $document, UploadedFile $file, ?int $userId, string $source): DocumentVersion
     {
         $versionNumber = ((int) $document->versions()->max('version_number')) + 1;
-        $extension = $file->extension() ?: $file->getClientOriginalExtension();
-        $storedName = Str::uuid()->toString().($extension ? ".{$extension}" : '');
-        $path = "organizations/{$document->organization_id}/documents/{$document->id}/{$storedName}";
-
-        Storage::disk('local')->put($path, $file->getContent());
+        $stored = app(FileVault::class)->store($document->organization, $file, "documents/{$document->id}");
 
         return $document->versions()->create([
             'organization_id' => $document->organization_id,
             'uploaded_by_user_id' => $userId,
             'version_number' => $versionNumber,
             'source' => $source,
-            'disk' => 'local',
-            'path' => $path,
-            'original_name' => $file->getClientOriginalName(),
-            'stored_name' => $storedName,
-            'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
-            'size' => $file->getSize(),
-            'hash' => hash_file('sha256', $file->getRealPath()),
+            'disk' => $stored->disk,
+            'path' => $stored->path,
+            'original_name' => $stored->originalName,
+            'stored_name' => $stored->storedName,
+            'mime_type' => $stored->mimeType,
+            'size' => $stored->size,
+            'hash' => $stored->hash,
         ]);
     }
 

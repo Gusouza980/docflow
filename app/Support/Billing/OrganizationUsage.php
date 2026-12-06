@@ -8,6 +8,7 @@ use App\Models\DocumentVersion;
 use App\Models\Organization;
 use App\Models\OrganizationInvitation;
 use App\Models\OrganizationMember;
+use App\Models\TicketMessageAttachment;
 
 class OrganizationUsage
 {
@@ -55,7 +56,10 @@ class OrganizationUsage
     {
         $bytes = (int) DocumentVersion::query()
             ->where('organization_id', $organization->id)
-            ->sum('size');
+            ->sum('size')
+            + (int) TicketMessageAttachment::query()
+                ->where('organization_id', $organization->id)
+                ->sum('size');
 
         return (int) ceil($bytes / 1024 / 1024);
     }

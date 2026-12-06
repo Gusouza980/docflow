@@ -7,6 +7,7 @@ use App\Billing\AsaasBillingGateway;
 use App\Billing\ManualBillingGateway;
 use App\Contracts\Billing\BillingGateway;
 use App\Contracts\Mail\TransactionalMailer;
+use App\Contracts\VirusScanner;
 use App\Mail\LaravelTransactionalMailer;
 use App\Mail\LogTransactionalMailer;
 use App\Models\Announcement;
@@ -30,6 +31,8 @@ use App\Observers\GeneratedReportObserver;
 use App\Observers\ProposalObserver;
 use App\Observers\ReceivableObserver;
 use App\Observers\TaskObserver;
+use App\Support\Files\ClamAvScanner;
+use App\Support\Files\NullVirusScanner;
 use App\Support\OrganizationContext;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -46,6 +49,14 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(OrganizationContext::class);
+
+        $this->app->singleton(VirusScanner::class, function (): VirusScanner {
+            $config = config('docflow.files.clamav');
+
+            return $config['enabled']
+                ? new ClamAvScanner($config['host'], $config['port'], $config['timeout'], $config['fail_open'])
+                : new NullVirusScanner;
+        });
 
         $this->app->singleton(AsaasClient::class);
 

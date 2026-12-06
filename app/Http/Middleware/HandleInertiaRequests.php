@@ -80,7 +80,7 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
                 'permissions' => $this->permissions($webUser, $membership),
                 'plan_summary' => function () use ($webUser, $membership) {
-                    if (! $webUser || ! $membership?->isAdmin() || ! Plan::query()->exists()) {
+                    if (! $webUser || ! $membership?->isAdmin() || ! Plan::enforced()) {
                         return null;
                     }
 
@@ -162,7 +162,7 @@ class HandleInertiaRequests extends Middleware
 
         $gate = Gate::forUser($user);
         $limits = app(PlanLimitChecker::class);
-        $plansExist = Plan::query()->exists();
+        $plansExist = Plan::enforced();
         $feature = fn (string $name): bool => ! $plansExist || $limits->hasFeature($membership->organization, $name);
 
         return [

@@ -246,7 +246,7 @@ class ClientController extends Controller
                 'commercial' => (
                     $membership->organization_id === $client->organization_id
                     && $membership->canViewCrm()
-                    && Plan::query()->exists()
+                    && Plan::enforced()
                     && app(PlanLimitChecker::class)->hasFeature($client->organization, 'crm')
                 )
                     ? $client->leads()

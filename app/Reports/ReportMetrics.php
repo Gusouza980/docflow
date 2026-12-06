@@ -202,7 +202,7 @@ class ReportMetrics
 
     public function canAccessCrm(OrganizationMember $membership): bool
     {
-        if (! $membership->canViewCrm() || ! Plan::query()->exists()) {
+        if (! $membership->canViewCrm() || ! Plan::enforced()) {
             return false;
         }
 
@@ -211,7 +211,7 @@ class ReportMetrics
 
     public function canAccessAutomations(OrganizationMember $membership): bool
     {
-        if ((! $membership->isAdmin() && ! $membership->isManager()) || ! Plan::query()->exists()) {
+        if ((! $membership->isAdmin() && ! $membership->isManager()) || ! Plan::enforced()) {
             return false;
         }
 

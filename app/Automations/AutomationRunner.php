@@ -81,7 +81,7 @@ class AutomationRunner
         array $context = [],
         ?string $dedupeSuffix = null,
     ): void {
-        if (! Plan::query()->exists() || ! $this->planLimitChecker->hasFeature($organization, 'automations')) {
+        if (! Plan::enforced() || ! $this->planLimitChecker->hasFeature($organization, 'automations')) {
             return;
         }
 

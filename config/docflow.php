@@ -21,6 +21,19 @@ return [
         'token_minutes' => (int) env('DOCFLOW_PORTAL_API_TOKEN_MINUTES', 480),
     ],
 
+    'files' => [
+        // Disk for new uploads. Use "s3" in production (needs league/flysystem-aws-s3-v3).
+        'disk' => env('DOCFLOW_FILES_DISK', 'local'),
+        'clamav' => [
+            'enabled' => (bool) env('CLAMAV_ENABLED', false),
+            'host' => env('CLAMAV_HOST', 'clamav'),
+            'port' => (int) env('CLAMAV_PORT', 3310),
+            'timeout' => (int) env('CLAMAV_TIMEOUT', 10),
+            // true = accept uploads when the scanner is down. Keep false in production.
+            'fail_open' => (bool) env('CLAMAV_FAIL_OPEN', false),
+        ],
+    ],
+
     'default_plan_slug' => env('DOCFLOW_DEFAULT_PLAN_SLUG', 'essencial'),
 
     'subscription' => [

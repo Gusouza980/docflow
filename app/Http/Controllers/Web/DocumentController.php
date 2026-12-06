@@ -15,6 +15,7 @@ use App\Models\DocumentCategory;
 use App\Models\DocumentVersion;
 use App\Models\OrganizationMember;
 use App\Support\Billing\PlanLimitChecker;
+use App\Support\Files\FileVault;
 use App\Support\WebOrganizationContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -24,7 +25,6 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
@@ -298,24 +298,20 @@ class DocumentController extends Controller
     private function createVersion(Document $document, UploadedFile $file, int $userId, string $source): DocumentVersion
     {
         $versionNumber = ((int) $document->versions()->max('version_number')) + 1;
-        $extension = $file->extension() ?: $file->getClientOriginalExtension();
-        $storedName = Str::uuid()->toString().($extension ? ".{$extension}" : '');
-        $path = "organizations/{$document->organization_id}/documents/{$document->id}/{$storedName}";
-
-        Storage::disk('local')->put($path, $file->getContent());
+        $stored = app(FileVault::class)->store($document->organization, $file, "documents/{$document->id}");
 
         return $document->versions()->create([
             'organization_id' => $document->organization_id,
             'uploaded_by_user_id' => $userId,
             'version_number' => $versionNumber,
             'source' => $source,
-            'disk' => 'local',
-            'path' => $path,
-            'original_name' => $file->getClientOriginalName(),
-            'stored_name' => $storedName,
-            'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
-            'size' => $file->getSize(),
-            'hash' => hash_file('sha256', $file->getRealPath()),
+            'disk' => $stored->disk,
+            'path' => $stored->path,
+            'original_name' => $stored->originalName,
+            'stored_name' => $stored->storedName,
+            'mime_type' => $stored->mimeType,
+            'size' => $stored->size,
+            'hash' => $stored->hash,
         ]);
     }
 
