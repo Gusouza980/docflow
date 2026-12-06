@@ -7,7 +7,7 @@ import Button from '../../Components/UI/Button.vue';
 import Card from '../../Components/UI/Card.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import Select from '../../Components/Forms/Select.vue';
 
 defineProps({
     organization: { type: Object, required: true },
@@ -146,7 +146,7 @@ function submitInvitation() {
                 <form class="grid gap-4" @submit.prevent="submitInvitation">
                     <TextInput id="invite-name" v-model="inviteForm.name" label="Nome" :disabled="!canManage" :error="inviteForm.errors.name" />
                     <TextInput id="invite-email" v-model="inviteForm.email" type="email" label="E-mail" required :disabled="!canManage" :error="inviteForm.errors.email" />
-                    <SelectInput id="invite-role" v-model="inviteForm.role" label="Papel" :options="roleOptions" :disabled="!canManage" :error="inviteForm.errors.role" />
+                    <Select id="invite-role" v-model="inviteForm.role" label="Papel" :options="roleOptions" :disabled="!canManage" :error="inviteForm.errors.role" />
                     <Button type="submit" :loading="inviteForm.processing" :disabled="!canManage || inviteForm.processing">Enviar convite</Button>
                 </form>
             </Card>

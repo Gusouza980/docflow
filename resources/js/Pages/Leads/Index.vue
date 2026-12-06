@@ -7,7 +7,7 @@ import Button from '../../Components/UI/Button.vue';
 import Modal from '../../Components/Overlays/Modal.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
 import CurrencyInput from '../../Components/Forms/CurrencyInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import Select from '../../Components/Forms/Select.vue';
 import { formatBrlCurrency } from '../../lib/money';
 
 const props = defineProps({
@@ -86,13 +86,13 @@ const money = formatBrlCurrency;
             </div>
         </div>
 
-        <Modal :open="createOpen" title="Novo lead" @close="createOpen = false">
+        <Modal persistent :open="createOpen" title="Novo lead" @close="createOpen = false">
             <form class="grid gap-3" @submit.prevent="submitCreate">
                 <TextInput v-model="createForm.name" label="Nome" :error="createForm.errors.name" required />
                 <TextInput v-model="createForm.email" label="E-mail" type="email" :error="createForm.errors.email" />
                 <TextInput v-model="createForm.phone" label="Telefone" :error="createForm.errors.phone" />
-                <SelectInput v-model="createForm.origin" label="Origem" :options="withEmpty(options.origins, 'Selecione')" :error="createForm.errors.origin" />
-                <SelectInput v-model="createForm.stage" label="Etapa" :options="options.stages" :error="createForm.errors.stage" />
+                <Select v-model="createForm.origin" label="Origem" :options="withEmpty(options.origins, 'Selecione')" :error="createForm.errors.origin" />
+                <Select v-model="createForm.stage" label="Etapa" :options="options.stages" :error="createForm.errors.stage" />
                 <CurrencyInput id="lead-estimated-value" v-model="createForm.estimated_value_cents" label="Valor estimado" :error="createForm.errors.estimated_value_cents" />
                 <TextInput v-model="createForm.service_interest" label="Serviço de interesse" :error="createForm.errors.service_interest" />
                 <div class="flex justify-end gap-2">

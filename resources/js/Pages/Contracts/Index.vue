@@ -8,8 +8,9 @@ import Modal from '../../Components/Overlays/Modal.vue';
 import Button from '../../Components/UI/Button.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
+import DatePicker from '../../Components/Forms/DatePicker.vue';
 import CurrencyInput from '../../Components/Forms/CurrencyInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import Select from '../../Components/Forms/Select.vue';
 import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import { formatBrlCurrency } from '../../lib/money';
@@ -95,13 +96,13 @@ const statusTone = (status) => {
                             <Button v-if="can.create" size="sm" @click="createModalOpen = true">Novo contrato</Button>
                         </div>
                         <form class="grid gap-2 sm:grid-cols-[1fr_auto_auto]" @submit.prevent="applyFilters">
-                            <SelectInput
+                            <Select
                                 id="contracts-status"
                                 v-model="filterForm.status"
                                 label="Status"
                                 :options="[{ value: '', label: 'Todos' }, ...options.statuses]"
                             />
-                            <SelectInput
+                            <Select
                                 id="contracts-expiring"
                                 v-model="filterForm.expiring_soon"
                                 label="Vencimento"
@@ -135,15 +136,15 @@ const statusTone = (status) => {
             </DataTable>
         </div>
 
-        <Modal v-if="createModalOpen" open title="Novo contrato" @close="createModalOpen = false">
+        <Modal persistent v-if="createModalOpen" open title="Novo contrato" @close="createModalOpen = false">
             <form class="grid gap-3" @submit.prevent="submitCreate">
-                <SelectInput id="contract-client" v-model="createForm.client_id" label="Cliente" :options="options.clients" required :error="createForm.errors.client_id" />
+                <Select id="contract-client" v-model="createForm.client_id" label="Cliente" :options="options.clients" required :error="createForm.errors.client_id" />
                 <TextInput id="contract-code" v-model="createForm.code" label="Código" required :error="createForm.errors.code" />
-                <SelectInput id="contract-status" v-model="createForm.status" label="Status" :options="options.statuses.filter((item) => ['draft', 'active'].includes(item.value))" />
+                <Select id="contract-status" v-model="createForm.status" label="Status" :options="options.statuses.filter((item) => ['draft', 'active'].includes(item.value))" />
                 <CurrencyInput id="contract-amount" v-model="createForm.amount_cents" label="Valor" :error="createForm.errors.amount_cents" />
-                <SelectInput id="contract-interval" v-model="createForm.billing_interval" label="Recorrência" :options="options.billing_intervals" :error="createForm.errors.billing_interval" />
-                <TextInput id="contract-starts" v-model="createForm.starts_at" type="date" label="Início" required :error="createForm.errors.starts_at" />
-                <TextInput id="contract-ends" v-model="createForm.ends_at" type="date" label="Término" :error="createForm.errors.ends_at" />
+                <Select id="contract-interval" v-model="createForm.billing_interval" label="Recorrência" :options="options.billing_intervals" :error="createForm.errors.billing_interval" />
+                <DatePicker id="contract-starts" v-model="createForm.starts_at" label="Início" required :error="createForm.errors.starts_at" />
+                <DatePicker id="contract-ends" v-model="createForm.ends_at" label="Término" :error="createForm.errors.ends_at" />
                 <CheckboxInput
                     v-if="can.manage && ['month', 'year'].includes(createForm.billing_interval) && createForm.status === 'active'"
                     v-model="createForm.create_receivable_recurrence"

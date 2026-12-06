@@ -7,7 +7,11 @@ import Button from '../../Components/UI/Button.vue';
 import Modal from '../../Components/Overlays/Modal.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import Select from '../../Components/Forms/Select.vue';
+import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
+import FormSection from '../../Components/Forms/FormSection.vue';
+import NumberInput from '../../Components/Forms/NumberInput.vue';
+import RepeatableList from '../../Components/Data/RepeatableList.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
 
 const props = defineProps({
@@ -40,9 +44,7 @@ const startForm = useForm({
 
 const clientOptions = props.clients.map((client) => ({ value: client.id, label: client.display_name }));
 
-function addItem() {
-    createForm.items.push({ title: '', description: '', due_in_days: 0 });
-}
+const blankItem = () => ({ title: '', description: '', due_in_days: 0 });
 
 function submitCreate() {
     createForm.post('/plataforma/onboarding-templates', {
@@ -101,31 +103,36 @@ function submitStart() {
             </DataTable>
         </div>
 
-        <Modal :open="createOpen" title="Novo template" @close="createOpen = false">
-            <form class="grid gap-3" @submit.prevent="submitCreate">
-                <TextInput v-model="createForm.name" label="Nome" :error="createForm.errors.name" />
-                <TextareaInput v-model="createForm.description" label="Descrição" :error="createForm.errors.description" />
-                <div v-for="(item, index) in createForm.items" :key="index" class="grid gap-2 rounded-lg border border-slate-200 p-3">
-                    <TextInput v-model="item.title" :label="`Item ${index + 1}`" :error="createForm.errors[`items.${index}.title`]" />
-                    <TextInput v-model="item.due_in_days" label="Prazo (dias)" />
-                    <TextareaInput v-model="item.description" label="Descrição" />
-                </div>
-                <Button type="button" variant="secondary" size="sm" @click="addItem">Adicionar item</Button>
-                <div class="flex justify-end gap-2">
-                    <Button type="button" variant="secondary" @click="createOpen = false">Cancelar</Button>
-                    <Button type="submit" :disabled="createForm.processing">Salvar</Button>
-                </div>
+        <Modal v-if="createOpen" persistent open size="xl" icon="sparkles" title="Novo template de onboarding" description="As tarefas são criadas automaticamente quando você aplica o template a um cliente." @close="createOpen = false">
+            <form id="onboarding-form" @submit.prevent="submitCreate">
+                <FormSection inline title="Template" description="Nome e finalidade, para a equipe escolher o certo.">
+                    <TextInput id="onboarding-name" v-model="createForm.name" label="Nome" placeholder="Ex.: Onboarding contábil" required :error="createForm.errors.name" />
+                    <TextareaInput id="onboarding-description" v-model="createForm.description" label="Descrição" optional :rows="2" :error="createForm.errors.description" />
+                    <CheckboxInput v-model="createForm.is_active" label="Template ativo" />
+                </FormSection>
+                <FormSection inline title="Tarefas iniciais" description="O prazo conta em dias a partir da data em que o onboarding é aplicado.">
+                    <RepeatableList v-model="createForm.items" :create-item="blankItem" :errors="createForm.errors" error-path="items" :min="1" item-label="Tarefa" add-label="Adicionar tarefa">
+                        <template #row="{ item, index, errors }">
+                            <div class="grid grid-cols-1 gap-3">
+                                <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem]">
+                                    <TextInput :id="`onboarding-item-title-${index}`" v-model="item.title" label="Tarefa" required :error="errors.title" />
+                                    <NumberInput :id="`onboarding-item-due-${index}`" v-model="item.due_in_days" label="Prazo" suffix="dias" :min="0" :max="3650" :error="errors.due_in_days" />
+                                </div>
+                                <TextareaInput :id="`onboarding-item-description-${index}`" v-model="item.description" label="Descrição" optional :rows="1" :error="errors.description" />
+                            </div>
+                        </template>
+                    </RepeatableList>
+                </FormSection>
             </form>
+            <template #footer-start><span class="tabular-nums">{{ createForm.items.length }} {{ createForm.items.length === 1 ? 'tarefa' : 'tarefas' }}</span></template>
+            <template #actions><Button type="submit" form="onboarding-form" :loading="createForm.processing">Salvar template</Button></template>
         </Modal>
 
-        <Modal :open="startOpen" title="Aplicar onboarding" @close="startOpen = false">
-            <form class="grid gap-3" @submit.prevent="submitStart">
-                <SelectInput v-model="startForm.client_id" label="Cliente" :options="clientOptions" :error="startForm.errors.client_id" />
-                <div class="flex justify-end gap-2">
-                    <Button type="button" variant="secondary" @click="startOpen = false">Cancelar</Button>
-                    <Button type="submit" :disabled="startForm.processing">Criar tarefas</Button>
-                </div>
+        <Modal v-if="startOpen" persistent open size="sm" icon="users" title="Aplicar onboarding" :description="selectedTemplate ? `Cria as tarefas de “${selectedTemplate.name}” para o cliente.` : null" @close="startOpen = false">
+            <form id="onboarding-start-form" @submit.prevent="submitStart">
+                <Select id="onboarding-client" v-model="startForm.client_id" label="Cliente" required placeholder="Selecione o cliente" search-placeholder="Buscar cliente…" :options="clientOptions" :error="startForm.errors.client_id" />
             </form>
+            <template #actions><Button type="submit" form="onboarding-start-form" :loading="startForm.processing">Criar tarefas</Button></template>
         </Modal>
     </AppLayout>
 </template>

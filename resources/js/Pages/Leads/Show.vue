@@ -6,8 +6,9 @@ import Alert from '../../Components/Feedback/Alert.vue';
 import Button from '../../Components/UI/Button.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
+import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
 import CurrencyInput from '../../Components/Forms/CurrencyInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import { formatBrlCurrency } from '../../lib/money';
 
@@ -99,7 +100,7 @@ const money = formatBrlCurrency;
                 <section v-if="can.manage && !lead.is_converted" class="rounded-xl border border-slate-200 bg-white p-4">
                     <h3 class="text-sm font-semibold text-slate-900">Mover no funil</h3>
                     <form class="mt-3 grid gap-3 sm:grid-cols-2" @submit.prevent="submitStage">
-                        <SelectInput v-model="stageForm.stage" label="Etapa" :options="options.stages" :error="stageForm.errors.stage" />
+                        <Select v-model="stageForm.stage" label="Etapa" :options="options.stages" :error="stageForm.errors.stage" />
                         <TextInput v-if="stageForm.stage === 'lost'" v-model="stageForm.lost_reason" label="Motivo da perda" :error="stageForm.errors.lost_reason" />
                         <div class="sm:col-span-2 flex justify-end">
                             <Button type="submit" size="sm" :disabled="stageForm.processing">Atualizar etapa</Button>
@@ -110,7 +111,7 @@ const money = formatBrlCurrency;
                 <section class="rounded-xl border border-slate-200 bg-white p-4">
                     <h3 class="text-sm font-semibold text-slate-900">Atividades</h3>
                     <form v-if="can.manage" class="mt-3 grid gap-3" @submit.prevent="submitActivity">
-                        <SelectInput v-model="activityForm.type" label="Tipo" :options="options.activity_types" :error="activityForm.errors.type" />
+                        <Select v-model="activityForm.type" label="Tipo" :options="options.activity_types" :error="activityForm.errors.type" />
                         <TextareaInput v-model="activityForm.body" label="Descrição" :error="activityForm.errors.body" />
                         <div class="flex justify-end">
                             <Button type="submit" size="sm" :disabled="activityForm.processing">Registrar</Button>
@@ -129,10 +130,7 @@ const money = formatBrlCurrency;
             <div class="grid gap-4 content-start">
                 <section v-if="can.manage && !lead.is_converted" class="rounded-xl border border-slate-200 bg-white p-4">
                     <h3 class="text-sm font-semibold text-slate-900">Converter em cliente</h3>
-                    <label class="mt-3 flex items-center gap-2 text-sm text-slate-700">
-                        <input v-model="startOnboarding" type="checkbox" class="rounded border-slate-300" />
-                        Iniciar onboarding após converter
-                    </label>
+                    <CheckboxInput v-model="startOnboarding" label="Iniciar onboarding após converter" />
                     <Button class="mt-3" size="sm" :disabled="convertForm.processing" @click="convertLead">Converter</Button>
                 </section>
 
@@ -141,7 +139,7 @@ const money = formatBrlCurrency;
                     <form v-if="can.manage" class="mt-3 grid gap-3" @submit.prevent="submitProposal">
                         <TextInput v-model="proposalForm.title" label="Título" :error="proposalForm.errors.title" />
                         <CurrencyInput id="proposal-amount" v-model="proposalForm.amount_cents" label="Valor" :error="proposalForm.errors.amount_cents" />
-                        <SelectInput v-model="proposalForm.status" label="Status" :options="options.proposal_statuses" :error="proposalForm.errors.status" />
+                        <Select v-model="proposalForm.status" label="Status" :options="options.proposal_statuses" :error="proposalForm.errors.status" />
                         <TextareaInput v-model="proposalForm.notes" label="Notas" :error="proposalForm.errors.notes" />
                         <div class="flex justify-end">
                             <Button type="submit" size="sm" :disabled="proposalForm.processing">Criar proposta</Button>

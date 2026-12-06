@@ -5,9 +5,10 @@ import AppLayout from '../../Layouts/AppLayout.vue';
 import Alert from '../../Components/Feedback/Alert.vue';
 import Card from '../../Components/UI/Card.vue';
 import Button from '../../Components/UI/Button.vue';
+import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import Modal from '../../Components/Overlays/Modal.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import Select from '../../Components/Forms/Select.vue';
 
 const props = defineProps({
     summary: { type: Object, required: true },
@@ -111,9 +112,9 @@ function submitCancel() {
             <Link href="/plataforma/organizations/plan" class="text-sm font-semibold text-blue-700 hover:text-blue-900">Ver limites e uso do plano</Link>
         </div>
 
-        <Modal v-if="planModalOpen" open title="Alterar plano" @close="planModalOpen = false">
+        <Modal persistent v-if="planModalOpen" open title="Alterar plano" @close="planModalOpen = false">
             <form class="grid gap-3" @submit.prevent="submitPlanChange">
-                <SelectInput id="billing-plan" v-model="planForm.plan_id" label="Novo plano" :options="planOptions" :error="planForm.errors.plan_id" />
+                <Select id="billing-plan" v-model="planForm.plan_id" label="Novo plano" :options="planOptions" :error="planForm.errors.plan_id" />
                 <div v-if="selectedPlan" class="rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
                     <p class="font-medium">{{ selectedPlan.name }}</p>
                     <p class="mt-1">{{ selectedPlan.description }}</p>
@@ -126,12 +127,9 @@ function submitCancel() {
             </template>
         </Modal>
 
-        <Modal v-if="cancelModalOpen" open title="Cancelar assinatura" @close="cancelModalOpen = false">
+        <Modal persistent v-if="cancelModalOpen" open title="Cancelar assinatura" @close="cancelModalOpen = false">
             <p class="text-sm text-slate-600">O cancelamento será aplicado ao fim do período atual. Você continuará com acesso até lá.</p>
-            <label class="mt-4 flex items-center gap-2 text-sm">
-                <input v-model="cancelForm.confirm" type="checkbox" class="rounded border-slate-300" />
-                Confirmo o cancelamento
-            </label>
+            <CheckboxInput v-model="cancelForm.confirm" label="Confirmo o cancelamento" />
             <template #footer>
                 <Button variant="secondary" @click="cancelModalOpen = false">Voltar</Button>
                 <Button variant="danger" :disabled="!cancelForm.confirm || cancelForm.processing" @click="submitCancel">Cancelar assinatura</Button>

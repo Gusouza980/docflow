@@ -6,7 +6,7 @@ import Alert from '../../../Components/Feedback/Alert.vue';
 import DataTable from '../../../Components/Data/DataTable.vue';
 import Button from '../../../Components/UI/Button.vue';
 import Modal from '../../../Components/Overlays/Modal.vue';
-import SelectInput from '../../../Components/Forms/SelectInput.vue';
+import Select from '../../../Components/Forms/Select.vue';
 import TextInput from '../../../Components/Forms/TextInput.vue';
 import StatusPill from '../../../Components/UI/StatusPill.vue';
 
@@ -83,7 +83,7 @@ function applyFilters() {
             </Alert>
 
             <form class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-[180px_1fr_auto_auto]" @submit.prevent="applyFilters">
-                <SelectInput id="filter-status" v-model="filterForm.status" label="Status" :options="statusOptions" />
+                <Select id="filter-status" v-model="filterForm.status" label="Status" :options="statusOptions" />
                 <TextInput id="filter-search" v-model="filterForm.search" label="Buscar" placeholder="Nome, documento ou e-mail" />
                 <div class="flex items-end gap-2">
                     <Button type="submit">Filtrar</Button>
@@ -123,7 +123,7 @@ function applyFilters() {
             </div>
         </div>
 
-        <Modal
+        <Modal persistent
             v-if="createModalOpen"
             open
             title="Novo cliente"
@@ -138,7 +138,7 @@ function applyFilters() {
                 <TextInput id="org-email" v-model="createForm.email" type="email" label="E-mail da organização" :error="createForm.errors.email" />
                 <TextInput id="org-phone" v-model="createForm.phone" label="Telefone" :error="createForm.errors.phone" />
                 <TextInput id="org-timezone" v-model="createForm.timezone" label="Fuso horário" required :error="createForm.errors.timezone" />
-                <SelectInput id="org-plan" v-model="createForm.plan_id" label="Plano inicial" :options="planSelectOptions" :error="createForm.errors.plan_id" />
+                <Select id="org-plan" v-model="createForm.plan_id" label="Plano inicial" :options="planSelectOptions" :error="createForm.errors.plan_id" />
             </form>
             <template #actions>
                 <Button type="submit" form="provision-tenant-form" :loading="createForm.processing" :disabled="createForm.processing">Provisionar cliente</Button>

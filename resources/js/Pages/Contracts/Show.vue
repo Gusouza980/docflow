@@ -6,6 +6,7 @@ import Card from '../../Components/UI/Card.vue';
 import Button from '../../Components/UI/Button.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
+import DatePicker from '../../Components/Forms/DatePicker.vue';
 import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
 
 const props = defineProps({
@@ -117,7 +118,7 @@ function cancel() {
                     </form>
                     <form class="grid gap-3" @submit.prevent="renew">
                         <p class="text-sm font-semibold text-slate-900">Renovar</p>
-                        <TextInput id="renew-ends-at" v-model="renewForm.ends_at" type="date" label="Nova data de término (opcional)" :error="renewForm.errors.ends_at" />
+                        <DatePicker id="renew-ends-at" v-model="renewForm.ends_at" label="Nova data de término (opcional)" :error="renewForm.errors.ends_at" />
                         <CheckboxInput
                             v-if="!contract.receivable_recurrence && ['month', 'year'].includes(contract.billing_interval)"
                             v-model="renewForm.create_receivable_recurrence"

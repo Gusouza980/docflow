@@ -5,7 +5,7 @@ import Alert from '../../Components/Feedback/Alert.vue';
 import Button from '../../Components/UI/Button.vue';
 import Card from '../../Components/UI/Card.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import Select from '../../Components/Forms/Select.vue';
 import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
 
 const props = defineProps({
@@ -88,7 +88,7 @@ function sendBatch() {
                 </p>
                 <form class="grid gap-4" @submit.prevent="reviewRecipients">
                     <div class="grid gap-3 sm:grid-cols-2">
-                        <SelectInput
+                        <Select
                             id="batch-filter"
                             v-model="previewForm.filter"
                             label="Filtro"
@@ -96,7 +96,7 @@ function sendBatch() {
                             required
                             :error="previewForm.errors.filter || sendForm.errors.filter"
                         />
-                        <SelectInput
+                        <Select
                             id="batch-template"
                             v-model="previewForm.message_template_id"
                             label="Modelo"

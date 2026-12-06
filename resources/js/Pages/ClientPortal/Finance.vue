@@ -109,7 +109,7 @@ const sortedReceivables = computed(() => [...props.receivables].sort((left, righ
             </div>
         </div>
 
-        <Modal v-if="detailOpen && selectedReceivable" open :title="selectedReceivable.description" @close="detailOpen = false">
+        <Modal persistent v-if="detailOpen && selectedReceivable" open :title="selectedReceivable.description" @close="detailOpen = false">
             <dl class="grid gap-3 text-sm">
                 <div class="flex justify-between gap-3"><dt class="text-slate-500">Status</dt><dd><StatusPill :status="selectedReceivable.status" /></dd></div>
                 <div class="flex justify-between gap-3"><dt class="text-slate-500">Vencimento</dt><dd class="font-medium text-slate-950">{{ selectedReceivable.due_at || 'Sem prazo' }}</dd></div>

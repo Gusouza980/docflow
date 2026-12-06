@@ -8,15 +8,15 @@ defineProps({
 </script>
 
 <template>
-    <article class="rounded-lg border border-slate-200 bg-white p-4">
-        <div class="h-20 rounded-md ring-1 ring-inset ring-slate-200" :style="{ backgroundColor: hex }" />
-        <div class="mt-4 flex items-start justify-between gap-4">
-            <div>
-                <h3 class="font-semibold text-slate-950">{{ name }}</h3>
-                <p class="mt-1 text-sm text-slate-500">{{ description }}</p>
+    <article class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div class="h-16" :style="{ backgroundColor: hex }" />
+        <div class="p-3">
+            <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-semibold text-slate-900">{{ name }}</h3>
+                <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600">{{ hex }}</code>
             </div>
-            <code class="rounded bg-slate-100 px-2 py-1 text-xs text-slate-600">{{ hex }}</code>
+            <p class="mt-1 text-xs text-slate-500">{{ description }}</p>
+            <p class="mt-1 font-mono text-[11px] text-slate-400">{{ token }}</p>
         </div>
-        <p class="mt-3 text-xs font-medium text-slate-500">{{ token }}</p>
     </article>
 </template>

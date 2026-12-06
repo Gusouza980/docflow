@@ -5,12 +5,17 @@ import AppLayout from '../../Layouts/AppLayout.vue';
 import Alert from '../../Components/Feedback/Alert.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
 import Pagination from '../../Components/Data/Pagination.vue';
+import FormSection from '../../Components/Forms/FormSection.vue';
+import DateTimePicker from '../../Components/Forms/DateTimePicker.vue';
+import RepeatableList from '../../Components/Data/RepeatableList.vue';
 import Modal from '../../Components/Overlays/Modal.vue';
 import Button from '../../Components/UI/Button.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import TextareaInput from '../../Components/Forms/TextareaInput.vue';
+import DatePicker from '../../Components/Forms/DatePicker.vue';
+import Select from '../../Components/Forms/Select.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
 const props = defineProps({
@@ -49,7 +54,7 @@ const createForm = useForm({
     starts_at: '',
     ends_at: '',
     location: '',
-    participants: [{ organization_member_id: '', external_name: '', external_email: '' }],
+    participants: [],
 });
 const notesForm = useForm({
     notes: '',
@@ -60,13 +65,8 @@ function applyFilters() {
     router.get('/plataforma/calendar', filterForm.data(), { preserveState: true, preserveScroll: true });
 }
 
-function addParticipant() {
-    createForm.participants.push({ organization_member_id: '', external_name: '', external_email: '' });
-}
-
-function addTaskFromNotes() {
-    notesForm.tasks.push({ title: '', assigned_to_member_id: '', due_at: '', priority: 'normal' });
-}
+const blankParticipant = () => ({ organization_member_id: '', external_name: '', external_email: '' });
+const blankNoteTask = () => ({ title: '', assigned_to_member_id: '', due_at: '', priority: 'normal' });
 
 function submitCreate() {
     createForm.post('/plataforma/calendar-events', { preserveScroll: true, onSuccess: () => createModalOpen.value = false });
@@ -93,7 +93,7 @@ function submitNotes() {
                 <template #toolbar>
                     <div class="grid gap-3 border-b border-slate-200 px-4 py-3">
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><h2 class="text-sm font-semibold text-slate-950">Eventos e reuniões</h2><p class="mt-1 text-xs text-slate-500">Agenda operacional com participantes, clientes e atas.</p></div><Button v-if="can.create" size="sm" @click="createModalOpen = true">Novo evento</Button></div>
-                        <form class="grid gap-3 md:grid-cols-4" @submit.prevent="applyFilters"><TextInput id="calendar-from" v-model="filterForm.from" type="date" label="De" /><TextInput id="calendar-to" v-model="filterForm.to" type="date" label="Até" /><SelectInput id="calendar-type" v-model="filterForm.type" label="Tipo" :options="typeOptions" /><SelectInput id="calendar-client" v-model="filterForm.client_id" label="Cliente" :options="withEmpty(options.clients)" /><div class="flex items-end gap-2 md:col-span-4"><Button type="submit" variant="secondary">Filtrar</Button></div></form>
+                        <form class="grid gap-3 md:grid-cols-4" @submit.prevent="applyFilters"><DatePicker id="calendar-from" v-model="filterForm.from" label="De" /><DatePicker id="calendar-to" v-model="filterForm.to" label="Até" /><Select id="calendar-type" v-model="filterForm.type" label="Tipo" :options="typeOptions" /><Select id="calendar-client" v-model="filterForm.client_id" label="Cliente" :options="withEmpty(options.clients)" /><div class="flex items-end gap-2 md:col-span-4"><Button type="submit" variant="secondary">Filtrar</Button></div></form>
                     </div>
                 </template>
                 <template #cell-title="{ row }"><div class="min-w-64"><p class="font-semibold text-slate-950">{{ row.title }}</p><p class="mt-1 text-xs text-slate-500">{{ row.client?.name ?? 'Sem cliente' }} · {{ row.location || 'Sem local' }}</p></div></template>
@@ -106,21 +106,55 @@ function submitNotes() {
             <Pagination :current-page="events.meta.current_page" :total-pages="events.meta.last_page" :per-page="events.meta.per_page" />
         </div>
 
-        <Modal v-if="createModalOpen" open title="Novo evento" @close="createModalOpen = false">
-            <form id="event-form" class="grid gap-4" @submit.prevent="submitCreate">
-                <div class="grid gap-4 sm:grid-cols-2"><SelectInput id="event-client" v-model="createForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Sem cliente')" :error="createForm.errors.client_id" /><SelectInput id="event-type" v-model="createForm.type" label="Tipo" :options="strictTypeOptions" :error="createForm.errors.type" /></div>
-                <TextInput id="event-title" v-model="createForm.title" label="Título" required :error="createForm.errors.title" />
-                <TextareaInput id="event-description" v-model="createForm.description" label="Descrição" :error="createForm.errors.description" />
-                <div class="grid gap-4 sm:grid-cols-3"><TextInput id="event-starts" v-model="createForm.starts_at" type="datetime-local" label="Início" required :error="createForm.errors.starts_at" /><TextInput id="event-ends" v-model="createForm.ends_at" type="datetime-local" label="Fim" :error="createForm.errors.ends_at" /><TextInput id="event-location" v-model="createForm.location" label="Local" :error="createForm.errors.location" /></div>
-                <div class="grid gap-3"><div v-for="(participant, index) in createForm.participants" :key="index" class="grid gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-3"><SelectInput :id="`participant-member-${index}`" v-model="participant.organization_member_id" label="Membro" :options="withEmpty(options.members, 'Externo')" /><TextInput :id="`participant-name-${index}`" v-model="participant.external_name" label="Nome externo" /><TextInput :id="`participant-email-${index}`" v-model="participant.external_email" label="E-mail externo" /></div><Button variant="secondary" @click="addParticipant">Adicionar participante</Button></div>
+        <Modal v-if="createModalOpen" persistent open size="xl" icon="calendar" title="Novo evento" description="Reunião, audiência ou compromisso. Participantes internos recebem aviso no sino." @close="createModalOpen = false">
+            <form id="event-form" @submit.prevent="submitCreate">
+                <FormSection inline title="Evento" description="O que é e com quem.">
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <Select id="event-client" v-model="createForm.client_id" label="Cliente" optional :options="withEmpty(options.clients, 'Sem cliente')" search-placeholder="Buscar cliente…" :error="createForm.errors.client_id" />
+                        <Select id="event-type" v-model="createForm.type" label="Tipo" required :options="strictTypeOptions" :error="createForm.errors.type" />
+                    </div>
+                    <TextInput id="event-title" v-model="createForm.title" label="Título" required :error="createForm.errors.title" />
+                    <TextareaInput id="event-description" v-model="createForm.description" label="Descrição" optional :rows="2" :error="createForm.errors.description" />
+                </FormSection>
+                <FormSection inline title="Quando e onde">
+                    <div class="grid gap-4 xl:grid-cols-2">
+                        <DateTimePicker id="event-starts" v-model="createForm.starts_at" label="Início" required :error="createForm.errors.starts_at" />
+                        <DateTimePicker id="event-ends" v-model="createForm.ends_at" label="Fim" optional :error="createForm.errors.ends_at" />
+                    </div>
+                    <TextInput id="event-location" v-model="createForm.location" label="Local" icon="building" optional placeholder="Endereço ou link da reunião" :error="createForm.errors.location" />
+                </FormSection>
+                <FormSection inline title="Participantes" description="Da equipe ou externos. Deixe o membro em branco para informar nome e e-mail.">
+                    <RepeatableList v-model="createForm.participants" :create-item="blankParticipant" :errors="createForm.errors" error-path="participants" item-label="Participante" add-label="Adicionar participante" :reorderable="false" empty-title="Sem participantes" empty-description="Adicione quem vai estar no evento.">
+                        <template #row="{ item, index, errors }">
+                            <div class="grid gap-3 sm:grid-cols-3">
+                                <Select :id="`participant-member-${index}`" v-model="item.organization_member_id" label="Membro" :options="withEmpty(options.members, 'Externo')" :error="errors.organization_member_id" />
+                                <TextInput :id="`participant-name-${index}`" v-model="item.external_name" label="Nome" :disabled="Boolean(item.organization_member_id)" :error="errors.external_name" />
+                                <TextInput :id="`participant-email-${index}`" v-model="item.external_email" type="email" label="E-mail" :disabled="Boolean(item.organization_member_id)" :error="errors.external_email" />
+                            </div>
+                        </template>
+                    </RepeatableList>
+                </FormSection>
             </form>
-            <template #actions><Button type="submit" form="event-form" :loading="createForm.processing">Criar</Button></template>
+            <template #actions><Button type="submit" form="event-form" :loading="createForm.processing">Criar evento</Button></template>
         </Modal>
 
-        <Modal v-if="notesModalOpen" open title="Registrar ata" @close="notesModalOpen = false">
-            <form id="event-notes-form" class="grid gap-4" @submit.prevent="submitNotes">
-                <TextareaInput id="event-notes" v-model="notesForm.notes" label="Resumo" required :error="notesForm.errors.notes" />
-                <div class="grid gap-3"><div v-for="(task, index) in notesForm.tasks" :key="index" class="grid gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-3"><TextInput :id="`notes-task-title-${index}`" v-model="task.title" label="Tarefa" :error="notesForm.errors[`tasks.${index}.title`]" /><SelectInput :id="`notes-task-member-${index}`" v-model="task.assigned_to_member_id" label="Responsável" :options="withEmpty(options.members, 'Selecione')" :error="notesForm.errors[`tasks.${index}.assigned_to_member_id`]" /><TextInput :id="`notes-task-due-${index}`" v-model="task.due_at" type="date" label="Prazo" :error="notesForm.errors[`tasks.${index}.due_at`]" /></div><Button variant="secondary" @click="addTaskFromNotes">Gerar tarefa</Button></div>
+        <Modal v-if="notesModalOpen" persistent open size="lg" icon="file-text" title="Registrar ata" description="Resuma a reunião e transforme as decisões em tarefas para a equipe." @close="notesModalOpen = false">
+            <form id="event-notes-form" class="grid gap-5" @submit.prevent="submitNotes">
+                <TextareaInput id="event-notes" v-model="notesForm.notes" label="Resumo da reunião" required :rows="4" :error="notesForm.errors.notes" />
+                <div>
+                    <p class="mb-2 text-[13px] font-medium text-slate-700">Tarefas geradas <span class="font-normal text-slate-400">(opcional)</span></p>
+                    <RepeatableList v-model="notesForm.tasks" :create-item="blankNoteTask" :errors="notesForm.errors" error-path="tasks" item-label="Tarefa" add-label="Gerar tarefa" empty-title="Nenhuma tarefa gerada" empty-description="Adicione se a reunião definiu ações para alguém.">
+                        <template #row="{ item, index, errors }">
+                            <div class="grid grid-cols-1 gap-3">
+                                <TextInput :id="`notes-task-title-${index}`" v-model="item.title" label="Tarefa" required :error="errors.title" />
+                                <div class="grid gap-3 sm:grid-cols-2">
+                                    <Select :id="`notes-task-member-${index}`" v-model="item.assigned_to_member_id" label="Responsável" required :options="withEmpty(options.members, 'Selecione')" :error="errors.assigned_to_member_id" />
+                                    <DatePicker :id="`notes-task-due-${index}`" v-model="item.due_at" label="Prazo" required :error="errors.due_at" />
+                                </div>
+                            </div>
+                        </template>
+                    </RepeatableList>
+                </div>
             </form>
             <template #actions><Button type="submit" form="event-notes-form" :loading="notesForm.processing">Salvar ata</Button></template>
         </Modal>

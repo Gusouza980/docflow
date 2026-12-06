@@ -10,7 +10,9 @@ import Button from '../../Components/UI/Button.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
+import DatePicker from '../../Components/Forms/DatePicker.vue';
+import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
@@ -170,10 +172,10 @@ function submitCategory() {
                         </div>
                         <form class="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,0.9fr)]" @submit.prevent="applyFilters">
                             <TextInput id="document-search" v-model="filterForm.search" label="Busca" placeholder="Título do documento" />
-                            <SelectInput id="document-client" v-model="filterForm.client_id" label="Cliente" :options="withEmpty(options.clients)" />
-                            <SelectInput id="document-category" v-model="filterForm.document_category_id" label="Categoria" :options="withEmpty(options.categories)" />
-                            <SelectInput id="document-status" v-model="filterForm.status" label="Status" :options="statusOptions" />
-                            <SelectInput id="document-date-filter" v-model="filterForm.date_filter" label="Vencimento" :options="dateFilterOptions" />
+                            <Select id="document-client" v-model="filterForm.client_id" label="Cliente" :options="withEmpty(options.clients)" />
+                            <Select id="document-category" v-model="filterForm.document_category_id" label="Categoria" :options="withEmpty(options.categories)" />
+                            <Select id="document-status" v-model="filterForm.status" label="Status" :options="statusOptions" />
+                            <Select id="document-date-filter" v-model="filterForm.date_filter" label="Vencimento" :options="dateFilterOptions" />
                             <div class="flex items-end gap-2 md:col-span-2 xl:col-span-5">
                                 <Button type="submit" variant="secondary">Filtrar</Button>
                                 <Button variant="ghost" @click="clearFilters">Limpar</Button>
@@ -230,19 +232,19 @@ function submitCategory() {
             </DataTable>
         </div>
 
-        <Modal v-if="uploadModalOpen" open title="Enviar documento" description="Registre o documento e armazene o arquivo em área privada." @close="uploadModalOpen = false">
+        <Modal persistent v-if="uploadModalOpen" open title="Enviar documento" description="Registre o documento e armazene o arquivo em área privada." @close="uploadModalOpen = false">
             <form id="upload-document-form" class="grid gap-4" @submit.prevent="submitUpload">
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <SelectInput id="upload-client" v-model="uploadForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Sem cliente')" :error="uploadForm.errors.client_id" />
-                    <SelectInput id="upload-category" v-model="uploadForm.document_category_id" label="Categoria" :options="withEmpty(options.categories, 'Sem categoria')" :error="uploadForm.errors.document_category_id" />
+                    <Select id="upload-client" v-model="uploadForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Sem cliente')" :error="uploadForm.errors.client_id" />
+                    <Select id="upload-category" v-model="uploadForm.document_category_id" label="Categoria" :options="withEmpty(options.categories, 'Sem categoria')" :error="uploadForm.errors.document_category_id" />
                 </div>
                 <TextInput id="upload-title" v-model="uploadForm.title" label="Título" required :error="uploadForm.errors.title" />
                 <TextareaInput id="upload-description" v-model="uploadForm.description" label="Descrição" :error="uploadForm.errors.description" />
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <SelectInput id="upload-visibility" v-model="uploadForm.visibility" label="Visibilidade" :options="strictVisibilityOptions" :error="uploadForm.errors.visibility" />
-                    <SelectInput id="upload-sensitivity" v-model="uploadForm.sensitivity" label="Sensibilidade" :options="sensitivityOptions" :error="uploadForm.errors.sensitivity" />
-                    <TextInput id="upload-expires" v-model="uploadForm.expires_at" type="date" label="Vencimento" :error="uploadForm.errors.expires_at" />
-                    <SelectInput id="upload-source" v-model="uploadForm.source" label="Origem" :options="sourceOptions" :error="uploadForm.errors.source" />
+                    <Select id="upload-visibility" v-model="uploadForm.visibility" label="Visibilidade" :options="strictVisibilityOptions" :error="uploadForm.errors.visibility" />
+                    <Select id="upload-sensitivity" v-model="uploadForm.sensitivity" label="Sensibilidade" :options="sensitivityOptions" :error="uploadForm.errors.sensitivity" />
+                    <DatePicker id="upload-expires" v-model="uploadForm.expires_at" label="Vencimento" :error="uploadForm.errors.expires_at" />
+                    <Select id="upload-source" v-model="uploadForm.source" label="Origem" :options="sourceOptions" :error="uploadForm.errors.source" />
                 </div>
                 <label class="grid gap-1 text-sm font-medium text-slate-700">
                     Arquivo
@@ -256,18 +258,15 @@ function submitCategory() {
             </template>
         </Modal>
 
-        <Modal v-if="categoryModalOpen" open :title="editingCategory ? 'Editar categoria' : 'Nova categoria'" @close="categoryModalOpen = false">
+        <Modal persistent v-if="categoryModalOpen" open :title="editingCategory ? 'Editar categoria' : 'Nova categoria'" @close="categoryModalOpen = false">
             <form id="category-form" class="grid gap-4" @submit.prevent="submitCategory">
                 <TextInput id="category-name" v-model="categoryForm.name" label="Nome" required :error="categoryForm.errors.name" />
                 <TextareaInput id="category-description" v-model="categoryForm.description" label="Descrição" :error="categoryForm.errors.description" />
                 <div class="grid gap-4 sm:grid-cols-2">
                     <TextInput id="category-validity" v-model="categoryForm.validity_days" type="number" label="Validade padrão (dias)" :error="categoryForm.errors.validity_days" />
-                    <SelectInput id="category-sensitivity" v-model="categoryForm.sensitivity" label="Sensibilidade" :options="sensitivityOptions" :error="categoryForm.errors.sensitivity" />
+                    <Select id="category-sensitivity" v-model="categoryForm.sensitivity" label="Sensibilidade" :options="sensitivityOptions" :error="categoryForm.errors.sensitivity" />
                 </div>
-                <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
-                    <input v-model="categoryForm.is_active" type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-300" />
-                    Categoria ativa
-                </label>
+                <CheckboxInput v-model="categoryForm.is_active" label="Categoria ativa" />
             </form>
             <template #footer>
                 <Button variant="secondary" @click="categoryModalOpen = false">Cancelar</Button>

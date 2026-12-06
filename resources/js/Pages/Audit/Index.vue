@@ -5,7 +5,7 @@ import Alert from '../../Components/Feedback/Alert.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
 import Card from '../../Components/UI/Card.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import Select from '../../Components/Forms/Select.vue';
 import Button from '../../Components/UI/Button.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
@@ -64,7 +64,7 @@ function applyFilters() {
 
             <div class="rounded-lg border border-slate-200 bg-white p-4">
                 <form class="grid gap-3 md:grid-cols-[1fr_auto]" @submit.prevent="applyFilters">
-                    <SelectInput id="audit-action" v-model="filterForm.action" label="Filtrar por ação" :options="[{ value: '', label: 'Todas' }, ...actionOptions]" />
+                    <Select id="audit-action" v-model="filterForm.action" label="Filtrar por ação" :options="[{ value: '', label: 'Todas' }, ...actionOptions]" />
                     <div class="flex items-end"><Button variant="secondary" type="submit">Filtrar</Button></div>
                 </form>
             </div>

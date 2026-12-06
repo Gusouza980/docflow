@@ -10,7 +10,8 @@ import Button from '../../Components/UI/Button.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import DatePicker from '../../Components/Forms/DatePicker.vue';
+import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 
 const props = defineProps({
@@ -173,9 +174,9 @@ function submitCreate() {
                         </div>
                         <form class="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.25fr)]" @submit.prevent="applyFilters">
                             <TextInput id="client-search" v-model="filterForm.search" label="Busca" placeholder="Nome ou documento" />
-                            <SelectInput id="client-status" v-model="filterForm.status" label="Status" :options="statusOptions" />
-                            <SelectInput id="client-type" v-model="filterForm.type" label="Tipo" :options="typeOptions" />
-                            <SelectInput id="client-responsible" v-model="filterForm.responsible_member_id" label="Responsável" :options="responsibleFilterOptions" />
+                            <Select id="client-status" v-model="filterForm.status" label="Status" :options="statusOptions" />
+                            <Select id="client-type" v-model="filterForm.type" label="Tipo" :options="typeOptions" />
+                            <Select id="client-responsible" v-model="filterForm.responsible_member_id" label="Responsável" :options="responsibleFilterOptions" />
                             <div class="flex items-end gap-2 md:col-span-2 xl:col-span-4">
                                 <Button type="submit" variant="secondary">Filtrar</Button>
                                 <Button variant="ghost" @click="clearFilters">Limpar</Button>
@@ -215,10 +216,10 @@ function submitCreate() {
             <Pagination :current-page="clients.meta.current_page" :total-pages="clients.meta.last_page" :per-page="clients.meta.per_page" />
         </div>
 
-        <Modal v-if="createModalOpen" open title="Novo cliente" description="Cadastre cliente PF ou PJ e defina responsáveis internos." @close="closeCreateModal">
+        <Modal persistent v-if="createModalOpen" open title="Novo cliente" description="Cadastre cliente PF ou PJ e defina responsáveis internos." @close="closeCreateModal">
             <form id="create-client-form" class="grid gap-4" @submit.prevent="submitCreate">
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <SelectInput id="client-create-type" v-model="createForm.type" label="Tipo" :options="clientTypeOptions" :error="createForm.errors.type" />
+                    <Select id="client-create-type" v-model="createForm.type" label="Tipo" :options="clientTypeOptions" :error="createForm.errors.type" />
                     <TextInput id="client-create-document" v-model="createForm.document_number" label="Documento" :error="createForm.errors.document_number" />
                 </div>
                 <TextInput id="client-create-name" v-model="createForm.display_name" label="Nome de exibição" required :error="createForm.errors.display_name" />
@@ -226,7 +227,7 @@ function submitCreate() {
                 <div v-if="createForm.type === 'individual'" class="grid gap-4 sm:grid-cols-2">
                     <TextInput id="client-create-full-name" v-model="createForm.individual_profile.full_name" label="Nome completo" required :error="createForm.errors['individual_profile.full_name']" />
                     <TextInput id="client-create-rg" v-model="createForm.individual_profile.rg" label="RG" :error="createForm.errors['individual_profile.rg']" />
-                    <TextInput id="client-create-birth-date" v-model="createForm.individual_profile.birth_date" type="date" label="Nascimento" :error="createForm.errors['individual_profile.birth_date']" />
+                    <DatePicker id="client-create-birth-date" v-model="createForm.individual_profile.birth_date" label="Nascimento" :error="createForm.errors['individual_profile.birth_date']" />
                     <TextInput id="client-create-profession" v-model="createForm.individual_profile.profession" label="Profissão" :error="createForm.errors['individual_profile.profession']" />
                 </div>
 
@@ -238,15 +239,15 @@ function submitCreate() {
                 </div>
 
                 <div class="grid gap-4 sm:grid-cols-3">
-                    <SelectInput id="client-create-status" v-model="createForm.status" label="Status" :options="statusOptions.filter((option) => option.value)" :error="createForm.errors.status" />
-                    <SelectInput id="client-create-priority" v-model="createForm.priority" label="Prioridade" :options="priorityOptions" :error="createForm.errors.priority" />
-                    <SelectInput id="client-create-risk" v-model="createForm.risk_level" label="Risco" :options="riskOptions" :error="createForm.errors.risk_level" />
+                    <Select id="client-create-status" v-model="createForm.status" label="Status" :options="statusOptions.filter((option) => option.value)" :error="createForm.errors.status" />
+                    <Select id="client-create-priority" v-model="createForm.priority" label="Prioridade" :options="priorityOptions" :error="createForm.errors.priority" />
+                    <Select id="client-create-risk" v-model="createForm.risk_level" label="Risco" :options="riskOptions" :error="createForm.errors.risk_level" />
                 </div>
                 <div class="grid gap-4 sm:grid-cols-2">
                     <TextInput id="client-create-origin" v-model="createForm.origin" label="Origem" :error="createForm.errors.origin" />
-                    <TextInput id="client-create-entered" v-model="createForm.entered_at" type="date" label="Entrada" :error="createForm.errors.entered_at" />
+                    <DatePicker id="client-create-entered" v-model="createForm.entered_at" label="Entrada" :error="createForm.errors.entered_at" />
                 </div>
-                <SelectInput id="client-create-access" v-model="createForm.access_policy" label="Acesso" :options="accessOptions" :error="createForm.errors.access_policy" />
+                <Select id="client-create-access" v-model="createForm.access_policy" label="Acesso" :options="accessOptions" :error="createForm.errors.access_policy" />
                 <div>
                     <p class="mb-2 text-sm font-semibold text-slate-700">Responsáveis</p>
                     <div class="grid gap-2">

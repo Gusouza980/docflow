@@ -11,8 +11,10 @@ import Badge from '../../Components/UI/Badge.vue';
 import Card from '../../Components/UI/Card.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
+import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
+import DatePicker from '../../Components/Forms/DatePicker.vue';
 import CurrencyInput from '../../Components/Forms/CurrencyInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import Select from '../../Components/Forms/Select.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import { formatBrlCurrency, formatBrlFromCents } from '../../lib/money';
@@ -282,8 +284,8 @@ async function copyText(value) {
 
             <div class="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:flex-row sm:items-end sm:justify-between">
                 <form class="grid flex-1 gap-3 md:grid-cols-2" @submit.prevent="applyFilters">
-                    <SelectInput id="finance-client-filter" v-model="filterForm.client_id" label="Cliente" :options="withEmpty(options.clients)" />
-                    <SelectInput id="finance-status-filter" v-model="filterForm.status" label="Status" :options="statusOptions" />
+                    <Select id="finance-client-filter" v-model="filterForm.client_id" label="Cliente" :options="withEmpty(options.clients)" />
+                    <Select id="finance-status-filter" v-model="filterForm.status" label="Status" :options="statusOptions" />
                 </form>
                 <div class="flex flex-wrap gap-2">
                     <Button variant="secondary" @click="applyFilters">Filtrar</Button>
@@ -323,65 +325,65 @@ async function copyText(value) {
             </DataTable>
         </div>
 
-        <Modal v-if="receivableModalOpen" open title="Conta a receber" @close="receivableModalOpen = false">
+        <Modal persistent v-if="receivableModalOpen" open title="Conta a receber" @close="receivableModalOpen = false">
             <form id="receivable-form" class="grid gap-4" @submit.prevent="submitReceivable">
-                <SelectInput id="receivable-client" v-model="receivableForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Selecione')" :error="receivableForm.errors.client_id" />
-                <SelectInput id="receivable-category" v-model="receivableForm.financial_category_id" label="Categoria" :options="withEmpty(incomeCategories, 'Sem categoria')" :error="receivableForm.errors.financial_category_id" />
+                <Select id="receivable-client" v-model="receivableForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Selecione')" :error="receivableForm.errors.client_id" />
+                <Select id="receivable-category" v-model="receivableForm.financial_category_id" label="Categoria" :options="withEmpty(incomeCategories, 'Sem categoria')" :error="receivableForm.errors.financial_category_id" />
                 <TextInput id="receivable-description" v-model="receivableForm.description" label="Descrição" required :error="receivableForm.errors.description" />
-                <div class="grid gap-4 sm:grid-cols-3"><CurrencyInput id="receivable-amount" v-model="receivableForm.amount_cents" label="Valor" required :error="receivableForm.errors.amount_cents" /><TextInput id="receivable-due" v-model="receivableForm.due_at" type="date" label="Vencimento" required :error="receivableForm.errors.due_at" /><TextInput id="receivable-competence" v-model="receivableForm.competence_date" type="date" label="Competência" :error="receivableForm.errors.competence_date" /></div>
+                <div class="grid gap-4 sm:grid-cols-3"><CurrencyInput id="receivable-amount" v-model="receivableForm.amount_cents" label="Valor" required :error="receivableForm.errors.amount_cents" /><DatePicker id="receivable-due" v-model="receivableForm.due_at" label="Vencimento" required :error="receivableForm.errors.due_at" /><DatePicker id="receivable-competence" v-model="receivableForm.competence_date" label="Competência" :error="receivableForm.errors.competence_date" /></div>
                 <TextareaInput id="receivable-notes" v-model="receivableForm.notes" label="Observações" :error="receivableForm.errors.notes" />
             </form>
             <template #actions><Button type="submit" form="receivable-form" :loading="receivableForm.processing">Salvar</Button></template>
         </Modal>
 
-        <Modal v-if="payableModalOpen" open title="Conta a pagar" @close="payableModalOpen = false">
+        <Modal persistent v-if="payableModalOpen" open title="Conta a pagar" @close="payableModalOpen = false">
             <form id="payable-form" class="grid gap-4" @submit.prevent="submitPayable">
-                <SelectInput id="payable-client" v-model="payableForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Escritório')" :error="payableForm.errors.client_id" />
-                <SelectInput id="payable-category" v-model="payableForm.financial_category_id" label="Categoria" :options="withEmpty(expenseCategories, 'Sem categoria')" :error="payableForm.errors.financial_category_id" />
+                <Select id="payable-client" v-model="payableForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Escritório')" :error="payableForm.errors.client_id" />
+                <Select id="payable-category" v-model="payableForm.financial_category_id" label="Categoria" :options="withEmpty(expenseCategories, 'Sem categoria')" :error="payableForm.errors.financial_category_id" />
                 <TextInput id="payable-description" v-model="payableForm.description" label="Descrição" required :error="payableForm.errors.description" />
                 <TextInput id="payable-vendor" v-model="payableForm.vendor_name" label="Fornecedor" :error="payableForm.errors.vendor_name" />
-                <div class="grid gap-4 sm:grid-cols-3"><CurrencyInput id="payable-amount" v-model="payableForm.amount_cents" label="Valor" required :error="payableForm.errors.amount_cents" /><TextInput id="payable-due" v-model="payableForm.due_at" type="date" label="Vencimento" required :error="payableForm.errors.due_at" /><TextInput id="payable-competence" v-model="payableForm.competence_date" type="date" label="Competência" :error="payableForm.errors.competence_date" /></div>
-                <label class="flex items-center gap-2 text-sm font-medium text-slate-700"><input v-model="payableForm.is_reimbursable" type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-300" />Reembolsável ao cliente</label>
+                <div class="grid gap-4 sm:grid-cols-3"><CurrencyInput id="payable-amount" v-model="payableForm.amount_cents" label="Valor" required :error="payableForm.errors.amount_cents" /><DatePicker id="payable-due" v-model="payableForm.due_at" label="Vencimento" required :error="payableForm.errors.due_at" /><DatePicker id="payable-competence" v-model="payableForm.competence_date" label="Competência" :error="payableForm.errors.competence_date" /></div>
+                <CheckboxInput v-model="payableForm.is_reimbursable" label="Reembolsável ao cliente" />
             </form>
             <template #actions><Button type="submit" form="payable-form" :loading="payableForm.processing">Salvar</Button></template>
         </Modal>
 
-        <Modal v-if="categoryModalOpen" open title="Categoria financeira" @close="categoryModalOpen = false">
+        <Modal persistent v-if="categoryModalOpen" open title="Categoria financeira" @close="categoryModalOpen = false">
             <form id="category-form" class="grid gap-4" @submit.prevent="submitCategory">
                 <TextInput id="category-name" v-model="categoryForm.name" label="Nome" required :error="categoryForm.errors.name" />
-                <SelectInput id="category-type" v-model="categoryForm.type" label="Tipo" :options="categoryTypeOptions" :error="categoryForm.errors.type" />
+                <Select id="category-type" v-model="categoryForm.type" label="Tipo" :options="categoryTypeOptions" :error="categoryForm.errors.type" />
             </form>
             <template #actions><Button type="submit" form="category-form" :loading="categoryForm.processing">Salvar</Button></template>
         </Modal>
 
-        <Modal v-if="paymentModalOpen" open :title="paymentType === 'receivable' ? 'Registrar recebimento' : 'Registrar pagamento'" @close="paymentModalOpen = false">
+        <Modal persistent v-if="paymentModalOpen" open :title="paymentType === 'receivable' ? 'Registrar recebimento' : 'Registrar pagamento'" @close="paymentModalOpen = false">
             <form id="payment-form" class="grid gap-4" @submit.prevent="submitPayment">
                 <CurrencyInput id="payment-amount" v-model="paymentForm.amount_cents" label="Valor" required :error="paymentForm.errors.amount_cents" />
-                <TextInput id="payment-date" v-model="paymentForm.paid_at" type="date" label="Data" required :error="paymentForm.errors.paid_at" />
+                <DatePicker id="payment-date" v-model="paymentForm.paid_at" label="Data" required :error="paymentForm.errors.paid_at" />
                 <TextInput id="payment-method" v-model="paymentForm.method" label="Método" :error="paymentForm.errors.method" />
                 <TextareaInput id="payment-notes" v-model="paymentForm.notes" label="Observações" :error="paymentForm.errors.notes" />
             </form>
             <template #actions><Button type="submit" form="payment-form" :loading="paymentForm.processing">Registrar</Button></template>
         </Modal>
 
-        <Modal v-if="cancelModalOpen" open title="Cancelar cobrança" @close="cancelModalOpen = false">
+        <Modal persistent v-if="cancelModalOpen" open title="Cancelar cobrança" @close="cancelModalOpen = false">
             <form id="cancel-form" class="grid gap-4" @submit.prevent="submitCancel">
                 <TextareaInput id="cancel-reason" v-model="cancelForm.cancellation_reason" label="Motivo" required :error="cancelForm.errors.cancellation_reason" />
             </form>
             <template #actions><Button type="submit" form="cancel-form" variant="danger" :loading="cancelForm.processing">Cancelar cobrança</Button></template>
         </Modal>
 
-        <Modal v-if="recurrenceModalOpen" open title="Cobrança recorrente" @close="recurrenceModalOpen = false">
+        <Modal persistent v-if="recurrenceModalOpen" open title="Cobrança recorrente" @close="recurrenceModalOpen = false">
             <form id="recurrence-form" class="grid gap-4" @submit.prevent="submitRecurrence">
-                <SelectInput id="recurrence-client" v-model="recurrenceForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Selecione')" :error="recurrenceForm.errors.client_id" />
-                <SelectInput id="recurrence-category" v-model="recurrenceForm.financial_category_id" label="Categoria" :options="withEmpty(incomeCategories, 'Sem categoria')" :error="recurrenceForm.errors.financial_category_id" />
+                <Select id="recurrence-client" v-model="recurrenceForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Selecione')" :error="recurrenceForm.errors.client_id" />
+                <Select id="recurrence-category" v-model="recurrenceForm.financial_category_id" label="Categoria" :options="withEmpty(incomeCategories, 'Sem categoria')" :error="recurrenceForm.errors.financial_category_id" />
                 <TextInput id="recurrence-description" v-model="recurrenceForm.description" label="Descrição" required :error="recurrenceForm.errors.description" />
                 <div class="grid gap-4 sm:grid-cols-3">
                     <CurrencyInput id="recurrence-amount" v-model="recurrenceForm.amount_cents" label="Valor" required :error="recurrenceForm.errors.amount_cents" />
                     <TextInput id="recurrence-billing-day" v-model="recurrenceForm.billing_day" type="number" min="1" max="28" label="Dia de vencimento" required :error="recurrenceForm.errors.billing_day" />
-                    <TextInput id="recurrence-start" v-model="recurrenceForm.start_date" type="date" label="Início" required :error="recurrenceForm.errors.start_date" />
+                    <DatePicker id="recurrence-start" v-model="recurrenceForm.start_date" label="Início" required :error="recurrenceForm.errors.start_date" />
                 </div>
-                <TextInput id="recurrence-end" v-model="recurrenceForm.end_date" type="date" label="Término (opcional)" :error="recurrenceForm.errors.end_date" />
+                <DatePicker id="recurrence-end" v-model="recurrenceForm.end_date" label="Término (opcional)" :error="recurrenceForm.errors.end_date" />
                 <TextareaInput id="recurrence-notes" v-model="recurrenceForm.notes" label="Observações" :error="recurrenceForm.errors.notes" />
             </form>
             <template #footer>
@@ -390,13 +392,13 @@ async function copyText(value) {
             </template>
         </Modal>
 
-        <Modal v-if="renegotiateModalOpen" open title="Renegociar cobrança" @close="renegotiateModalOpen = false">
+        <Modal persistent v-if="renegotiateModalOpen" open title="Renegociar cobrança" @close="renegotiateModalOpen = false">
             <form id="renegotiate-form" class="grid gap-4" @submit.prevent="submitRenegotiate">
                 <TextareaInput id="renegotiate-reason" v-model="renegotiateForm.renegotiation_reason" label="Motivo da renegociação" required :error="renegotiateForm.errors.renegotiation_reason" />
                 <TextInput id="renegotiate-description" v-model="renegotiateForm.description" label="Descrição da nova cobrança" :error="renegotiateForm.errors.description" />
                 <div class="grid gap-4 sm:grid-cols-2">
                     <CurrencyInput id="renegotiate-amount" v-model="renegotiateForm.amount_cents" label="Novo valor" required :error="renegotiateForm.errors.amount_cents" />
-                    <TextInput id="renegotiate-due" v-model="renegotiateForm.due_at" type="date" label="Novo vencimento" required :error="renegotiateForm.errors.due_at" />
+                    <DatePicker id="renegotiate-due" v-model="renegotiateForm.due_at" label="Novo vencimento" required :error="renegotiateForm.errors.due_at" />
                 </div>
                 <TextareaInput id="renegotiate-notes" v-model="renegotiateForm.notes" label="Observações" :error="renegotiateForm.errors.notes" />
             </form>
@@ -406,14 +408,11 @@ async function copyText(value) {
             </template>
         </Modal>
 
-        <Modal v-if="reminderModalOpen" open title="Registrar lembrete de cobrança" @close="reminderModalOpen = false">
+        <Modal persistent v-if="reminderModalOpen" open title="Registrar lembrete de cobrança" @close="reminderModalOpen = false">
             <form id="reminder-form" class="grid gap-4" @submit.prevent="submitReminder">
-                <SelectInput id="reminder-channel" v-model="reminderForm.channel" label="Canal" :options="reminderChannelOptions" :error="reminderForm.errors.channel" />
+                <Select id="reminder-channel" v-model="reminderForm.channel" label="Canal" :options="reminderChannelOptions" :error="reminderForm.errors.channel" />
                 <TextareaInput id="reminder-notes" v-model="reminderForm.notes" label="Observações" :error="reminderForm.errors.notes" />
-                <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
-                    <input v-model="reminderForm.notify_client" type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-300" />
-                    Notificar cliente no portal (alerta + e-mail)
-                </label>
+                <CheckboxInput v-model="reminderForm.notify_client" label="Notificar cliente no portal (alerta + e-mail)" />
             </form>
             <template #footer>
                 <Button variant="secondary" @click="reminderModalOpen = false">Cancelar</Button>
@@ -421,7 +420,7 @@ async function copyText(value) {
             </template>
         </Modal>
 
-        <Modal v-if="chargeModalOpen && chargeTarget?.charge" open title="Pagamento no portal" @close="chargeModalOpen = false">
+        <Modal persistent v-if="chargeModalOpen && chargeTarget?.charge" open title="Pagamento no portal" @close="chargeModalOpen = false">
             <div class="grid gap-4">
                 <p class="text-sm text-slate-600">O cliente vê o mesmo Pix em Cobranças no portal. Você também pode copiar e enviar.</p>
                 <img

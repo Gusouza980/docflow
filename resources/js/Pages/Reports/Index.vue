@@ -9,7 +9,9 @@ import Button from '../../Components/UI/Button.vue';
 import Card from '../../Components/UI/Card.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
+import DatePicker from '../../Components/Forms/DatePicker.vue';
+import Select from '../../Components/Forms/Select.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
 const props = defineProps({
@@ -133,9 +135,9 @@ function exportSpreadsheet(reportType) {
             <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
             <div class="rounded-lg border border-slate-200 bg-white p-4">
                 <form class="grid gap-3 lg:grid-cols-[1fr_1fr_1fr_auto]" @submit.prevent="applyFilters">
-                    <TextInput id="reports-start" v-model="filterForm.start_date" type="date" label="Início" />
-                    <TextInput id="reports-end" v-model="filterForm.end_date" type="date" label="Fim" />
-                    <SelectInput id="reports-client" v-model="filterForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Todos')" />
+                    <DatePicker id="reports-start" v-model="filterForm.start_date" label="Início" />
+                    <DatePicker id="reports-end" v-model="filterForm.end_date" label="Fim" />
+                    <Select id="reports-client" v-model="filterForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Todos')" />
                     <div class="flex flex-wrap items-end gap-2">
                         <Button variant="secondary" @click="applyFilters">Filtrar</Button>
                         <Button variant="secondary" type="button" @click="filterModalOpen = true">Salvar filtro</Button>
@@ -215,30 +217,30 @@ function exportSpreadsheet(reportType) {
             </div>
         </div>
 
-        <Modal v-if="filterModalOpen" open title="Salvar filtro" @close="filterModalOpen = false">
+        <Modal persistent v-if="filterModalOpen" open title="Salvar filtro" @close="filterModalOpen = false">
             <form id="save-filter-form" class="grid gap-4" @submit.prevent="saveFilter">
                 <TextInput id="filter-name" v-model="saveFilterForm.name" label="Nome" required :error="saveFilterForm.errors.name" />
-                <SelectInput id="filter-type" v-model="saveFilterForm.report_type" label="Relatório" :options="[{ value: 'overview', label: 'Visão geral' }, { value: 'productivity', label: 'Produtividade' }, { value: 'documents', label: 'Documentos' }, { value: 'finance', label: 'Financeiro' }, { value: 'client_monthly', label: 'Mensal cliente' }]" />
-                <label class="flex items-center gap-2 text-sm font-medium text-slate-700"><input v-model="saveFilterForm.is_shared" type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-300" />Compartilhar com a equipe</label>
+                <Select id="filter-type" v-model="saveFilterForm.report_type" label="Relatório" :options="[{ value: 'overview', label: 'Visão geral' }, { value: 'productivity', label: 'Produtividade' }, { value: 'documents', label: 'Documentos' }, { value: 'finance', label: 'Financeiro' }, { value: 'client_monthly', label: 'Mensal cliente' }]" />
+                <CheckboxInput v-model="saveFilterForm.is_shared" label="Compartilhar com a equipe" />
             </form>
             <template #actions><Button type="submit" form="save-filter-form" :loading="saveFilterForm.processing">Salvar</Button></template>
         </Modal>
 
-        <Modal v-if="scheduleModalOpen" open title="Agendar relatório" @close="scheduleModalOpen = false">
+        <Modal persistent v-if="scheduleModalOpen" open title="Agendar relatório" @close="scheduleModalOpen = false">
             <form id="schedule-form" class="grid gap-4" @submit.prevent="saveSchedule">
                 <TextInput id="schedule-name" v-model="scheduleForm.name" label="Nome" required :error="scheduleForm.errors.name" />
-                <SelectInput id="schedule-type" v-model="scheduleForm.report_type" label="Relatório" :options="[{ value: 'overview', label: 'Visão geral' }, { value: 'productivity', label: 'Produtividade' }, { value: 'documents', label: 'Documentos' }, { value: 'finance', label: 'Financeiro' }, { value: 'client_monthly', label: 'Mensal cliente' }]" />
-                <SelectInput v-if="scheduleForm.report_type === 'client_monthly'" id="schedule-client" v-model="scheduleForm.client_id" label="Cliente" :options="withEmpty(options.clients)" required />
-                <div class="grid gap-4 sm:grid-cols-2"><SelectInput id="schedule-frequency" v-model="scheduleForm.frequency" label="Frequência" :options="[{ value: 'weekly', label: 'Semanal' }, { value: 'monthly', label: 'Mensal' }, { value: 'quarterly', label: 'Trimestral' }]" /><TextInput id="schedule-next" v-model="scheduleForm.next_run_at" type="date" label="Próxima execução" /></div>
+                <Select id="schedule-type" v-model="scheduleForm.report_type" label="Relatório" :options="[{ value: 'overview', label: 'Visão geral' }, { value: 'productivity', label: 'Produtividade' }, { value: 'documents', label: 'Documentos' }, { value: 'finance', label: 'Financeiro' }, { value: 'client_monthly', label: 'Mensal cliente' }]" />
+                <Select v-if="scheduleForm.report_type === 'client_monthly'" id="schedule-client" v-model="scheduleForm.client_id" label="Cliente" :options="withEmpty(options.clients)" required />
+                <div class="grid gap-4 sm:grid-cols-2"><Select id="schedule-frequency" v-model="scheduleForm.frequency" label="Frequência" :options="[{ value: 'weekly', label: 'Semanal' }, { value: 'monthly', label: 'Mensal' }, { value: 'quarterly', label: 'Trimestral' }]" /><DatePicker id="schedule-next" v-model="scheduleForm.next_run_at" label="Próxima execução" /></div>
             </form>
             <template #actions><Button type="submit" form="schedule-form" :loading="scheduleForm.processing">Salvar</Button></template>
         </Modal>
 
-        <Modal v-if="monthlyModalOpen" open title="Relatório mensal do cliente" @close="monthlyModalOpen = false">
+        <Modal persistent v-if="monthlyModalOpen" open title="Relatório mensal do cliente" @close="monthlyModalOpen = false">
             <form id="monthly-form" class="grid gap-4" @submit.prevent="generateMonthly">
-                <SelectInput id="monthly-client" v-model="monthlyForm.client_id" label="Cliente" :options="withEmpty(options.clients)" required :error="monthlyForm.errors.client_id" />
+                <Select id="monthly-client" v-model="monthlyForm.client_id" label="Cliente" :options="withEmpty(options.clients)" required :error="monthlyForm.errors.client_id" />
                 <TextInput id="monthly-title" v-model="monthlyForm.title" label="Título" :error="monthlyForm.errors.title" />
-                <div class="grid gap-4 sm:grid-cols-2"><TextInput id="monthly-start" v-model="monthlyForm.start_date" type="date" label="Início" /><TextInput id="monthly-end" v-model="monthlyForm.end_date" type="date" label="Fim" /></div>
+                <div class="grid gap-4 sm:grid-cols-2"><DatePicker id="monthly-start" v-model="monthlyForm.start_date" label="Início" /><DatePicker id="monthly-end" v-model="monthlyForm.end_date" label="Fim" /></div>
             </form>
             <template #actions><Button type="submit" form="monthly-form" :loading="monthlyForm.processing">Gerar</Button></template>
         </Modal>

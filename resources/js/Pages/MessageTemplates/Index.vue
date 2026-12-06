@@ -8,7 +8,8 @@ import Modal from '../../Components/Overlays/Modal.vue';
 import Button from '../../Components/UI/Button.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
+import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 
 const props = defineProps({
@@ -117,15 +118,15 @@ function destroyTemplate(template) {
             </DataTable>
         </div>
 
-        <Modal v-if="createModalOpen" open title="Novo modelo" @close="createModalOpen = false">
+        <Modal persistent v-if="createModalOpen" open title="Novo modelo" @close="createModalOpen = false">
             <form id="create-template-form" class="grid gap-4" @submit.prevent="submitCreate">
                 <TextInput id="create-name" v-model="createForm.name" label="Nome" required :error="createForm.errors.name" />
-                <SelectInput id="create-channel" v-model="createForm.channel" label="Canal" :options="options.channels" :error="createForm.errors.channel" />
+                <Select id="create-channel" v-model="createForm.channel" label="Canal" :options="options.channels" :error="createForm.errors.channel" />
                 <TextInput id="create-purpose" v-model="createForm.purpose" label="Finalidade" :error="createForm.errors.purpose" />
                 <TextInput id="create-subject" v-model="createForm.subject" label="Assunto" :error="createForm.errors.subject" />
                 <TextareaInput id="create-body" v-model="createForm.body" label="Corpo" required :error="createForm.errors.body" />
-                <label class="flex items-center gap-2 text-sm text-slate-700"><input v-model="createForm.requires_consent" type="checkbox" class="rounded border-slate-300" />Exige consentimento</label>
-                <label class="flex items-center gap-2 text-sm text-slate-700"><input v-model="createForm.is_active" type="checkbox" class="rounded border-slate-300" />Ativo</label>
+                <CheckboxInput v-model="createForm.requires_consent" label="Exige consentimento" />
+                <CheckboxInput v-model="createForm.is_active" label="Ativo" />
             </form>
             <template #footer>
                 <Button variant="secondary" @click="createModalOpen = false">Cancelar</Button>
@@ -133,15 +134,15 @@ function destroyTemplate(template) {
             </template>
         </Modal>
 
-        <Modal v-if="editModalOpen" open title="Editar modelo" @close="editModalOpen = false">
+        <Modal persistent v-if="editModalOpen" open title="Editar modelo" @close="editModalOpen = false">
             <form id="edit-template-form" class="grid gap-4" @submit.prevent="submitEdit">
                 <TextInput id="edit-name" v-model="editForm.name" label="Nome" required :error="editForm.errors.name" />
-                <SelectInput id="edit-channel" v-model="editForm.channel" label="Canal" :options="options.channels" :error="editForm.errors.channel" />
+                <Select id="edit-channel" v-model="editForm.channel" label="Canal" :options="options.channels" :error="editForm.errors.channel" />
                 <TextInput id="edit-purpose" v-model="editForm.purpose" label="Finalidade" :error="editForm.errors.purpose" />
                 <TextInput id="edit-subject" v-model="editForm.subject" label="Assunto" :error="editForm.errors.subject" />
                 <TextareaInput id="edit-body" v-model="editForm.body" label="Corpo" required :error="editForm.errors.body" />
-                <label class="flex items-center gap-2 text-sm text-slate-700"><input v-model="editForm.requires_consent" type="checkbox" class="rounded border-slate-300" />Exige consentimento</label>
-                <label class="flex items-center gap-2 text-sm text-slate-700"><input v-model="editForm.is_active" type="checkbox" class="rounded border-slate-300" />Ativo</label>
+                <CheckboxInput v-model="editForm.requires_consent" label="Exige consentimento" />
+                <CheckboxInput v-model="editForm.is_active" label="Ativo" />
             </form>
             <template #footer>
                 <Button variant="secondary" @click="editModalOpen = false">Cancelar</Button>

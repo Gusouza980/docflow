@@ -1,18 +1,19 @@
 <script setup>
 defineProps({
-    eyebrow: { type: String, required: true },
+    id: { type: String, default: null },
     title: { type: String, required: true },
     description: { type: String, required: true },
 });
 </script>
 
 <template>
-    <section class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <div class="mb-5 max-w-3xl">
-            <span class="text-xs font-semibold uppercase tracking-normal text-blue-700">{{ eyebrow }}</span>
-            <h2 class="mt-1 text-xl font-bold text-slate-950">{{ title }}</h2>
-            <p class="mt-2 text-sm leading-6 text-slate-600">{{ description }}</p>
+    <section :id="id" class="scroll-mt-24">
+        <div class="mb-4 max-w-3xl">
+            <h2 class="text-xl font-semibold tracking-tight text-slate-900">{{ title }}</h2>
+            <p class="mt-1 text-sm leading-6 text-slate-500">{{ description }}</p>
         </div>
-        <slot />
+        <div class="grid gap-4">
+            <slot />
+        </div>
     </section>
 </template>

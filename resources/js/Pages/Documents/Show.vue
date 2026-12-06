@@ -9,7 +9,9 @@ import Badge from '../../Components/UI/Badge.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
 import Modal from '../../Components/Overlays/Modal.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import TextareaInput from '../../Components/Forms/TextareaInput.vue';
+import DatePicker from '../../Components/Forms/DatePicker.vue';
+import Select from '../../Components/Forms/Select.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
 const props = defineProps({
@@ -137,19 +139,19 @@ function submitVersion() {
             </div>
         </div>
 
-        <Modal v-if="editModalOpen" open title="Editar documento" @close="editModalOpen = false">
+        <Modal persistent v-if="editModalOpen" open title="Editar documento" @close="editModalOpen = false">
             <form id="edit-document-form" class="grid gap-4" @submit.prevent="submitEdit">
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <SelectInput id="edit-document-client" v-model="editForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Sem cliente')" :error="editForm.errors.client_id" />
-                    <SelectInput id="edit-document-category" v-model="editForm.document_category_id" label="Categoria" :options="withEmpty(options.categories, 'Sem categoria')" :error="editForm.errors.document_category_id" />
+                    <Select id="edit-document-client" v-model="editForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Sem cliente')" :error="editForm.errors.client_id" />
+                    <Select id="edit-document-category" v-model="editForm.document_category_id" label="Categoria" :options="withEmpty(options.categories, 'Sem categoria')" :error="editForm.errors.document_category_id" />
                 </div>
                 <TextInput id="edit-document-title" v-model="editForm.title" label="Título" required :error="editForm.errors.title" />
                 <TextareaInput id="edit-document-description" v-model="editForm.description" label="Descrição" :error="editForm.errors.description" />
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <SelectInput id="edit-document-status" v-model="editForm.status" label="Status" :options="statusOptions" :error="editForm.errors.status" />
-                    <TextInput id="edit-document-expires" v-model="editForm.expires_at" type="date" label="Vencimento" :error="editForm.errors.expires_at" />
-                    <SelectInput id="edit-document-visibility" v-model="editForm.visibility" label="Visibilidade" :options="visibilityOptions" :error="editForm.errors.visibility" />
-                    <SelectInput id="edit-document-sensitivity" v-model="editForm.sensitivity" label="Sensibilidade" :options="sensitivityOptions" :error="editForm.errors.sensitivity" />
+                    <Select id="edit-document-status" v-model="editForm.status" label="Status" :options="statusOptions" :error="editForm.errors.status" />
+                    <DatePicker id="edit-document-expires" v-model="editForm.expires_at" label="Vencimento" :error="editForm.errors.expires_at" />
+                    <Select id="edit-document-visibility" v-model="editForm.visibility" label="Visibilidade" :options="visibilityOptions" :error="editForm.errors.visibility" />
+                    <Select id="edit-document-sensitivity" v-model="editForm.sensitivity" label="Sensibilidade" :options="sensitivityOptions" :error="editForm.errors.sensitivity" />
                 </div>
                 <TextareaInput id="edit-document-rejection" v-model="editForm.rejection_reason" label="Motivo de recusa" :error="editForm.errors.rejection_reason" />
             </form>
@@ -159,9 +161,9 @@ function submitVersion() {
             </template>
         </Modal>
 
-        <Modal v-if="versionModalOpen" open title="Nova versão" description="O arquivo atual será preservado no histórico." @close="versionModalOpen = false">
+        <Modal persistent v-if="versionModalOpen" open title="Nova versão" description="O arquivo atual será preservado no histórico." @close="versionModalOpen = false">
             <form id="document-version-form" class="grid gap-4" @submit.prevent="submitVersion">
-                <SelectInput id="document-version-source" v-model="versionForm.source" label="Origem" :options="sourceOptions" :error="versionForm.errors.source" />
+                <Select id="document-version-source" v-model="versionForm.source" label="Origem" :options="sourceOptions" :error="versionForm.errors.source" />
                 <label class="grid gap-1 text-sm font-medium text-slate-700">
                     Arquivo
                     <input class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" type="file" @input="versionForm.file = $event.target.files[0]" />

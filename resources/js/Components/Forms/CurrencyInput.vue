@@ -4,12 +4,14 @@ import { formatBrlInput } from '../../lib/money';
 
 const props = defineProps({
     id: { type: String, required: true },
-    label: { type: String, required: true },
+    label: { type: String, default: null },
     modelValue: { type: [String, Number], default: '' },
     hint: { type: String, default: null },
     error: { type: String, default: null },
     required: { type: Boolean, default: false },
+    optional: { type: Boolean, default: false },
     disabled: { type: Boolean, default: false },
+    hideLabel: { type: Boolean, default: false },
     placeholder: { type: String, default: '0,00' },
 });
 
@@ -29,9 +31,9 @@ function onBlur(event) {
 </script>
 
 <template>
-    <FieldWrapper :id="id" :label="label" :hint="hint" :error="error" :required="required" v-slot="{ describedBy }">
-        <div class="flex min-h-10 overflow-hidden rounded-lg border border-slate-300 bg-white shadow-sm transition focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-300 has-[:disabled]:bg-slate-100">
-            <span class="inline-flex items-center border-r border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-500">R$</span>
+    <FieldWrapper :id="id" :label="label" :hint="hint" :error="error" :required="required" :optional="optional" :hide-label="hideLabel" v-slot="{ describedBy }">
+        <div class="field-shell flex min-h-10 items-center overflow-hidden" :aria-invalid="Boolean(error) || undefined" :aria-disabled="disabled || undefined">
+            <span class="flex self-stretch items-center border-r border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-500">R$</span>
             <input
                 :id="id"
                 type="text"
@@ -39,9 +41,9 @@ function onBlur(event) {
                 :value="modelValue"
                 :placeholder="placeholder"
                 :aria-describedby="describedBy"
-                :aria-invalid="Boolean(error)"
+                :aria-invalid="Boolean(error) || undefined"
                 :disabled="disabled"
-                class="min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-400 disabled:text-slate-400"
+                class="min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-right text-sm tabular-nums text-slate-900 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed"
                 @input="onInput"
                 @blur="onBlur"
             />

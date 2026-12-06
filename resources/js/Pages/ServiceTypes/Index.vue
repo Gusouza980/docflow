@@ -8,8 +8,9 @@ import Modal from '../../Components/Overlays/Modal.vue';
 import Button from '../../Components/UI/Button.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
+import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
 import CurrencyInput from '../../Components/Forms/CurrencyInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import { formatBrlCurrency, formatBrlFromCents } from '../../lib/money';
 
@@ -130,12 +131,12 @@ function submitEdit() {
             </DataTable>
         </div>
 
-        <Modal v-if="createModalOpen" open title="Novo tipo de serviço" @close="createModalOpen = false">
+        <Modal persistent v-if="createModalOpen" open title="Novo tipo de serviço" @close="createModalOpen = false">
             <form class="grid gap-3" @submit.prevent="submitCreate">
                 <TextInput id="service-type-name" v-model="createForm.name" label="Nome" required :error="createForm.errors.name" />
                 <TextareaInput id="service-type-description" v-model="createForm.description" label="Descrição" :error="createForm.errors.description" />
                 <CurrencyInput id="service-type-amount" v-model="createForm.default_amount_cents" label="Valor sugerido" :error="createForm.errors.default_amount_cents" />
-                <SelectInput id="service-type-interval" v-model="createForm.default_billing_interval" label="Recorrência sugerida" :options="options.billing_intervals" :error="createForm.errors.default_billing_interval" />
+                <Select id="service-type-interval" v-model="createForm.default_billing_interval" label="Recorrência sugerida" :options="options.billing_intervals" :error="createForm.errors.default_billing_interval" />
                 <TextareaInput id="service-type-monthly-docs" v-model="createForm.monthly_document_items" label="Pedir todo mês (um por linha)" hint="Gera a solicitação documental do mês para clientes com este serviço ativo." :error="createForm.errors.monthly_document_items" />
                 <div class="flex justify-end gap-2">
                     <Button type="button" variant="secondary" @click="createModalOpen = false">Cancelar</Button>
@@ -144,17 +145,14 @@ function submitEdit() {
             </form>
         </Modal>
 
-        <Modal v-if="editModalOpen" open title="Editar tipo de serviço" @close="editModalOpen = false">
+        <Modal persistent v-if="editModalOpen" open title="Editar tipo de serviço" @close="editModalOpen = false">
             <form class="grid gap-3" @submit.prevent="submitEdit">
                 <TextInput id="edit-service-type-name" v-model="editForm.name" label="Nome" required :error="editForm.errors.name" />
                 <TextareaInput id="edit-service-type-description" v-model="editForm.description" label="Descrição" :error="editForm.errors.description" />
                 <CurrencyInput id="edit-service-type-amount" v-model="editForm.default_amount_cents" label="Valor sugerido" :error="editForm.errors.default_amount_cents" />
-                <SelectInput id="edit-service-type-interval" v-model="editForm.default_billing_interval" label="Recorrência sugerida" :options="options.billing_intervals" :error="editForm.errors.default_billing_interval" />
+                <Select id="edit-service-type-interval" v-model="editForm.default_billing_interval" label="Recorrência sugerida" :options="options.billing_intervals" :error="editForm.errors.default_billing_interval" />
                 <TextareaInput id="edit-service-type-monthly-docs" v-model="editForm.monthly_document_items" label="Pedir todo mês (um por linha)" hint="Gera a solicitação documental do mês para clientes com este serviço ativo." :error="editForm.errors.monthly_document_items" />
-                <label class="flex items-center gap-2 text-sm text-slate-700">
-                    <input v-model="editForm.is_active" type="checkbox" class="rounded border-slate-300" />
-                    Ativo
-                </label>
+                <CheckboxInput v-model="editForm.is_active" label="Ativo" />
                 <div class="flex justify-end gap-2">
                     <Button type="button" variant="secondary" @click="editModalOpen = false">Cancelar</Button>
                     <Button type="submit" :disabled="editForm.processing">Salvar</Button>

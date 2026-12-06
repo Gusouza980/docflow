@@ -9,7 +9,7 @@ import Badge from '../../Components/UI/Badge.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
 import Modal from '../../Components/Overlays/Modal.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 
 const props = defineProps({
@@ -129,10 +129,10 @@ function submitCancel() {
             </Card>
         </div>
 
-        <Modal v-if="uploadModalOpen" open title="Enviar arquivo" @close="uploadModalOpen = false">
+        <Modal persistent v-if="uploadModalOpen" open title="Enviar arquivo" @close="uploadModalOpen = false">
             <form id="request-item-upload-form" class="grid gap-4" @submit.prevent="submitUpload">
                 <TextInput id="request-item-upload-title" v-model="uploadForm.title" label="Título do documento" :error="uploadForm.errors.title" />
-                <SelectInput id="request-item-upload-source" v-model="uploadForm.source" label="Origem" :options="sourceOptions" :error="uploadForm.errors.source" />
+                <Select id="request-item-upload-source" v-model="uploadForm.source" label="Origem" :options="sourceOptions" :error="uploadForm.errors.source" />
                 <label class="grid gap-1 text-sm font-medium text-slate-700">
                     Arquivo
                     <input class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" type="file" @input="uploadForm.file = $event.target.files[0]" />
@@ -145,7 +145,7 @@ function submitCancel() {
             </template>
         </Modal>
 
-        <Modal v-if="rejectModalOpen" open title="Recusar documento" @close="rejectModalOpen = false">
+        <Modal persistent v-if="rejectModalOpen" open title="Recusar documento" @close="rejectModalOpen = false">
             <form id="request-item-reject-form" class="grid gap-4" @submit.prevent="submitReject">
                 <TextareaInput id="request-item-rejection" v-model="rejectForm.rejection_reason" label="Motivo da recusa" required :error="rejectForm.errors.rejection_reason" />
             </form>
@@ -155,7 +155,7 @@ function submitCancel() {
             </template>
         </Modal>
 
-        <Modal v-if="cancelModalOpen" open title="Cancelar solicitação" @close="cancelModalOpen = false">
+        <Modal persistent v-if="cancelModalOpen" open title="Cancelar solicitação" @close="cancelModalOpen = false">
             <form id="request-cancel-form" class="grid gap-4" @submit.prevent="submitCancel">
                 <TextareaInput id="request-cancellation" v-model="cancelForm.cancellation_reason" label="Motivo do cancelamento" required :error="cancelForm.errors.cancellation_reason" />
             </form>

@@ -9,7 +9,9 @@ import Button from '../../Components/UI/Button.vue';
 import Card from '../../Components/UI/Card.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
+import DatePicker from '../../Components/Forms/DatePicker.vue';
+import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 
 const props = defineProps({
@@ -175,39 +177,39 @@ function formatChanges(changes) {
             </div>
         </div>
 
-        <Modal v-if="accessModalOpen" open title="Acesso ao portal" @close="accessModalOpen = false">
+        <Modal persistent v-if="accessModalOpen" open title="Acesso ao portal" @close="accessModalOpen = false">
             <form id="access-form" class="grid gap-4" @submit.prevent="submitAccess">
-                <SelectInput id="access-client" v-model="accessForm.client_id" label="Cliente" :options="withEmpty(options.clients)" :error="accessForm.errors.client_id" />
+                <Select id="access-client" v-model="accessForm.client_id" label="Cliente" :options="withEmpty(options.clients)" :error="accessForm.errors.client_id" />
                 <TextInput id="access-name" v-model="accessForm.name" label="Nome do contato" required :error="accessForm.errors.name" />
                 <TextInput id="access-email" v-model="accessForm.email" type="email" label="E-mail" required :error="accessForm.errors.email" />
-                <TextInput id="access-expires" v-model="accessForm.expires_at" type="date" label="Expira em" :error="accessForm.errors.expires_at" />
+                <DatePicker id="access-expires" v-model="accessForm.expires_at" label="Expira em" :error="accessForm.errors.expires_at" />
             </form>
             <template #actions><Button type="submit" form="access-form" :loading="accessForm.processing">Salvar</Button></template>
         </Modal>
 
-        <Modal v-if="messageModalOpen" open title="Mensagem ao cliente" @close="messageModalOpen = false">
+        <Modal persistent v-if="messageModalOpen" open title="Mensagem ao cliente" @close="messageModalOpen = false">
             <form id="message-form" class="grid gap-4" @submit.prevent="submitMessage">
-                <SelectInput id="message-client" v-model="messageForm.client_id" label="Cliente" :options="withEmpty(options.clients)" :error="messageForm.errors.client_id" />
-                <SelectInput id="message-template" v-model="messageForm.message_template_id" label="Modelo" :options="withEmpty(options.templates, 'Sem modelo')" :error="messageForm.errors.message_template_id" />
-                <SelectInput id="message-channel" v-model="messageForm.channel" label="Canal" :options="[{ value: 'email', label: 'E-mail' }, { value: 'whatsapp', label: 'WhatsApp' }, { value: 'phone', label: 'Telefone' }, { value: 'portal', label: 'Portal' }]" :error="messageForm.errors.channel" />
+                <Select id="message-client" v-model="messageForm.client_id" label="Cliente" :options="withEmpty(options.clients)" :error="messageForm.errors.client_id" />
+                <Select id="message-template" v-model="messageForm.message_template_id" label="Modelo" :options="withEmpty(options.templates, 'Sem modelo')" :error="messageForm.errors.message_template_id" />
+                <Select id="message-channel" v-model="messageForm.channel" label="Canal" :options="[{ value: 'email', label: 'E-mail' }, { value: 'whatsapp', label: 'WhatsApp' }, { value: 'phone', label: 'Telefone' }, { value: 'portal', label: 'Portal' }]" :error="messageForm.errors.channel" />
                 <TextInput id="message-subject" v-model="messageForm.subject" label="Assunto" :error="messageForm.errors.subject" />
                 <TextareaInput id="message-body" v-model="messageForm.body" :placeholder="selectedTemplate?.body" label="Mensagem" :error="messageForm.errors.body" />
-                <label class="flex items-center gap-2 text-sm font-medium text-slate-700"><input v-model="messageForm.create_ticket" type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-300" />Criar chamado a partir da mensagem</label>
+                <CheckboxInput v-model="messageForm.create_ticket" label="Criar chamado a partir da mensagem" />
             </form>
             <template #actions><Button type="submit" form="message-form" :loading="messageForm.processing">Salvar</Button></template>
         </Modal>
 
-        <Modal v-if="ticketModalOpen" open title="Chamado" @close="ticketModalOpen = false">
+        <Modal persistent v-if="ticketModalOpen" open title="Chamado" @close="ticketModalOpen = false">
             <form id="ticket-form" class="grid gap-4" @submit.prevent="submitTicket">
-                <SelectInput id="ticket-client" v-model="ticketForm.client_id" label="Cliente" :options="withEmpty(options.clients)" :error="ticketForm.errors.client_id" />
+                <Select id="ticket-client" v-model="ticketForm.client_id" label="Cliente" :options="withEmpty(options.clients)" :error="ticketForm.errors.client_id" />
                 <TextInput id="ticket-title" v-model="ticketForm.title" label="Título" required :error="ticketForm.errors.title" />
                 <TextareaInput id="ticket-description" v-model="ticketForm.description" label="Descrição" :error="ticketForm.errors.description" />
-                <div class="grid gap-4 sm:grid-cols-3"><SelectInput id="ticket-assignee" v-model="ticketForm.assigned_to_member_id" label="Responsável" :options="withEmpty(options.members, 'Sem responsável')" :error="ticketForm.errors.assigned_to_member_id" /><SelectInput id="ticket-priority" v-model="ticketForm.priority" label="Prioridade" :options="[{ value: 'low', label: 'Baixa' }, { value: 'normal', label: 'Normal' }, { value: 'high', label: 'Alta' }]" /><TextInput id="ticket-due" v-model="ticketForm.due_at" type="date" label="Prazo" /></div>
+                <div class="grid gap-4 sm:grid-cols-3"><Select id="ticket-assignee" v-model="ticketForm.assigned_to_member_id" label="Responsável" :options="withEmpty(options.members, 'Sem responsável')" :error="ticketForm.errors.assigned_to_member_id" /><Select id="ticket-priority" v-model="ticketForm.priority" label="Prioridade" :options="[{ value: 'low', label: 'Baixa' }, { value: 'normal', label: 'Normal' }, { value: 'high', label: 'Alta' }]" /><DatePicker id="ticket-due" v-model="ticketForm.due_at" label="Prazo" /></div>
             </form>
             <template #actions><Button type="submit" form="ticket-form" :loading="ticketForm.processing">Salvar</Button></template>
         </Modal>
 
-        <Modal v-if="rejectModalOpen" open title="Rejeitar alteração cadastral" @close="rejectModalOpen = false">
+        <Modal persistent v-if="rejectModalOpen" open title="Rejeitar alteração cadastral" @close="rejectModalOpen = false">
             <form id="reject-profile-form" class="grid gap-4" @submit.prevent="submitRejectProfileUpdate">
                 <TextareaInput id="reject-notes" v-model="rejectForm.review_notes" label="Motivo (opcional)" :error="rejectForm.errors.review_notes" />
             </form>

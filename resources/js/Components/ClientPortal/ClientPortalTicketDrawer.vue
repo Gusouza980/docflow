@@ -203,7 +203,7 @@ function closeDrawer() {
 </script>
 
 <template>
-    <Modal
+    <Modal persistent
         v-if="open && ticketId"
         open
         :title="ticket?.title ?? 'Solicitação'"

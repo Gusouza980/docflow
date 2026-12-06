@@ -9,8 +9,13 @@ import Modal from '../../Components/Overlays/Modal.vue';
 import Button from '../../Components/UI/Button.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import DatePicker from '../../Components/Forms/DatePicker.vue';
+import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
+import FormSection from '../../Components/Forms/FormSection.vue';
+import RepeatableList from '../../Components/Data/RepeatableList.vue';
+import PageHeader from '../../Components/Layout/PageHeader.vue';
+import { toISO } from '../../lib/date';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
 const props = defineProps({
@@ -69,17 +74,8 @@ function clearFilters() {
     applyFilters();
 }
 
-function addItem() {
-    createForm.items.push({ document_category_id: '', title: '', instructions: '', due_at: '' });
-}
-
-function removeItem(index) {
-    if (createForm.items.length === 1) {
-        return;
-    }
-
-    createForm.items.splice(index, 1);
-}
+const today = toISO(new Date());
+const blankItem = () => ({ document_category_id: '', title: '', instructions: '', due_at: '' });
 
 function submitCreate() {
     createForm.post('/plataforma/document-requests', {
@@ -107,9 +103,9 @@ function submitCreate() {
                             <Button v-if="can.create" size="sm" @click="createModalOpen = true">Nova solicitação</Button>
                         </div>
                         <form class="grid gap-3 md:grid-cols-3" @submit.prevent="applyFilters">
-                            <SelectInput id="request-client" v-model="filterForm.client_id" label="Cliente" :options="withEmpty(options.clients)" />
-                            <SelectInput id="request-status" v-model="filterForm.status" label="Status" :options="statusOptions" />
-                            <SelectInput id="request-overdue" v-model="filterForm.overdue" label="Prazo" :options="booleanOptions" />
+                            <Select id="request-client" v-model="filterForm.client_id" label="Cliente" :options="withEmpty(options.clients)" />
+                            <Select id="request-status" v-model="filterForm.status" label="Status" :options="statusOptions" />
+                            <Select id="request-overdue" v-model="filterForm.overdue" label="Prazo" :options="booleanOptions" />
                             <div class="flex items-end gap-2 md:col-span-3">
                                 <Button type="submit" variant="secondary">Filtrar</Button>
                                 <Button variant="ghost" @click="clearFilters">Limpar</Button>
@@ -136,33 +132,34 @@ function submitCreate() {
             <Pagination :current-page="documentRequests.meta.current_page" :total-pages="documentRequests.meta.last_page" :per-page="documentRequests.meta.per_page" />
         </div>
 
-        <Modal v-if="createModalOpen" open title="Nova solicitação" description="Defina os documentos esperados do cliente." @close="createModalOpen = false">
-            <form id="create-document-request-form" class="grid gap-4" @submit.prevent="submitCreate">
-                <SelectInput id="create-request-client" v-model="createForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Selecione')" :error="createForm.errors.client_id" />
-                <TextInput id="create-request-title" v-model="createForm.title" label="Título" required :error="createForm.errors.title" />
-                <TextareaInput id="create-request-instructions" v-model="createForm.instructions" label="Instruções gerais" :error="createForm.errors.instructions" />
-                <TextInput id="create-request-due" v-model="createForm.due_at" type="date" label="Prazo geral" :error="createForm.errors.due_at" />
+        <Modal v-if="createModalOpen" persistent open size="xl" icon="inbox" title="Nova solicitação" description="Defina os documentos que o cliente precisa enviar. Ele acompanha e envia tudo pelo portal." @close="createModalOpen = false">
+            <form id="create-document-request-form" @submit.prevent="submitCreate">
+                <FormSection inline title="Solicitação" description="Quem recebe o pedido e até quando.">
+                    <Select id="create-request-client" v-model="createForm.client_id" label="Cliente" required placeholder="Selecione o cliente" search-placeholder="Buscar cliente…" :options="options.clients" :error="createForm.errors.client_id" />
+                    <TextInput id="create-request-title" v-model="createForm.title" label="Título" placeholder="Ex.: Documentos para abertura de empresa" required :error="createForm.errors.title" />
+                    <TextareaInput id="create-request-instructions" v-model="createForm.instructions" label="Instruções gerais" optional :rows="2" :error="createForm.errors.instructions" />
+                    <DatePicker id="create-request-due" v-model="createForm.due_at" label="Prazo geral" optional :min="today" :error="createForm.errors.due_at" />
+                </FormSection>
 
-                <div class="grid gap-3">
-                    <div v-for="(item, index) in createForm.items" :key="index" class="grid gap-3 rounded-lg border border-slate-200 p-3">
-                        <div class="flex items-center justify-between gap-3">
-                            <p class="text-sm font-semibold text-slate-950">Item {{ index + 1 }}</p>
-                            <Button size="sm" variant="ghost" @click="removeItem(index)">Remover</Button>
-                        </div>
-                        <div class="grid gap-3 sm:grid-cols-2">
-                            <SelectInput :id="`request-item-category-${index}`" v-model="item.document_category_id" label="Categoria" :options="withEmpty(options.categories, 'Sem categoria')" :error="createForm.errors[`items.${index}.document_category_id`]" />
-                            <TextInput :id="`request-item-title-${index}`" v-model="item.title" label="Título" required :error="createForm.errors[`items.${index}.title`]" />
-                        </div>
-                        <TextareaInput :id="`request-item-instructions-${index}`" v-model="item.instructions" label="Instruções" :error="createForm.errors[`items.${index}.instructions`]" />
-                        <TextInput :id="`request-item-due-${index}`" v-model="item.due_at" type="date" label="Prazo do item" :error="createForm.errors[`items.${index}.due_at`]" />
-                    </div>
-                    <Button variant="secondary" @click="addItem">Adicionar item</Button>
-                </div>
+                <FormSection inline title="Documentos solicitados" description="Cada item vira uma pendência no portal do cliente, com status próprio.">
+                    <RepeatableList v-model="createForm.items" :create-item="blankItem" :errors="createForm.errors" error-path="items" :min="1" item-label="Documento" add-label="Adicionar documento">
+                        <template #row="{ item, index, errors }">
+                            <div class="grid grid-cols-1 gap-3">
+                                <div class="grid gap-3 sm:grid-cols-2">
+                                    <TextInput :id="`request-item-title-${index}`" v-model="item.title" label="Documento" placeholder="Ex.: Contrato social" required :error="errors.title" />
+                                    <Select :id="`request-item-category-${index}`" v-model="item.document_category_id" label="Categoria" optional :options="options.categories" placeholder="Sem categoria" :error="errors.document_category_id" />
+                                </div>
+                                <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
+                                    <TextareaInput :id="`request-item-instructions-${index}`" v-model="item.instructions" label="Instruções" optional :rows="1" placeholder="Como o cliente deve enviar" :error="errors.instructions" />
+                                    <DatePicker :id="`request-item-due-${index}`" v-model="item.due_at" label="Prazo do item" optional :min="today" :error="errors.due_at" />
+                                </div>
+                            </div>
+                        </template>
+                    </RepeatableList>
+                </FormSection>
             </form>
-            <template #footer>
-                <Button variant="secondary" @click="createModalOpen = false">Cancelar</Button>
-                <Button type="submit" form="create-document-request-form" :loading="createForm.processing">Criar</Button>
-            </template>
+            <template #footer-start><span class="tabular-nums">{{ createForm.items.length }} {{ createForm.items.length === 1 ? 'documento' : 'documentos' }}</span></template>
+            <template #actions><Button type="submit" form="create-document-request-form" :loading="createForm.processing">Criar solicitação</Button></template>
         </Modal>
     </AppLayout>
 </template>

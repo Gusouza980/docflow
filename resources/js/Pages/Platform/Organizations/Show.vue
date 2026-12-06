@@ -1,4 +1,5 @@
 <script setup>
+import DateTimePicker from '../../../Components/Forms/DateTimePicker.vue';
 import { ref } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import PlatformLayout from '../../../Layouts/PlatformLayout.vue';
@@ -7,7 +8,7 @@ import Card from '../../../Components/UI/Card.vue';
 import Button from '../../../Components/UI/Button.vue';
 import Modal from '../../../Components/Overlays/Modal.vue';
 import DataTable from '../../../Components/Data/DataTable.vue';
-import SelectInput from '../../../Components/Forms/SelectInput.vue';
+import Select from '../../../Components/Forms/Select.vue';
 import TextareaInput from '../../../Components/Forms/TextareaInput.vue';
 import TextInput from '../../../Components/Forms/TextInput.vue';
 import StatusPill from '../../../Components/UI/StatusPill.vue';
@@ -168,7 +169,7 @@ function impersonateOwner() {
                     <div v-if="subscription.past_due_at"><dt class="text-slate-500">Inadimplente desde</dt><dd>{{ subscription.past_due_at }}</dd></div>
                 </dl>
                 <form class="mb-4 grid gap-3 sm:grid-cols-[1fr_auto]" @submit.prevent="changeSubscriptionPlan">
-                    <SelectInput id="subscription-plan" v-model="subscriptionPlanForm.plan_id" label="Alterar plano da assinatura" :options="planOptions" :error="subscriptionPlanForm.errors.plan_id" />
+                    <Select id="subscription-plan" v-model="subscriptionPlanForm.plan_id" label="Alterar plano da assinatura" :options="planOptions" :error="subscriptionPlanForm.errors.plan_id" />
                     <div class="flex items-end"><Button type="submit" size="sm">Aplicar</Button></div>
                 </form>
                 <form class="mb-4 grid gap-3 sm:grid-cols-[1fr_auto]" @submit.prevent="extendTrial">
@@ -186,7 +187,7 @@ function impersonateOwner() {
             <Card v-if="planSummary" title="Plano e uso">
                 <p class="mb-3 text-sm text-slate-600">Plano atual: <strong>{{ planSummary.plan.name }}</strong></p>
                 <form class="mb-4 grid gap-3 sm:grid-cols-[1fr_auto]" @submit.prevent="savePlan">
-                    <SelectInput id="org-plan" v-model="planForm.plan_id" label="Alterar plano" :options="planOptions" :error="planForm.errors.plan_id" />
+                    <Select id="org-plan" v-model="planForm.plan_id" label="Alterar plano" :options="planOptions" :error="planForm.errors.plan_id" />
                     <div class="flex items-end"><Button type="submit" size="sm">Aplicar plano</Button></div>
                 </form>
                 <div class="grid gap-2 text-sm">
@@ -205,7 +206,7 @@ function impersonateOwner() {
                 </div>
                 <form class="grid gap-3" @submit.prevent="saveOverride">
                     <TextInput id="override-reason" v-model="overrideForm.reason" label="Motivo" />
-                    <TextInput id="override-expires" v-model="overrideForm.expires_at" type="datetime-local" label="Expira em (opcional)" />
+                    <DateTimePicker id="override-expires" v-model="overrideForm.expires_at" label="Expira em (opcional)" />
                     <TextInput id="override-members" v-model="overrideForm.limits.max_members" type="number" label="Override max membros" />
                     <div class="flex justify-end"><Button type="submit" size="sm">Salvar override</Button></div>
                 </form>
@@ -230,7 +231,7 @@ function impersonateOwner() {
             </DataTable>
         </div>
 
-        <Modal v-if="suspendModalOpen" open title="Suspender organização" @close="suspendModalOpen = false">
+        <Modal persistent v-if="suspendModalOpen" open title="Suspender organização" @close="suspendModalOpen = false">
             <p class="text-sm text-slate-600">A organização <strong>{{ organization.name }}</strong> ficará com status suspenso e perderá acesso imediato.</p>
             <form class="mt-4 grid gap-3" @submit.prevent="suspendOrganization">
                 <TextInput id="suspend-reason" v-model="suspendForm.reason" label="Motivo (opcional)" :error="suspendForm.errors.reason" />

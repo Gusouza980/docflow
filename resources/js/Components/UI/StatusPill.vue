@@ -1,6 +1,8 @@
 <script setup>
-defineProps({
+const props = defineProps({
     status: { type: String, required: true },
+    /** Server-provided label. Prefer this: the backend owns translations. */
+    label: { type: String, default: null },
 });
 
 const statuses = {
@@ -46,16 +48,27 @@ const statuses = {
     negotiation: ['Negociação', 'bg-blue-50 text-blue-700 ring-blue-200'],
     delinquent: ['Inadimplente', 'bg-amber-50 text-amber-700 ring-amber-200'],
     closed: ['Encerrado', 'bg-slate-100 text-slate-600 ring-slate-200'],
+    draft: ['Rascunho', 'bg-slate-100 text-slate-600 ring-slate-200'],
+    reviewed: ['Revisado', 'bg-indigo-50 text-indigo-700 ring-indigo-200'],
+    released: ['Liberado', 'bg-emerald-50 text-emerald-700 ring-emerald-200'],
+    succeeded: ['Concluída', 'bg-emerald-50 text-emerald-700 ring-emerald-200'],
+    past_due: ['Em atraso', 'bg-rose-50 text-rose-700 ring-rose-200'],
+    trialing: ['Em teste', 'bg-blue-50 text-blue-700 ring-blue-200'],
+    void: ['Anulada', 'bg-slate-100 text-slate-600 ring-slate-200'],
+    canceled: ['Cancelado', 'bg-slate-100 text-slate-600 ring-slate-200'],
+    won: ['Ganho', 'bg-emerald-50 text-emerald-700 ring-emerald-200'],
+    lost: ['Perdido', 'bg-red-50 text-red-700 ring-red-200'],
+    expiring: ['A vencer', 'bg-amber-50 text-amber-700 ring-amber-200'],
 };
 </script>
 
 <template>
     <span
         :class="[
-            'inline-flex h-6 items-center rounded-full px-2.5 text-xs font-medium ring-1 ring-inset',
+            'inline-flex h-6 items-center whitespace-nowrap rounded-full px-2.5 text-xs font-medium ring-1 ring-inset',
             (statuses[status] ?? [status, 'bg-slate-100 text-slate-700 ring-slate-200'])[1],
         ]"
     >
-        {{ (statuses[status] ?? [status])[0] }}
+        {{ label ?? (statuses[status] ?? [status])[0] }}
     </span>
 </template>

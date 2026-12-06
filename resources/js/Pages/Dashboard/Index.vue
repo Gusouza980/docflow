@@ -6,8 +6,9 @@ import Alert from '../../Components/Feedback/Alert.vue';
 import Card from '../../Components/UI/Card.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
 import Button from '../../Components/UI/Button.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import Select from '../../Components/Forms/Select.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
+import DatePicker from '../../Components/Forms/DatePicker.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
 const props = defineProps({
@@ -317,19 +318,17 @@ function deltaClass(tone) {
         <div class="grid gap-6">
             <div class="rounded-lg border border-slate-200 bg-white p-4">
                 <form class="grid gap-3 lg:grid-cols-[220px_1fr_1fr_auto]" @submit.prevent="applyFilters">
-                    <SelectInput id="dashboard-period" v-model="filterForm.period" label="Período" :options="periodOptions" />
-                    <TextInput
+                    <Select id="dashboard-period" v-model="filterForm.period" label="Período" :options="periodOptions" />
+                    <DatePicker
                         v-if="filterForm.period === 'custom'"
                         id="dashboard-start"
                         v-model="filterForm.start_date"
-                        type="date"
                         label="Início"
                     />
-                    <TextInput
+                    <DatePicker
                         v-if="filterForm.period === 'custom'"
                         id="dashboard-end"
                         v-model="filterForm.end_date"
-                        type="date"
                         label="Fim"
                     />
                     <div class="flex items-end gap-2" :class="filterForm.period === 'custom' ? '' : 'lg:col-start-4'">

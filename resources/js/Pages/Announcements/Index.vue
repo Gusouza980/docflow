@@ -1,4 +1,5 @@
 <script setup>
+import DateTimePicker from '../../Components/Forms/DateTimePicker.vue';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import AppLayout from '../../Layouts/AppLayout.vue';
@@ -8,7 +9,8 @@ import Modal from '../../Components/Overlays/Modal.vue';
 import Button from '../../Components/UI/Button.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import DatePicker from '../../Components/Forms/DatePicker.vue';
+import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 
 const props = defineProps({
@@ -114,14 +116,14 @@ function destroyAnnouncement(announcement) {
             </DataTable>
         </div>
 
-        <Modal v-if="createModalOpen" open title="Novo comunicado" @close="createModalOpen = false">
+        <Modal persistent v-if="createModalOpen" open title="Novo comunicado" @close="createModalOpen = false">
             <form id="create-announcement-form" class="grid gap-4" @submit.prevent="submitCreate">
                 <TextInput id="create-title" v-model="createForm.title" label="Título" required :error="createForm.errors.title" />
                 <TextareaInput id="create-body" v-model="createForm.body" label="Conteúdo" required :error="createForm.errors.body" />
-                <SelectInput id="create-client" v-model="createForm.client_id" label="Cliente específico" :options="withEmpty(options.clients)" :error="createForm.errors.client_id" />
-                <SelectInput id="create-status" v-model="createForm.status" label="Status" :options="options.statuses" :error="createForm.errors.status" />
-                <TextInput id="create-published" v-model="createForm.published_at" type="datetime-local" label="Publicar em" :error="createForm.errors.published_at" />
-                <TextInput id="create-expires" v-model="createForm.expires_at" type="date" label="Expira em" :error="createForm.errors.expires_at" />
+                <Select id="create-client" v-model="createForm.client_id" label="Cliente específico" :options="withEmpty(options.clients)" :error="createForm.errors.client_id" />
+                <Select id="create-status" v-model="createForm.status" label="Status" :options="options.statuses" :error="createForm.errors.status" />
+                <DateTimePicker id="create-published" v-model="createForm.published_at" label="Publicar em" :error="createForm.errors.published_at" />
+                <DatePicker id="create-expires" v-model="createForm.expires_at" label="Expira em" :error="createForm.errors.expires_at" />
             </form>
             <template #footer>
                 <Button variant="secondary" @click="createModalOpen = false">Cancelar</Button>
@@ -129,14 +131,14 @@ function destroyAnnouncement(announcement) {
             </template>
         </Modal>
 
-        <Modal v-if="editModalOpen" open title="Editar comunicado" @close="editModalOpen = false">
+        <Modal persistent v-if="editModalOpen" open title="Editar comunicado" @close="editModalOpen = false">
             <form id="edit-announcement-form" class="grid gap-4" @submit.prevent="submitEdit">
                 <TextInput id="edit-title" v-model="editForm.title" label="Título" required :error="editForm.errors.title" />
                 <TextareaInput id="edit-body" v-model="editForm.body" label="Conteúdo" required :error="editForm.errors.body" />
-                <SelectInput id="edit-client" v-model="editForm.client_id" label="Cliente específico" :options="withEmpty(options.clients)" :error="editForm.errors.client_id" />
-                <SelectInput id="edit-status" v-model="editForm.status" label="Status" :options="options.statuses" :error="editForm.errors.status" />
-                <TextInput id="edit-published" v-model="editForm.published_at" type="datetime-local" label="Publicar em" :error="editForm.errors.published_at" />
-                <TextInput id="edit-expires" v-model="editForm.expires_at" type="date" label="Expira em" :error="editForm.errors.expires_at" />
+                <Select id="edit-client" v-model="editForm.client_id" label="Cliente específico" :options="withEmpty(options.clients)" :error="editForm.errors.client_id" />
+                <Select id="edit-status" v-model="editForm.status" label="Status" :options="options.statuses" :error="editForm.errors.status" />
+                <DateTimePicker id="edit-published" v-model="editForm.published_at" label="Publicar em" :error="editForm.errors.published_at" />
+                <DatePicker id="edit-expires" v-model="editForm.expires_at" label="Expira em" :error="editForm.errors.expires_at" />
             </form>
             <template #footer>
                 <Button variant="secondary" @click="editModalOpen = false">Cancelar</Button>

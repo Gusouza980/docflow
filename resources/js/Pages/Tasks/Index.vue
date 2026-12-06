@@ -10,7 +10,9 @@ import Button from '../../Components/UI/Button.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import TextareaInput from '../../Components/Forms/TextareaInput.vue';
+import DatePicker from '../../Components/Forms/DatePicker.vue';
+import Select from '../../Components/Forms/Select.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
 const props = defineProps({
@@ -103,11 +105,11 @@ function submitCreate() {
                             <Button v-if="can.create" size="sm" @click="createModalOpen = true">Nova tarefa</Button>
                         </div>
                         <form class="grid gap-3 md:grid-cols-2 xl:grid-cols-5" @submit.prevent="applyFilters">
-                            <SelectInput id="task-client-filter" v-model="filterForm.client_id" label="Cliente" :options="withEmpty(options.clients)" />
-                            <SelectInput id="task-assignee-filter" v-model="filterForm.assigned_to_member_id" label="Responsável" :options="withEmpty(options.members)" />
-                            <SelectInput id="task-status-filter" v-model="filterForm.status" label="Status" :options="statusOptions" />
-                            <SelectInput id="task-priority-filter" v-model="filterForm.priority" label="Prioridade" :options="priorityOptions" />
-                            <SelectInput id="task-flag-filter" v-model="filterForm.flag" label="Visão" :options="flagOptions" />
+                            <Select id="task-client-filter" v-model="filterForm.client_id" label="Cliente" :options="withEmpty(options.clients)" />
+                            <Select id="task-assignee-filter" v-model="filterForm.assigned_to_member_id" label="Responsável" :options="withEmpty(options.members)" />
+                            <Select id="task-status-filter" v-model="filterForm.status" label="Status" :options="statusOptions" />
+                            <Select id="task-priority-filter" v-model="filterForm.priority" label="Prioridade" :options="priorityOptions" />
+                            <Select id="task-flag-filter" v-model="filterForm.flag" label="Visão" :options="flagOptions" />
                             <div class="flex items-end gap-2 md:col-span-2 xl:col-span-5">
                                 <Button type="submit" variant="secondary">Filtrar</Button>
                                 <Button variant="ghost" @click="clearFilters">Limpar</Button>
@@ -135,17 +137,17 @@ function submitCreate() {
             <Pagination :current-page="tasks.meta.current_page" :total-pages="tasks.meta.last_page" :per-page="tasks.meta.per_page" />
         </div>
 
-        <Modal v-if="createModalOpen" open title="Nova tarefa" @close="createModalOpen = false">
+        <Modal persistent v-if="createModalOpen" open title="Nova tarefa" @close="createModalOpen = false">
             <form id="create-task-form" class="grid gap-4" @submit.prevent="submitCreate">
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <SelectInput id="task-client" v-model="createForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Sem cliente')" :error="createForm.errors.client_id" />
-                    <SelectInput id="task-assignee" v-model="createForm.assigned_to_member_id" label="Responsável" :options="withEmpty(options.members, 'Selecione')" :error="createForm.errors.assigned_to_member_id" />
+                    <Select id="task-client" v-model="createForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Sem cliente')" :error="createForm.errors.client_id" />
+                    <Select id="task-assignee" v-model="createForm.assigned_to_member_id" label="Responsável" :options="withEmpty(options.members, 'Selecione')" :error="createForm.errors.assigned_to_member_id" />
                 </div>
                 <TextInput id="task-title" v-model="createForm.title" label="Título" required :error="createForm.errors.title" />
                 <TextareaInput id="task-description" v-model="createForm.description" label="Descrição" :error="createForm.errors.description" />
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <SelectInput id="task-priority" v-model="createForm.priority" label="Prioridade" :options="strictPriorityOptions" :error="createForm.errors.priority" />
-                    <TextInput id="task-due" v-model="createForm.due_at" type="date" label="Prazo" required :error="createForm.errors.due_at" />
+                    <Select id="task-priority" v-model="createForm.priority" label="Prioridade" :options="strictPriorityOptions" :error="createForm.errors.priority" />
+                    <DatePicker id="task-due" v-model="createForm.due_at" label="Prazo" required :error="createForm.errors.due_at" />
                 </div>
             </form>
             <template #actions>

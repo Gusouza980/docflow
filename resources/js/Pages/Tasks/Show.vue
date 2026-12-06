@@ -9,7 +9,10 @@ import Badge from '../../Components/UI/Badge.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
 import Modal from '../../Components/Overlays/Modal.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import TextareaInput from '../../Components/Forms/TextareaInput.vue';
+import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
+import DatePicker from '../../Components/Forms/DatePicker.vue';
+import Select from '../../Components/Forms/Select.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
 const props = defineProps({
@@ -100,7 +103,7 @@ function submitComplete() {
                         <div><dt class="text-xs font-semibold uppercase text-slate-500">Checklist</dt><dd class="mt-1 text-sm text-slate-900">{{ task.checklist_progress }}</dd></div>
                     </dl>
                     <form v-if="can.update" class="mt-5 flex flex-wrap items-end gap-3" @submit.prevent="submitStatus">
-                        <SelectInput id="task-status-action" v-model="statusForm.status" label="Alterar status" :options="statusOptions" />
+                        <Select id="task-status-action" v-model="statusForm.status" label="Alterar status" :options="statusOptions" />
                         <Button type="submit" variant="secondary" :loading="statusForm.processing">Atualizar</Button>
                     </form>
                 </Card>
@@ -117,32 +120,32 @@ function submitComplete() {
             </div>
         </div>
 
-        <Modal v-if="editModalOpen" open title="Editar tarefa" @close="editModalOpen = false">
+        <Modal persistent v-if="editModalOpen" open title="Editar tarefa" @close="editModalOpen = false">
             <form id="edit-task-form" class="grid gap-4" @submit.prevent="submitEdit">
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <SelectInput id="edit-task-client" v-model="editForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Sem cliente')" :error="editForm.errors.client_id" />
-                    <SelectInput id="edit-task-assignee" v-model="editForm.assigned_to_member_id" label="Responsável" :options="withEmpty(options.members, 'Selecione')" :error="editForm.errors.assigned_to_member_id" />
+                    <Select id="edit-task-client" v-model="editForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Sem cliente')" :error="editForm.errors.client_id" />
+                    <Select id="edit-task-assignee" v-model="editForm.assigned_to_member_id" label="Responsável" :options="withEmpty(options.members, 'Selecione')" :error="editForm.errors.assigned_to_member_id" />
                 </div>
                 <TextInput id="edit-task-title" v-model="editForm.title" label="Título" required :error="editForm.errors.title" />
                 <TextareaInput id="edit-task-description" v-model="editForm.description" label="Descrição" :error="editForm.errors.description" />
                 <div class="grid gap-4 sm:grid-cols-3">
-                    <SelectInput id="edit-task-status" v-model="editForm.status" label="Status" :options="editStatusOptions" :error="editForm.errors.status" />
-                    <SelectInput id="edit-task-priority" v-model="editForm.priority" label="Prioridade" :options="priorityOptions" :error="editForm.errors.priority" />
-                    <TextInput id="edit-task-due" v-model="editForm.due_at" type="date" label="Prazo" required :error="editForm.errors.due_at" />
+                    <Select id="edit-task-status" v-model="editForm.status" label="Status" :options="editStatusOptions" :error="editForm.errors.status" />
+                    <Select id="edit-task-priority" v-model="editForm.priority" label="Prioridade" :options="priorityOptions" :error="editForm.errors.priority" />
+                    <DatePicker id="edit-task-due" v-model="editForm.due_at" label="Prazo" required :error="editForm.errors.due_at" />
                 </div>
             </form>
             <template #actions><Button type="submit" form="edit-task-form" :loading="editForm.processing">Salvar</Button></template>
         </Modal>
 
-        <Modal v-if="checklistModalOpen" open title="Adicionar item" @close="checklistModalOpen = false">
+        <Modal persistent v-if="checklistModalOpen" open title="Adicionar item" @close="checklistModalOpen = false">
             <form id="checklist-form" class="grid gap-4" @submit.prevent="submitChecklist">
                 <TextInput id="checklist-title" v-model="checklistForm.title" label="Título" required :error="checklistForm.errors.title" />
-                <label class="flex items-center gap-2 text-sm font-medium text-slate-700"><input v-model="checklistForm.is_required" type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-300" />Obrigatório</label>
+                <CheckboxInput v-model="checklistForm.is_required" label="Obrigatório" />
             </form>
             <template #actions><Button type="submit" form="checklist-form" :loading="checklistForm.processing">Adicionar</Button></template>
         </Modal>
 
-        <Modal v-if="completeModalOpen" open title="Concluir tarefa" @close="completeModalOpen = false">
+        <Modal persistent v-if="completeModalOpen" open title="Concluir tarefa" @close="completeModalOpen = false">
             <form id="complete-task-form" class="grid gap-4" @submit.prevent="submitComplete">
                 <TextareaInput id="task-completion-notes" v-model="completeForm.completion_notes" label="Notas de conclusão" :error="completeForm.errors.completion_notes" />
             </form>

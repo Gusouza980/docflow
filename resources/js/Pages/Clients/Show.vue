@@ -12,7 +12,8 @@ import Modal from '../../Components/Overlays/Modal.vue';
 import Tabs from '../../Components/Navigation/Tabs.vue';
 import ClientTicketDrawer from '../../Components/Clients/ClientTicketDrawer.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import DatePicker from '../../Components/Forms/DatePicker.vue';
+import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
 import { formatBrlFromCents } from '../../lib/money';
@@ -626,7 +627,7 @@ function copyPortalUrl() {
 
                         <form v-if="can.update" class="grid gap-3 border-t border-slate-200 pt-4" @submit.prevent="submitService">
                             <p class="text-sm font-semibold text-slate-900">Vincular serviço</p>
-                            <SelectInput
+                            <Select
                                 id="client-service-type"
                                 v-model="serviceForm.service_type_id"
                                 label="Tipo de serviço"
@@ -634,15 +635,15 @@ function copyPortalUrl() {
                                 required
                                 :error="serviceForm.errors.service_type_id"
                             />
-                            <SelectInput
+                            <Select
                                 id="client-service-status"
                                 v-model="serviceForm.status"
                                 label="Status"
                                 :options="options.service_statuses"
                                 :error="serviceForm.errors.status"
                             />
-                            <TextInput id="client-service-starts" v-model="serviceForm.starts_at" type="date" label="Início" :error="serviceForm.errors.starts_at" />
-                            <TextInput id="client-service-ends" v-model="serviceForm.ends_at" type="date" label="Término" :error="serviceForm.errors.ends_at" />
+                            <DatePicker id="client-service-starts" v-model="serviceForm.starts_at" label="Início" :error="serviceForm.errors.starts_at" />
+                            <DatePicker id="client-service-ends" v-model="serviceForm.ends_at" label="Término" :error="serviceForm.errors.ends_at" />
                             <TextareaInput id="client-service-notes" v-model="serviceForm.notes" label="Notas" :error="serviceForm.errors.notes" />
                             <div class="flex justify-end">
                                 <Button type="submit" size="sm" :disabled="serviceForm.processing">Salvar serviço</Button>
@@ -718,8 +719,8 @@ function copyPortalUrl() {
                         </div>
                         <form v-if="can.update" class="border-t border-slate-200 bg-white p-4" @submit.prevent="submitMessage">
                             <div class="grid gap-3 sm:grid-cols-3">
-                                <SelectInput id="hub-message-channel" v-model="messageForm.channel" label="Canal" :options="options.message_channels" :error="messageForm.errors.channel" />
-                                <SelectInput id="hub-message-template" v-model="messageForm.message_template_id" label="Modelo" :options="[{ value: '', label: 'Sem modelo' }, ...options.message_templates]" :error="messageForm.errors.message_template_id" />
+                                <Select id="hub-message-channel" v-model="messageForm.channel" label="Canal" :options="options.message_channels" :error="messageForm.errors.channel" />
+                                <Select id="hub-message-template" v-model="messageForm.message_template_id" label="Modelo" :options="[{ value: '', label: 'Sem modelo' }, ...options.message_templates]" :error="messageForm.errors.message_template_id" />
                                 <TextInput id="hub-message-subject" v-model="messageForm.subject" label="Assunto" :error="messageForm.errors.subject" />
                             </div>
                             <TextareaInput id="hub-message-body" v-model="messageForm.body" label="Mensagem" class="mt-3" :error="messageForm.errors.body" />
@@ -769,7 +770,7 @@ function copyPortalUrl() {
                 <div v-else-if="activeTab === 'tickets'" class="grid gap-4">
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                         <form class="flex flex-wrap items-end gap-3" @submit.prevent="applyTicketFilter">
-                            <SelectInput
+                            <Select
                                 id="ticket-filter"
                                 v-model="ticketFilterForm.ticket_filter"
                                 label="Filtrar chamados"
@@ -841,14 +842,14 @@ function copyPortalUrl() {
             </Tabs>
         </div>
 
-        <Modal v-if="editModalOpen" open title="Editar ficha" :description="client.display_name" @close="editModalOpen = false">
+        <Modal persistent v-if="editModalOpen" open title="Editar ficha" :description="client.display_name" @close="editModalOpen = false">
             <form id="edit-client-form" class="grid gap-4" @submit.prevent="submitEdit">
                 <TextInput id="edit-client-name" v-model="editForm.display_name" label="Nome de exibição" required :error="editForm.errors.display_name" />
                 <TextInput id="edit-client-document" v-model="editForm.document_number" label="Documento" :error="editForm.errors.document_number" />
                 <div class="grid gap-4 sm:grid-cols-3">
-                    <SelectInput id="edit-client-priority" v-model="editForm.priority" label="Prioridade" :options="priorityOptions" :error="editForm.errors.priority" />
-                    <SelectInput id="edit-client-risk" v-model="editForm.risk_level" label="Risco" :options="riskOptions" :error="editForm.errors.risk_level" />
-                    <SelectInput id="edit-client-access" v-model="editForm.access_policy" label="Acesso" :options="accessOptions" :error="editForm.errors.access_policy" />
+                    <Select id="edit-client-priority" v-model="editForm.priority" label="Prioridade" :options="priorityOptions" :error="editForm.errors.priority" />
+                    <Select id="edit-client-risk" v-model="editForm.risk_level" label="Risco" :options="riskOptions" :error="editForm.errors.risk_level" />
+                    <Select id="edit-client-access" v-model="editForm.access_policy" label="Acesso" :options="accessOptions" :error="editForm.errors.access_policy" />
                 </div>
                 <div v-if="client.type === 'individual'" class="grid gap-4 sm:grid-cols-2">
                     <TextInput id="edit-client-full-name" v-model="editForm.individual_profile.full_name" label="Nome completo" required :error="editForm.errors['individual_profile.full_name']" />
@@ -875,9 +876,9 @@ function copyPortalUrl() {
             </template>
         </Modal>
 
-        <Modal v-if="statusModalOpen" open title="Alterar status" :description="client.display_name" @close="statusModalOpen = false">
+        <Modal persistent v-if="statusModalOpen" open title="Alterar status" :description="client.display_name" @close="statusModalOpen = false">
             <form id="status-client-form" class="grid gap-4" @submit.prevent="submitStatus">
-                <SelectInput id="client-status" v-model="statusForm.status" label="Status" :options="statusOptions" :error="statusForm.errors.status" />
+                <Select id="client-status" v-model="statusForm.status" label="Status" :options="statusOptions" :error="statusForm.errors.status" />
                 <TextInput v-if="statusForm.status === 'closed'" id="client-closure-reason" v-model="statusForm.closure_reason" label="Motivo do encerramento" :error="statusForm.errors.closure_reason" />
             </form>
             <template #actions>
@@ -885,11 +886,11 @@ function copyPortalUrl() {
             </template>
         </Modal>
 
-        <Modal v-if="contactModalOpen" open title="Novo contato" :description="client.display_name" @close="contactModalOpen = false">
+        <Modal persistent v-if="contactModalOpen" open title="Novo contato" :description="client.display_name" @close="contactModalOpen = false">
             <form id="contact-client-form" class="grid gap-4" @submit.prevent="submitContact">
                 <TextInput id="contact-name" v-model="contactForm.name" label="Nome" required :error="contactForm.errors.name" />
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <SelectInput id="contact-type" v-model="contactForm.type" label="Tipo" :options="contactTypeOptions" :error="contactForm.errors.type" />
+                    <Select id="contact-type" v-model="contactForm.type" label="Tipo" :options="contactTypeOptions" :error="contactForm.errors.type" />
                     <TextInput id="contact-role" v-model="contactForm.role" label="Função" :error="contactForm.errors.role" />
                 </div>
                 <TextInput id="contact-email" v-model="contactForm.email" type="email" label="E-mail" :error="contactForm.errors.email" />
@@ -916,14 +917,14 @@ function copyPortalUrl() {
             @close="closeTicketDrawer"
         />
 
-        <Modal v-if="ticketCreateModalOpen" open title="Novo chamado" :description="client.display_name" @close="ticketCreateModalOpen = false">
+        <Modal persistent v-if="ticketCreateModalOpen" open title="Novo chamado" :description="client.display_name" @close="ticketCreateModalOpen = false">
             <form id="ticket-create-form" class="grid gap-4" @submit.prevent="submitTicketCreate">
                 <TextInput id="ticket-create-title" v-model="ticketCreateForm.title" label="Título" required :error="ticketCreateForm.errors.title" />
                 <TextareaInput id="ticket-create-description" v-model="ticketCreateForm.description" label="Descrição" :error="ticketCreateForm.errors.description" />
                 <div class="grid gap-4 sm:grid-cols-3">
-                    <SelectInput id="ticket-create-priority" v-model="ticketCreateForm.priority" label="Prioridade" :options="options.ticket_priorities" :error="ticketCreateForm.errors.priority" />
-                    <SelectInput id="ticket-create-assignee" v-model="ticketCreateForm.assigned_to_member_id" label="Responsável" :options="[{ value: '', label: 'Sem responsável' }, ...options.members]" :error="ticketCreateForm.errors.assigned_to_member_id" />
-                    <TextInput id="ticket-create-due" v-model="ticketCreateForm.due_at" type="date" label="Prazo" :error="ticketCreateForm.errors.due_at" />
+                    <Select id="ticket-create-priority" v-model="ticketCreateForm.priority" label="Prioridade" :options="options.ticket_priorities" :error="ticketCreateForm.errors.priority" />
+                    <Select id="ticket-create-assignee" v-model="ticketCreateForm.assigned_to_member_id" label="Responsável" :options="[{ value: '', label: 'Sem responsável' }, ...options.members]" :error="ticketCreateForm.errors.assigned_to_member_id" />
+                    <DatePicker id="ticket-create-due" v-model="ticketCreateForm.due_at" label="Prazo" :error="ticketCreateForm.errors.due_at" />
                 </div>
                 <CheckboxInput v-model="ticketCreateForm.visible_to_client" label="Visível ao cliente no portal" />
             </form>
@@ -932,18 +933,18 @@ function copyPortalUrl() {
             </template>
         </Modal>
 
-        <Modal v-if="portalAccessModalOpen" open title="Convite do portal" :description="client.display_name" @close="portalAccessModalOpen = false">
+        <Modal persistent v-if="portalAccessModalOpen" open title="Convite do portal" :description="client.display_name" @close="portalAccessModalOpen = false">
             <form id="portal-access-form" class="grid gap-4" @submit.prevent="submitPortalAccess">
                 <TextInput id="portal-access-name" v-model="portalAccessForm.name" label="Nome do contato" required :error="portalAccessForm.errors.name" />
                 <TextInput id="portal-access-email" v-model="portalAccessForm.email" type="email" label="E-mail" required :error="portalAccessForm.errors.email" />
-                <TextInput id="portal-access-expires" v-model="portalAccessForm.expires_at" type="date" label="Expiração do convite" :error="portalAccessForm.errors.expires_at" />
+                <DatePicker id="portal-access-expires" v-model="portalAccessForm.expires_at" label="Expiração do convite" :error="portalAccessForm.errors.expires_at" />
             </form>
             <template #actions>
                 <Button type="submit" form="portal-access-form" :loading="portalAccessForm.processing">Gerar convite</Button>
             </template>
         </Modal>
 
-        <Modal v-if="tagModalOpen" open title="Nova etiqueta" description="A etiqueta ficará disponível para clientes da organização ativa." @close="tagModalOpen = false">
+        <Modal persistent v-if="tagModalOpen" open title="Nova etiqueta" description="A etiqueta ficará disponível para clientes da organização ativa." @close="tagModalOpen = false">
             <form id="tag-client-form" class="grid gap-4" @submit.prevent="submitTag">
                 <TextInput id="tag-name" v-model="tagForm.name" label="Nome" required :error="tagForm.errors.name" />
                 <TextInput id="tag-color" v-model="tagForm.color" label="Cor" :error="tagForm.errors.color" />

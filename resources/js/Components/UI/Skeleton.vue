@@ -5,5 +5,5 @@ defineProps({
 </script>
 
 <template>
-    <div :class="['animate-pulse rounded bg-slate-200', className]" aria-hidden="true" />
+    <div :class="['animate-pulse rounded-md bg-slate-200/80', className]" aria-hidden="true" />
 </template>

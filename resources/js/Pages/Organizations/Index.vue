@@ -207,7 +207,7 @@ function updateOrganization() {
             </div>
         </div>
 
-        <Modal v-if="selectedOrganization" open title="Editar organização" :description="selectedOrganization.name" @close="closeEditModal">
+        <Modal persistent v-if="selectedOrganization" open title="Editar organização" :description="selectedOrganization.name" @close="closeEditModal">
             <form id="edit-organization-form" class="grid gap-4" @submit.prevent="updateOrganization">
                 <TextInput id="edit-name" v-model="editForm.name" label="Nome" required :error="editForm.errors.name" />
                 <TextInput id="edit-document" v-model="editForm.document" label="Documento" :error="editForm.errors.document" />

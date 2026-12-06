@@ -5,10 +5,11 @@ import Modal from '../Overlays/Modal.vue';
 import Badge from '../UI/Badge.vue';
 import Button from '../UI/Button.vue';
 import CheckboxInput from '../Forms/CheckboxInput.vue';
-import SelectInput from '../Forms/SelectInput.vue';
+import Select from '../Forms/Select.vue';
 import StatusPill from '../UI/StatusPill.vue';
 import StarRating from '../UI/StarRating.vue';
 import TextInput from '../Forms/TextInput.vue';
+import DatePicker from '../Forms/DatePicker.vue';
 import TextareaInput from '../Forms/TextareaInput.vue';
 
 const props = defineProps({
@@ -149,7 +150,7 @@ function closeDrawer() {
 </script>
 
 <template>
-    <Modal
+    <Modal persistent
         v-if="open && ticketId"
         open
         :title="ticket?.title ?? 'Chamado'"
@@ -171,10 +172,10 @@ function closeDrawer() {
             <form v-if="canUpdate" class="grid gap-3 rounded-lg border border-slate-200 p-4" @submit.prevent="submitUpdate">
                 <p class="text-sm font-semibold text-slate-950">Gestão do chamado</p>
                 <div class="grid gap-3 sm:grid-cols-2">
-                    <SelectInput id="ticket-detail-status" v-model="updateForm.status" label="Status" :options="statusOptions" :error="updateForm.errors.status" />
-                    <SelectInput id="ticket-detail-priority" v-model="updateForm.priority" label="Prioridade" :options="priorityOptions" :error="updateForm.errors.priority" />
-                    <SelectInput id="ticket-detail-assignee" v-model="updateForm.assigned_to_member_id" label="Responsável" :options="[{ value: '', label: 'Sem responsável' }, ...members]" :error="updateForm.errors.assigned_to_member_id" />
-                    <TextInput id="ticket-detail-due" v-model="updateForm.due_at" type="date" label="Prazo" :error="updateForm.errors.due_at" />
+                    <Select id="ticket-detail-status" v-model="updateForm.status" label="Status" :options="statusOptions" :error="updateForm.errors.status" />
+                    <Select id="ticket-detail-priority" v-model="updateForm.priority" label="Prioridade" :options="priorityOptions" :error="updateForm.errors.priority" />
+                    <Select id="ticket-detail-assignee" v-model="updateForm.assigned_to_member_id" label="Responsável" :options="[{ value: '', label: 'Sem responsável' }, ...members]" :error="updateForm.errors.assigned_to_member_id" />
+                    <DatePicker id="ticket-detail-due" v-model="updateForm.due_at" label="Prazo" :error="updateForm.errors.due_at" />
                 </div>
                 <CheckboxInput v-model="updateForm.visible_to_client" label="Visível ao cliente no portal" :error="updateForm.errors.visible_to_client" />
                 <div class="flex justify-end">

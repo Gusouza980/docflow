@@ -8,7 +8,7 @@ import Modal from '../../Components/Overlays/Modal.vue';
 import Button from '../../Components/UI/Button.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import Select from '../../Components/Forms/Select.vue';
 
 const props = defineProps({
     rules: { type: Array, default: () => [] },
@@ -81,11 +81,11 @@ function submitCreate() {
             </DataTable>
         </div>
 
-        <Modal v-if="createModalOpen" open title="Nova automação" @close="createModalOpen = false">
+        <Modal persistent v-if="createModalOpen" open title="Nova automação" @close="createModalOpen = false">
             <form class="grid gap-3" @submit.prevent="submitCreate">
-                <SelectInput id="automation-preset" v-model="createForm.preset_key" label="Preset" :options="presets" required :error="createForm.errors.preset_key" />
+                <Select id="automation-preset" v-model="createForm.preset_key" label="Preset" :options="presets" required :error="createForm.errors.preset_key" />
                 <TextInput id="automation-name" v-model="createForm.name" label="Nome (opcional)" :error="createForm.errors.name" />
-                <SelectInput
+                <Select
                     v-if="selectedPreset?.value === 'client_created_tasks'"
                     id="automation-template"
                     v-model="createForm.task_template_id"
@@ -94,7 +94,7 @@ function submitCreate() {
                     required
                     :error="createForm.errors.task_template_id"
                 />
-                <SelectInput
+                <Select
                     v-if="selectedPreset?.value === 'receivable_overdue_email'"
                     id="automation-message-template"
                     v-model="createForm.message_template_id"

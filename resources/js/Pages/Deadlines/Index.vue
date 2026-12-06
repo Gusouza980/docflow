@@ -10,7 +10,10 @@ import Button from '../../Components/UI/Button.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
-import SelectInput from '../../Components/Forms/SelectInput.vue';
+import TextareaInput from '../../Components/Forms/TextareaInput.vue';
+import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
+import DatePicker from '../../Components/Forms/DatePicker.vue';
+import Select from '../../Components/Forms/Select.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
 const props = defineProps({
@@ -119,10 +122,10 @@ function submitComplete() {
                             <Button v-if="can.create" size="sm" @click="createModalOpen = true">Novo prazo</Button>
                         </div>
                         <form class="grid gap-3 md:grid-cols-4" @submit.prevent="applyFilters">
-                            <SelectInput id="deadline-client-filter" v-model="filterForm.client_id" label="Cliente" :options="withEmpty(options.clients)" />
-                            <SelectInput id="deadline-member-filter" v-model="filterForm.assigned_to_member_id" label="Responsável" :options="withEmpty(options.members)" />
-                            <SelectInput id="deadline-status-filter" v-model="filterForm.status" label="Status" :options="statusOptions" />
-                            <SelectInput id="deadline-overdue-filter" v-model="filterForm.overdue" label="Visão" :options="[{ value: '', label: 'Todos' }, { value: '1', label: 'Atrasados' }]" />
+                            <Select id="deadline-client-filter" v-model="filterForm.client_id" label="Cliente" :options="withEmpty(options.clients)" />
+                            <Select id="deadline-member-filter" v-model="filterForm.assigned_to_member_id" label="Responsável" :options="withEmpty(options.members)" />
+                            <Select id="deadline-status-filter" v-model="filterForm.status" label="Status" :options="statusOptions" />
+                            <Select id="deadline-overdue-filter" v-model="filterForm.overdue" label="Visão" :options="[{ value: '', label: 'Todos' }, { value: '1', label: 'Atrasados' }]" />
                             <div class="flex items-end gap-2 md:col-span-4"><Button type="submit" variant="secondary">Filtrar</Button><Button variant="ghost" @click="clearFilters">Limpar</Button></div>
                         </form>
                     </div>
@@ -137,18 +140,18 @@ function submitComplete() {
             <Pagination :current-page="deadlines.meta.current_page" :total-pages="deadlines.meta.last_page" :per-page="deadlines.meta.per_page" />
         </div>
 
-        <Modal v-if="createModalOpen" open title="Novo prazo" @close="createModalOpen = false">
+        <Modal persistent v-if="createModalOpen" open title="Novo prazo" @close="createModalOpen = false">
             <form id="create-deadline-form" class="grid gap-4" @submit.prevent="submitCreate">
-                <div class="grid gap-4 sm:grid-cols-2"><SelectInput id="deadline-client" v-model="createForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Sem cliente')" :error="createForm.errors.client_id" /><SelectInput id="deadline-assignee" v-model="createForm.assigned_to_member_id" label="Responsável" :options="withEmpty(options.members, 'Selecione')" :error="createForm.errors.assigned_to_member_id" /></div>
+                <div class="grid gap-4 sm:grid-cols-2"><Select id="deadline-client" v-model="createForm.client_id" label="Cliente" :options="withEmpty(options.clients, 'Sem cliente')" :error="createForm.errors.client_id" /><Select id="deadline-assignee" v-model="createForm.assigned_to_member_id" label="Responsável" :options="withEmpty(options.members, 'Selecione')" :error="createForm.errors.assigned_to_member_id" /></div>
                 <TextInput id="deadline-title" v-model="createForm.title" label="Título" required :error="createForm.errors.title" />
                 <TextareaInput id="deadline-description" v-model="createForm.description" label="Descrição" :error="createForm.errors.description" />
-                <div class="grid gap-4 sm:grid-cols-3"><TextInput id="deadline-type" v-model="createForm.type" label="Tipo" :error="createForm.errors.type" /><SelectInput id="deadline-urgency" v-model="createForm.urgency" label="Urgência" :options="urgencyOptions" :error="createForm.errors.urgency" /><TextInput id="deadline-due" v-model="createForm.due_at" type="date" label="Data" required :error="createForm.errors.due_at" /></div>
-                <label class="flex items-center gap-2 text-sm font-medium text-slate-700"><input v-model="createForm.requires_review" type="checkbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-300" />Exige revisão</label>
+                <div class="grid gap-4 sm:grid-cols-3"><TextInput id="deadline-type" v-model="createForm.type" label="Tipo" :error="createForm.errors.type" /><Select id="deadline-urgency" v-model="createForm.urgency" label="Urgência" :options="urgencyOptions" :error="createForm.errors.urgency" /><DatePicker id="deadline-due" v-model="createForm.due_at" label="Data" required :error="createForm.errors.due_at" /></div>
+                <CheckboxInput v-model="createForm.requires_review" label="Exige revisão" />
             </form>
             <template #actions><Button type="submit" form="create-deadline-form" :loading="createForm.processing">Criar</Button></template>
         </Modal>
 
-        <Modal v-if="reviewModalOpen" open title="Solicitar revisão" @close="reviewModalOpen = false"><form id="deadline-review-form" class="grid gap-4" @submit.prevent="submitReview"><TextareaInput id="deadline-review-notes" v-model="reviewForm.review_notes" label="Notas de revisão" :error="reviewForm.errors.review_notes" /></form><template #actions><Button type="submit" form="deadline-review-form" :loading="reviewForm.processing">Solicitar</Button></template></Modal>
-        <Modal v-if="completeModalOpen" open title="Concluir prazo" @close="completeModalOpen = false"><form id="deadline-complete-form" class="grid gap-4" @submit.prevent="submitComplete"><TextareaInput id="deadline-complete-notes" v-model="completeForm.completion_notes" label="Notas de conclusão" :error="completeForm.errors.completion_notes" /></form><template #actions><Button type="submit" form="deadline-complete-form" :loading="completeForm.processing">Concluir</Button></template></Modal>
+        <Modal persistent v-if="reviewModalOpen" open title="Solicitar revisão" @close="reviewModalOpen = false"><form id="deadline-review-form" class="grid gap-4" @submit.prevent="submitReview"><TextareaInput id="deadline-review-notes" v-model="reviewForm.review_notes" label="Notas de revisão" :error="reviewForm.errors.review_notes" /></form><template #actions><Button type="submit" form="deadline-review-form" :loading="reviewForm.processing">Solicitar</Button></template></Modal>
+        <Modal persistent v-if="completeModalOpen" open title="Concluir prazo" @close="completeModalOpen = false"><form id="deadline-complete-form" class="grid gap-4" @submit.prevent="submitComplete"><TextareaInput id="deadline-complete-notes" v-model="completeForm.completion_notes" label="Notas de conclusão" :error="completeForm.errors.completion_notes" /></form><template #actions><Button type="submit" form="deadline-complete-form" :loading="completeForm.processing">Concluir</Button></template></Modal>
     </AppLayout>
 </template>

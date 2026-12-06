@@ -96,7 +96,7 @@ function submitTicket() {
 
         <ClientPortalTicketDrawer :open="Boolean(activeTicketId)" :ticket-id="activeTicketId" @close="closeTicketDrawer" />
 
-        <Modal v-if="ticketModalOpen" open title="Nova solicitação" @close="ticketModalOpen = false">
+        <Modal persistent v-if="ticketModalOpen" open title="Nova solicitação" @close="ticketModalOpen = false">
             <form id="client-ticket-form" class="grid gap-4" @submit.prevent="submitTicket">
                 <TextInput id="client-ticket-title" v-model="ticketForm.title" label="Título" required :error="ticketForm.errors.title" />
                 <TextareaInput id="client-ticket-description" v-model="ticketForm.description" label="Descrição" required :error="ticketForm.errors.description" />

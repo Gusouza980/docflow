@@ -1,350 +1,556 @@
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
+import { Head } from '@inertiajs/vue3';
 import Alert from '../../Components/Feedback/Alert.vue';
 import Avatar from '../../Components/UI/Avatar.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import Breadcrumbs from '../../Components/Navigation/Breadcrumbs.vue';
 import Button from '../../Components/UI/Button.vue';
+import Calendar from '../../Components/Forms/Calendar.vue';
 import Card from '../../Components/UI/Card.vue';
 import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
+import Chip from '../../Components/UI/Chip.vue';
 import ColorSwatch from '../../Components/StyleGuide/ColorSwatch.vue';
-import ComboboxInput from '../../Components/Forms/ComboboxInput.vue';
 import CurrencyInput from '../../Components/Forms/CurrencyInput.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
-import DateInput from '../../Components/Forms/DateInput.vue';
+import DatePicker from '../../Components/Forms/DatePicker.vue';
+import DateRangePicker from '../../Components/Forms/DateRangePicker.vue';
+import DisplayDate from '../../Components/UI/DisplayDate.vue';
+import Demo from '../../Components/StyleGuide/Demo.vue';
 import Drawer from '../../Components/Overlays/Drawer.vue';
 import DropdownMenu from '../../Components/Overlays/DropdownMenu.vue';
 import EmptyState from '../../Components/Feedback/EmptyState.vue';
+import FileUpload from '../../Components/Forms/FileUpload.vue';
+import FormSection from '../../Components/Forms/FormSection.vue';
+import Icon from '../../Components/Icons/Icon.vue';
 import IconButton from '../../Components/UI/IconButton.vue';
+import MaskedInput from '../../Components/Forms/MaskedInput.vue';
 import Modal from '../../Components/Overlays/Modal.vue';
+import NumberInput from '../../Components/Forms/NumberInput.vue';
+import OptionCards from '../../Components/Forms/OptionCards.vue';
+import PageHeader from '../../Components/Layout/PageHeader.vue';
 import Pagination from '../../Components/Data/Pagination.vue';
+import ProgressBar from '../../Components/UI/ProgressBar.vue';
 import RadioInput from '../../Components/Forms/RadioInput.vue';
+import RepeatableList from '../../Components/Data/RepeatableList.vue';
 import SearchInput from '../../Components/Forms/SearchInput.vue';
 import Section from '../../Components/StyleGuide/Section.vue';
+import SegmentedControl from '../../Components/Forms/SegmentedControl.vue';
+import Select from '../../Components/Forms/Select.vue';
 import SelectInput from '../../Components/Forms/SelectInput.vue';
 import Skeleton from '../../Components/UI/Skeleton.vue';
+import StatCard from '../../Components/Data/StatCard.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
+import Stepper from '../../Components/Navigation/Stepper.vue';
 import Tabs from '../../Components/Navigation/Tabs.vue';
+import TagInput from '../../Components/Forms/TagInput.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
-import Toast from '../../Components/Feedback/Toast.vue';
+import Timeline from '../../Components/Data/Timeline.vue';
+import ToastHost from '../../Components/Feedback/ToastHost.vue';
+import ConfirmHost from '../../Components/Overlays/ConfirmHost.vue';
 import ToggleSwitch from '../../Components/Forms/ToggleSwitch.vue';
-import Tooltip from '../../Components/UI/Tooltip.vue';
-import AppLayout from '../../Layouts/AppLayout.vue';
-import AuthLayout from '../../Layouts/AuthLayout.vue';
+import { ICONS } from '../../Components/Icons/icons';
+import { useConfirm } from '../../composables/useConfirm';
+import { useToast } from '../../composables/useToast';
 
-const showModal = ref(false);
-const showDrawer = ref(false);
-const activeTab = ref('resumo');
-const search = ref('documentos');
-const clientName = ref('Maria Silva');
-const notes = ref('Cliente solicitou revisão documental antes do envio final.');
-const responsible = ref('ana');
-const deadline = ref('26/04/2026');
+const toast = useToast();
+const { confirm } = useConfirm();
+
+/* ---- demo state ---- */
+const modal = ref(null);
+const drawer = ref(false);
+const tab = ref('resumo');
+const pillTab = ref('todos');
+const step = ref(1);
+const search = ref('');
+const text = ref('Maria Silva');
+const email = ref('');
+const cpf = ref('');
+const cnpj = ref('');
+const phone = ref('11987654321');
+const days = ref(7);
 const amount = ref('1.250,00');
-const selectedClient = ref('Maria Silva');
-const requiredChecklist = ref(true);
-const radioValue = ref('normal');
-const notify = ref(true);
+const notes = ref('');
+const nativeSelect = ref('normal');
+const single = ref('');
+const searchable = ref('3');
+const multi = ref(['ana', 'carla']);
+const grouped = ref('');
+const remoteValue = ref('');
+const remoteQuery = ref('');
+const tags = ref(['urgente', 'fiscal']);
+const creatable = ref([]);
+const creatableOptions = ref([{ value: 'mei', label: 'MEI' }, { value: 'simples', label: 'Simples Nacional' }]);
+const priority = ref('normal');
+const channel = ref('email');
+const view = ref('list');
+const checked = ref(true);
+const partial = ref(false);
+const toggled = ref(true);
+const radio = ref('a');
+const date = ref('2026-12-05');
+const emptyDate = ref('');
+const range = ref({ start: '', end: '' });
+const calendarDate = ref('');
+const file = ref(null);
+const files = ref([]);
+const sortState = ref({ key: 'due', direction: 'asc' });
+const items = ref([
+    { title: 'Coletar documentos iniciais', days: 2, priority: 'high' },
+    { title: 'Conferir cadastro', days: 5, priority: 'normal' },
+]);
+const listErrors = { 'items.1.title': 'Informe o título da tarefa.' };
+
+const people = [
+    { value: 'ana', label: 'Ana Costa', description: 'Gestora' },
+    { value: 'bruno', label: 'Bruno Lima', description: 'Profissional' },
+    { value: 'carla', label: 'Carla Mendes', description: 'Financeiro' },
+    { value: 'diego', label: 'Diego Souza', description: 'Assistente', disabled: true },
+    { value: 'elisa', label: 'Elisa Prado', description: 'Profissional' },
+];
+const clients = [
+    { value: '1', label: 'Maria Silva', description: 'CPF 123.456.789-00' },
+    { value: '2', label: 'Acme Ltda', description: 'CNPJ 12.345.678/0001-90' },
+    { value: '3', label: 'João Pereira', description: 'CPF 987.654.321-00' },
+    { value: '4', label: 'Mercado Bom Preço', description: 'CNPJ 98.765.432/0001-10' },
+    { value: '5', label: 'Árvore Consultoria', description: 'CNPJ 11.222.333/0001-44' },
+    { value: '6', label: 'Padaria Estrela', description: 'CNPJ 55.666.777/0001-88' },
+    { value: '7', label: 'Clínica Vida', description: 'CNPJ 22.333.444/0001-55' },
+    { value: '8', label: 'Studio Aurora', description: 'CNPJ 33.444.555/0001-66' },
+];
+const groupedOptions = [
+    { value: 'cpf', label: 'CPF', group: 'Pessoa física' },
+    { value: 'rg', label: 'RG', group: 'Pessoa física' },
+    { value: 'cnpj', label: 'Cartão CNPJ', group: 'Pessoa jurídica' },
+    { value: 'contrato', label: 'Contrato social', group: 'Pessoa jurídica' },
+    { value: 'balanco', label: 'Balanço', group: 'Contábil' },
+];
+const remoteOptions = computed(() => clients.filter((client) => client.label.toLowerCase().includes(remoteQuery.value.toLowerCase())).slice(0, 4));
+const priorities = [
+    { value: 'low', label: 'Baixa' },
+    { value: 'normal', label: 'Normal' },
+    { value: 'high', label: 'Alta', tone: 'warning' },
+    { value: 'critical', label: 'Crítica', tone: 'danger' },
+];
+const channels = [
+    { value: 'email', label: 'E-mail', description: 'Registro formal, com histórico.', icon: 'mail' },
+    { value: 'whatsapp', label: 'WhatsApp', description: 'Abre a conversa com a mensagem pronta.', icon: 'message' },
+    { value: 'portal', label: 'Portal do cliente', description: 'O cliente vê ao entrar no portal.', icon: 'link' },
+];
 
 const colors = [
-    { name: 'Primary', token: 'brand.primary', hex: '#2563EB', description: 'Ações principais' },
-    { name: 'Secondary', token: 'brand.secondary', hex: '#0F766E', description: 'Destaques de apoio' },
-    { name: 'Accent', token: 'brand.accent', hex: '#D97706', description: 'Pontos de atenção' },
-    { name: 'Surface', token: 'neutral.0', hex: '#FFFFFF', description: 'Superfícies' },
-    { name: 'App background', token: 'neutral.50', hex: '#F8FAFC', description: 'Fundo da aplicação' },
-    { name: 'Text primary', token: 'neutral.900', hex: '#0F172A', description: 'Texto principal' },
+    { name: 'Marca', token: 'blue-600', hex: '#2563EB', description: 'Ação principal, links, foco' },
+    { name: 'Marca escura', token: 'blue-800', hex: '#1E40A3', description: 'Hover e ênfase' },
+    { name: 'Apoio', token: 'teal-600', hex: '#0F766E', description: 'Indicadores secundários' },
+    { name: 'Texto', token: 'slate-900', hex: '#0F172A', description: 'Títulos e valores' },
+    { name: 'Texto de apoio', token: 'slate-500', hex: '#64748B', description: 'Legendas e rótulos' },
+    { name: 'Borda', token: 'slate-200', hex: '#E1E7EF', description: 'Divisores e cartões' },
+    { name: 'Fundo', token: 'slate-50', hex: '#F7F9FC', description: 'Fundo da aplicação' },
+    { name: 'Sucesso', token: 'emerald-600', hex: '#059669', description: 'Pago, aprovado, concluído' },
+    { name: 'Atenção', token: 'amber-500', hex: '#F59E0B', description: 'Pendente, a vencer' },
+    { name: 'Erro', token: 'red-600', hex: '#DC2626', description: 'Recusado, vencido, bloqueio' },
 ];
 
-const spacing = ['4px', '8px', '12px', '16px', '20px', '24px', '32px', '40px', '48px'];
-
-const selectOptions = [
-    { label: 'Ana Costa', value: 'ana' },
-    { label: 'Bruno Lima', value: 'bruno' },
-    { label: 'Carla Mendes', value: 'carla' },
-];
-
-const clientOptions = [
-    { label: 'Maria Silva', value: '1' },
-    { label: 'Acme Ltda', value: '2' },
-    { label: 'João Pereira', value: '3' },
+const sections = [
+    ['fundamentos', 'Fundamentos'],
+    ['botoes', 'Botões e ícones'],
+    ['status', 'Status e etiquetas'],
+    ['texto', 'Campos de texto'],
+    ['selecao', 'Seleção'],
+    ['datas', 'Datas'],
+    ['arquivos', 'Arquivos'],
+    ['listas', 'Listas repetíveis'],
+    ['overlays', 'Janelas e menus'],
+    ['dados', 'Dados'],
+    ['navegacao', 'Navegação'],
+    ['feedback', 'Feedback'],
 ];
 
 const tableColumns = [
-    { key: 'client', label: 'Cliente' },
+    { key: 'client', label: 'Cliente', sortable: true },
     { key: 'document', label: 'Documento' },
     { key: 'status', label: 'Status' },
-    { key: 'due_at', label: 'Prazo' },
-    { key: 'priority', label: 'Prioridade' },
-    { key: 'actions', label: 'Ações' },
+    { key: 'due', label: 'Prazo', sortable: true, align: 'right' },
+    { key: 'actions', label: '', align: 'right' },
+];
+const tableRows = computed(() => {
+    const rows = [
+        { id: 1, client: 'Maria Silva', document: 'Contrato social', status: 'approved', due: '2026-12-26' },
+        { id: 2, client: 'Acme Ltda', document: 'Comprovante fiscal', status: 'pending', due: '2026-12-29' },
+        { id: 3, client: 'João Pereira', document: 'Procuração', status: 'overdue', due: '2026-12-04' },
+    ];
+    const { key, direction } = sortState.value;
+
+    return [...rows].sort((a, b) => String(a[key]).localeCompare(String(b[key])) * (direction === 'asc' ? 1 : -1));
+});
+
+function sortBy(key) {
+    sortState.value = { key, direction: sortState.value.key === key && sortState.value.direction === 'asc' ? 'desc' : 'asc' };
+}
+
+const menuItems = [
+    { label: 'Visualizar', icon: 'eye' },
+    { label: 'Editar', icon: 'edit' },
+    { label: 'Duplicar', icon: 'copy' },
+    { separator: true },
+    { label: 'Cancelar solicitação', icon: 'trash', danger: true },
 ];
 
-const tableRows = [
-    { id: 1, client: 'Maria Silva', document: 'Contrato social', status: 'approved', due_at: '26/04/2026', priority: 'Alta' },
-    { id: 2, client: 'Acme Ltda', document: 'Comprovante fiscal', status: 'pending', due_at: '29/04/2026', priority: 'Normal' },
-    { id: 3, client: 'João Pereira', document: 'Procuração', status: 'overdue', due_at: '24/04/2026', priority: 'Crítica' },
+const timeline = [
+    { title: 'Documento aprovado', description: 'Contrato social conferido por Ana Costa.', meta: 'Hoje, 14:32', icon: 'check-circle', tone: 'success' },
+    { title: 'Cliente enviou arquivo', meta: 'Hoje, 11:05', icon: 'upload', tone: 'primary' },
+    { title: 'Cobrança vencida', description: 'Honorários de novembro em aberto há 3 dias.', meta: 'Ontem', icon: 'alert', tone: 'warning' },
+    { title: 'Solicitação criada', meta: '28/11/2026', icon: 'inbox' },
 ];
 
-const navItems = [
-    { key: 'dashboard', label: 'Dashboard', icon: '▦' },
-    { key: 'clients', label: 'Clientes', icon: '◎' },
-    { key: 'documents', label: 'Documentos', icon: '□' },
-    { key: 'tasks', label: 'Tarefas', icon: '✓' },
-    { key: 'deadlines', label: 'Prazos', icon: '◷' },
-    { key: 'calendar', label: 'Agenda', icon: '◇' },
-];
+async function removeDemo() {
+    if (await confirm({ title: 'Cancelar esta solicitação?', message: 'O cliente deixa de ver os itens pendentes no portal. Você pode criar outra depois.', confirmLabel: 'Cancelar solicitação', cancelLabel: 'Manter', tone: 'danger' })) {
+        toast.success('Solicitação cancelada', { message: 'O cliente foi avisado pelo portal.' });
+    }
+}
 
-const dropdownItems = [
-    { label: 'Visualizar' },
-    { label: 'Editar' },
-    { label: 'Cancelar solicitação', danger: true },
-];
+function addTag(label) {
+    const value = label.toLowerCase();
 
-const tabs = [
-    { label: 'Resumo', value: 'resumo' },
-    { label: 'Documentos', value: 'documentos' },
-    { label: 'Histórico', value: 'historico' },
-];
+    creatableOptions.value.push({ value, label });
+    creatable.value = [...creatable.value, value];
+}
 </script>
 
 <template>
+    <Head title="Design system" />
     <main class="min-h-screen bg-slate-50 text-slate-900">
         <header class="border-b border-slate-200 bg-white">
-            <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:px-6 lg:px-8">
-                <div class="flex flex-wrap items-center gap-3">
-                    <Badge tone="primary">Docflow Web</Badge>
-                    <span class="text-sm text-slate-500">Guia vivo de componentes Vue</span>
+            <div class="mx-auto flex max-w-[1400px] flex-col gap-3 px-4 py-8 sm:px-6 lg:px-8">
+                <div class="flex items-center gap-2.5">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-base font-bold text-white shadow-sm shadow-blue-900/25">D</span>
+                    <span class="text-lg font-semibold tracking-tight">Docflow</span>
+                    <Badge tone="primary" size="sm">Design system</Badge>
                 </div>
-                <div class="grid gap-4 lg:grid-cols-[1fr_360px] lg:items-end">
-                    <div>
-                        <h1 class="text-3xl font-bold tracking-normal text-slate-950">Guia de Identidade Visual</h1>
-                        <p class="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-                            Referência visual para a aplicação web em Inertia e Vue, agora composta por componentes reutilizáveis.
-                        </p>
-                    </div>
-                    <Card>
-                        <p class="text-xs font-semibold uppercase text-slate-500">Princípios</p>
-                        <div class="mt-3 flex flex-wrap gap-2">
-                            <Badge>Clareza</Badge>
-                            <Badge>Produtividade</Badge>
-                            <Badge>Confiança</Badge>
-                            <Badge>Acessibilidade</Badge>
-                        </div>
-                    </Card>
-                </div>
+                <h1 class="mt-3 text-3xl font-semibold tracking-tight">Componentes vivos</h1>
+                <p class="max-w-3xl text-[15px] leading-7 text-slate-500">
+                    Tudo que existe na interface, funcionando de verdade. Use estes componentes em vez de montar campos e janelas à mão: eles já cuidam de teclado, foco, erros e telas pequenas.
+                </p>
             </div>
         </header>
 
-        <div class="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[240px_1fr] lg:px-8">
-            <aside class="hidden self-start rounded-lg border border-slate-200 bg-white p-3 lg:sticky lg:top-6 lg:block">
-                <a
-                    v-for="item in ['Cores', 'Tipografia', 'Formulários', 'Feedback', 'Tabelas', 'Navegação', 'Layouts']"
-                    :key="item"
-                    class="block rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-blue-700"
-                    :href="`#${item.toLowerCase()}`"
-                >
-                    {{ item }}
-                </a>
+        <div class="mx-auto grid max-w-[1400px] gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[200px_1fr] lg:px-8">
+            <aside class="hidden self-start lg:sticky lg:top-6 lg:block">
+                <nav aria-label="Seções" class="grid gap-0.5">
+                    <a v-for="[id, name] in sections" :key="id" :href="`#${id}`" class="focus-ring rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-white hover:text-slate-900">{{ name }}</a>
+                </nav>
             </aside>
 
-            <div class="space-y-8">
-                <Section id="cores" eyebrow="Tokens" title="Cores e status" description="Paleta clara, semântica e adequada a sistemas operacionais usados durante todo o dia.">
-                    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div class="grid min-w-0 gap-14">
+                <!-- Fundamentos -->
+                <Section id="fundamentos" title="Fundamentos" description="Cores, tipografia, raios e sombras. Os tokens ficam em resources/css/app.css (@theme) e valem para toda a aplicação.">
+                    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                         <ColorSwatch v-for="color in colors" :key="color.token" v-bind="color" />
                     </div>
-                    <div class="mt-5 flex flex-wrap gap-2">
-                        <StatusPill status="pending" />
-                        <StatusPill status="in_progress" />
-                        <StatusPill status="approved" />
-                        <StatusPill status="rejected" />
-                        <StatusPill status="overdue" />
-                        <StatusPill status="cancelled" />
-                        <StatusPill status="critical" />
-                    </div>
-                </Section>
-
-                <Section id="tipografia" eyebrow="Interface" title="Tipografia, dados e espaçamento" description="Escala enxuta para dashboards, tabelas, formulários e telas internas densas.">
                     <div class="grid gap-4 lg:grid-cols-2">
-                        <Card>
-                            <p class="text-xs font-semibold uppercase text-slate-500">Display</p>
-                            <p class="mt-2 text-3xl font-bold text-slate-950">Clientes, documentos e prazos em um só lugar</p>
-                            <p class="mt-4 text-xl font-semibold text-slate-900">Título de seção com leitura rápida</p>
-                            <p class="mt-3 text-sm leading-6 text-slate-600">Texto de corpo com line-height confortável para descrições e instruções.</p>
-                            <p class="mt-3 text-xs font-medium text-slate-500">Caption para metadados e informações auxiliares</p>
-                        </Card>
-                        <Card>
-                            <p class="text-sm font-semibold text-slate-900">Dados formatados</p>
-                            <dl class="mt-4 grid gap-3 text-sm">
-                                <div class="flex justify-between gap-4"><dt class="text-slate-500">Moeda</dt><dd class="font-semibold">R$ 1.250,00</dd></div>
-                                <div class="flex justify-between gap-4"><dt class="text-slate-500">Data</dt><dd class="font-semibold">26/04/2026</dd></div>
-                                <div class="flex justify-between gap-4"><dt class="text-slate-500">Prazo</dt><dd class="font-semibold text-rose-700">Atrasado há 2 dias</dd></div>
-                                <div class="flex justify-between gap-4"><dt class="text-slate-500">Documento</dt><dd class="font-semibold">*******8901</dd></div>
-                            </dl>
-                        </Card>
-                    </div>
-                    <Card class="mt-4">
-                        <div class="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
-                            <div v-for="space in spacing" :key="space" class="rounded-md border border-slate-200 p-3">
-                                <div class="h-8 rounded bg-blue-100" :style="{ width: space }" />
-                                <p class="mt-2 text-xs font-medium text-slate-600">{{ space }}</p>
+                        <Demo title="Tipografia" note="Inter · títulos em semibold, números tabulares">
+                            <div class="grid grid-cols-1 gap-3">
+                                <p class="text-3xl font-semibold tracking-tight">Título de página</p>
+                                <p class="text-xl font-semibold tracking-tight">Título de seção</p>
+                                <p class="text-[15px] font-semibold">Título de cartão</p>
+                                <p class="text-sm text-slate-700">Texto padrão para formulários e tabelas, 14 px com entrelinha confortável.</p>
+                                <p class="text-[13px] font-medium text-slate-700">Rótulo de campo</p>
+                                <p class="text-xs text-slate-500">Texto de apoio, dicas e metadados</p>
+                                <p class="text-2xl font-semibold tabular-nums">R$ 12.480,00 <span class="text-sm font-normal text-slate-500">· 1.234 clientes</span></p>
                             </div>
-                        </div>
-                    </Card>
+                        </Demo>
+                        <Demo title="Raios e sombras" note="10 px nos controles, 12 px nos cartões, 16 px nas janelas">
+                            <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                                <div v-for="[label, classes] in [['xs', 'shadow-xs rounded-lg'], ['sm', 'shadow-sm rounded-xl'], ['md', 'shadow-md rounded-xl'], ['lg', 'shadow-lg rounded-2xl']]" :key="label" :class="['flex h-20 items-center justify-center border border-slate-200 bg-white text-xs font-medium text-slate-500', classes]">{{ label }}</div>
+                            </div>
+                            <p class="mt-4 text-xs text-slate-500">Foco sempre visível: anel azul de 2 px no teclado e halo suave nos campos.</p>
+                        </Demo>
+                    </div>
                 </Section>
 
-                <Section id="formulários" eyebrow="Entrada" title="Formulários e inputs" description="Componentes com labels persistentes, mensagens claras e estados acessíveis.">
-                    <Card>
-                        <div class="grid gap-4 md:grid-cols-2">
-                            <TextInput id="client-name" v-model="clientName" label="Nome do cliente" required />
-                            <SelectInput id="responsible" v-model="responsible" label="Responsável" :options="selectOptions" />
-                            <DateInput id="deadline" v-model="deadline" label="Data do prazo" />
-                            <CurrencyInput id="amount" v-model="amount" label="Valor mensal" />
-                            <ComboboxInput id="client-combobox" v-model="selectedClient" label="Combobox de cliente" :options="clientOptions" />
-                            <TextInput id="error-sample" label="Campo com erro" model-value="" error="Informe um e-mail válido." />
-                            <TextareaInput id="notes" v-model="notes" class="md:col-span-2" label="Observações" />
-                        </div>
-                        <div class="mt-5 flex flex-wrap gap-5">
-                            <CheckboxInput v-model="requiredChecklist" label="Checklist obrigatório" />
-                            <RadioInput v-model="radioValue" name="priority" value="normal" label="Prioridade normal" />
-                            <ToggleSwitch v-model="notify" label="Notificar responsável" />
-                        </div>
-                    </Card>
-                </Section>
-
-                <Section id="componentes" eyebrow="Ações" title="Botões, avatares, tooltip e badges" description="Componentes base com estados claros e contraste consistente.">
-                    <Card>
+                <!-- Botões -->
+                <Section id="botoes" title="Botões e ícones" description="Uma ação principal por tela. Verbos claros: “Salvar alterações”, não “Enviar”.">
+                    <Demo title="Variantes">
                         <div class="flex flex-wrap items-center gap-3">
-                            <Button>Salvar alterações</Button>
-                            <Button variant="secondary">Filtrar</Button>
-                            <Button variant="ghost">Cancelar</Button>
+                            <Button>Primário</Button>
+                            <Button variant="secondary">Secundário</Button>
+                            <Button variant="soft">Suave</Button>
+                            <Button variant="ghost">Fantasma</Button>
                             <Button variant="danger">Excluir</Button>
+                            <Button variant="danger-soft">Remover</Button>
+                            <Button variant="link">Link</Button>
+                            <Button disabled>Desabilitado</Button>
                             <Button loading>Salvando</Button>
-                            <IconButton label="Mais ações">⋯</IconButton>
-                            <Tooltip text="Usuário responsável">
-                                <Avatar name="Ana Costa" />
-                            </Tooltip>
                         </div>
-                        <div class="mt-6 flex flex-wrap gap-2">
-                            <Badge tone="primary">Cliente ativo</Badge>
-                            <Badge tone="secondary">Contabilidade</Badge>
-                            <Badge tone="warning">Alta prioridade</Badge>
-                            <Badge tone="danger">Restrito</Badge>
-                            <Badge tone="success">Aprovado</Badge>
+                    </Demo>
+                    <Demo title="Tamanhos e ícones">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <Button size="xs" icon="plus">Extra pequeno</Button>
+                            <Button size="sm" icon="plus">Pequeno</Button>
+                            <Button icon="plus">Médio</Button>
+                            <Button size="lg" icon-right="arrow-right">Grande</Button>
+                            <IconButton label="Editar" icon="edit" />
+                            <IconButton label="Copiar" icon="copy" variant="ghost" />
+                            <IconButton label="Remover" icon="trash" variant="danger" />
                         </div>
-                    </Card>
+                    </Demo>
+                    <Demo title="Biblioteca de ícones" :note="`${Object.keys(ICONS).length} ícones · <Icon name=&quot;…&quot; />`">
+                        <div class="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-10">
+                            <div v-for="name in Object.keys(ICONS)" :key="name" class="flex flex-col items-center gap-1.5 rounded-lg border border-slate-100 p-2.5 text-slate-600" :title="name">
+                                <Icon :name="name" :size="20" />
+                                <span class="w-full truncate text-center text-[10px] text-slate-400">{{ name }}</span>
+                            </div>
+                        </div>
+                    </Demo>
                 </Section>
 
-                <Section id="feedback" eyebrow="Estados" title="Alerts, toasts, dropdowns, tabs e overlays" description="Feedback direto para orientar o usuário sem interromper o fluxo desnecessariamente.">
-                    <div class="grid gap-4 xl:grid-cols-2">
-                        <div class="space-y-4">
-                            <Alert tone="success">Cliente atualizado com sucesso.</Alert>
-                            <Alert tone="warning">Este prazo exige revisão antes da conclusão.</Alert>
-                            <Alert tone="danger">Não foi possível salvar. Revise os campos destacados.</Alert>
-                            <Card>
-                                <Tabs v-model="activeTab" :tabs="tabs">
-                                    <p class="text-sm text-slate-600">Aba ativa: {{ activeTab }}.</p>
-                                </Tabs>
-                            </Card>
-                        </div>
-                        <div class="space-y-4">
-                            <Toast tone="success" title="Documento enviado para análise." message="O responsável foi notificado." />
-                            <Card>
-                                <div class="flex flex-wrap items-center gap-3">
-                                    <DropdownMenu :items="dropdownItems" />
-                                    <Button variant="secondary" @click="showModal = true">Abrir modal</Button>
-                                    <Button variant="secondary" @click="showDrawer = true">Abrir drawer</Button>
-                                </div>
-                            </Card>
-                        </div>
-                    </div>
-                    <Modal :open="showModal" title="Recusar documento?" description="Informe um motivo claro para orientar o novo envio pelo cliente." @close="showModal = false">
-                        <TextareaInput id="modal-reason" label="Motivo da recusa" model-value="Documento ilegível." />
-                        <template #actions>
-                            <Button variant="danger" @click="showModal = false">Recusar</Button>
-                        </template>
-                    </Modal>
-                    <Drawer :open="showDrawer" title="Filtros avançados" @close="showDrawer = false">
+                <!-- Status -->
+                <Section id="status" title="Status e etiquetas" description="O texto vem do servidor (campo *_label). Os componentes só cuidam de cor.">
+                    <Demo title="Badges, chips e status">
                         <div class="grid gap-4">
-                            <SearchInput v-model="search" placeholder="Buscar cliente ou documento" />
-                            <SelectInput id="drawer-status" label="Status" model-value="pending" :options="[{ label: 'Pendente', value: 'pending' }, { label: 'Aprovado', value: 'approved' }]" />
-                        </div>
-                        <template #footer>
-                            <div class="flex justify-end gap-3">
-                                <Button variant="ghost" @click="showDrawer = false">Cancelar</Button>
-                                <Button @click="showDrawer = false">Aplicar filtros</Button>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <Badge>Neutro</Badge><Badge tone="primary">Primário</Badge><Badge tone="success" dot>Aprovado</Badge><Badge tone="warning" dot>Pendente</Badge><Badge tone="danger" dot>Atrasado</Badge><Badge tone="info">Info</Badge><Badge tone="secondary" size="sm">Pequeno</Badge>
                             </div>
-                        </template>
-                    </Drawer>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <StatusPill status="pending" /><StatusPill status="approved" /><StatusPill status="overdue" /><StatusPill status="in_progress" label="Em execução" /><StatusPill status="cancelled" />
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <Chip>fiscal</Chip><Chip removable>urgente</Chip><Chip tone="neutral" removable>Simples Nacional</Chip>
+                                <span class="flex -space-x-2"><Avatar name="Ana Costa" /><Avatar name="Bruno Lima" /><Avatar name="Carla Mendes" /><Avatar name="Diego Souza" /></span>
+                            </div>
+                        </div>
+                    </Demo>
                 </Section>
 
-                <Section id="tabelas" eyebrow="Operação" title="Busca, tabelas, paginação e estados" description="Listagens densas com filtros, status explícitos e ações previsíveis.">
-                    <DataTable :columns="tableColumns" :rows="tableRows">
-                        <template #toolbar>
-                            <div class="flex flex-col gap-3 border-b border-slate-200 p-4 lg:flex-row lg:items-center lg:justify-between">
-                                <SearchInput v-model="search" class="max-w-sm" placeholder="Buscar documentos" />
-                                <div class="flex flex-wrap gap-2">
-                                    <Badge>Status: todos</Badge>
-                                    <Badge>Responsável: Ana</Badge>
+                <!-- Texto -->
+                <Section id="texto" title="Campos de texto" description="Rótulo sempre visível, erro abaixo do campo, dica quando ajuda. Máscaras brasileiras prontas.">
+                    <div class="grid gap-4 lg:grid-cols-2">
+                        <Demo title="Texto">
+                            <div class="grid gap-4">
+                                <TextInput id="sg-name" v-model="text" label="Nome" required hint="Como aparece nas listas." />
+                                <TextInput id="sg-email" v-model="email" label="E-mail" icon="mail" placeholder="nome@escritorio.com.br" error="Informe um e-mail válido." />
+                                <TextInput id="sg-site" model-value="docflow.com.br" label="Endereço" prefix="https://" disabled />
+                                <SearchInput v-model="search" placeholder="Buscar clientes" />
+                                <TextareaInput id="sg-notes" v-model="notes" label="Observações" optional :maxlength="200" placeholder="Cresce conforme você escreve" />
+                            </div>
+                        </Demo>
+                        <Demo title="Números e documentos">
+                            <div class="grid gap-4">
+                                <MaskedInput id="sg-cpf" v-model="cpf" mask="cpf" label="CPF" />
+                                <MaskedInput id="sg-cnpj" v-model="cnpj" mask="cpf-cnpj" label="CPF ou CNPJ" hint="Detecta pelo tamanho." />
+                                <MaskedInput id="sg-phone" v-model="phone" mask="phone" label="Telefone" />
+                                <div class="grid gap-4 sm:grid-cols-2">
+                                    <CurrencyInput id="sg-amount" v-model="amount" label="Valor" />
+                                    <NumberInput id="sg-days" v-model="days" label="Prazo" suffix="dias" :min="0" :max="365" />
                                 </div>
                             </div>
-                        </template>
-                        <template #cell-status="{ value }">
-                            <StatusPill :status="value" />
-                        </template>
-                        <template #cell-actions>
-                            <IconButton label="Mais ações" size="sm">⋯</IconButton>
-                        </template>
-                    </DataTable>
-                    <Pagination />
-                    <div class="mt-4 grid gap-4 lg:grid-cols-2">
-                        <EmptyState title="Nenhum documento solicitado" description="Solicite documentos ao cliente para acompanhar pendências por item." action-label="Nova solicitação" />
-                        <Card>
-                            <Skeleton class-name="h-5 w-40" />
-                            <div class="mt-5 space-y-3">
-                                <Skeleton class-name="h-10 w-full" />
-                                <Skeleton class-name="h-10 w-11/12" />
-                                <Skeleton class-name="h-10 w-10/12" />
-                            </div>
-                        </Card>
+                        </Demo>
                     </div>
                 </Section>
 
-                <Section id="navegação" eyebrow="Estrutura" title="Breadcrumbs, sidebar, topbar e layout principal" description="Arquitetura de navegação preparada para módulos operacionais do SaaS.">
-                    <Card>
-                        <Breadcrumbs :items="[{ label: 'Clientes', href: '#' }, { label: 'Maria Silva', href: '#' }, { label: 'Documentos' }]" />
-                    </Card>
-                    <div class="mt-4 overflow-hidden rounded-lg border border-slate-200">
-                        <AppLayout
-                            title="Ficha do cliente"
-                            active-nav="clients"
-                            :nav-items="navItems"
-                            :breadcrumbs="[{ label: 'Clientes', href: '#' }, { label: 'Maria Silva' }]"
-                        >
-                            <div class="grid gap-4 lg:grid-cols-3">
-                                <Card title="Resumo operacional" subtitle="Layout com sidebar, topbar, footer e área principal para telas internas." class="lg:col-span-2">
-                                    <p class="text-sm leading-6 text-slate-600">Este preview usa o componente AppLayout real que será reaproveitado nas páginas internas.</p>
-                                </Card>
-                                <Card>
-                                    <p class="text-sm text-slate-500">Pendências</p>
-                                    <p class="mt-2 text-2xl font-bold text-slate-950">7</p>
-                                </Card>
-                            </div>
-                        </AppLayout>
-                    </div>
-                </Section>
-
-                <Section id="layouts" eyebrow="Autenticação" title="Auth layout" description="Base visual para login, recuperação e redefinição de senha.">
-                    <div class="overflow-hidden rounded-lg border border-slate-200">
-                        <AuthLayout title="Acesse sua conta" subtitle="Entre para organizar clientes, documentos, prazos e finanças.">
+                <!-- Seleção -->
+                <Section id="selecao" title="Seleção" description="Use SegmentedControl para 2–5 opções curtas, Select para listas longas e OptionCards quando cada opção precisa de explicação.">
+                    <div class="grid gap-4 lg:grid-cols-2">
+                        <Demo title="Select simples e com busca" note="↑ ↓ Enter Esc · digite para filtrar">
                             <div class="grid gap-4">
-                                <TextInput id="auth-email" label="E-mail" model-value="ana@example.com" />
-                                <TextInput id="auth-password" label="Senha" model-value="••••••••" />
-                                <Button>Entrar</Button>
+                                <Select id="sg-single" v-model="single" label="Responsável" :options="people" placeholder="Selecione uma pessoa" clearable />
+                                <Select id="sg-search" v-model="searchable" label="Cliente" :options="clients" searchable clearable search-placeholder="Buscar por nome ou documento…" />
+                                <Select id="sg-group" v-model="grouped" label="Tipo de documento" :options="groupedOptions" searchable />
+                                <Select id="sg-error" model-value="" label="Categoria" :options="people" required error="Escolha uma categoria." />
                             </div>
-                        </AuthLayout>
+                        </Demo>
+                        <Demo title="Seleção múltipla" note="Chips · selecionar todos · limite">
+                            <div class="grid gap-4">
+                                <Select id="sg-multi" v-model="multi" label="Equipe do caso" :options="people" multiple select-all clearable placeholder="Quem participa?" />
+                                <Select id="sg-multi-max" :model-value="['1']" label="Clientes (máx. 3)" :options="clients" multiple :max-items="3" />
+                                <Select id="sg-creatable" v-model="creatable" label="Etiquetas" :options="creatableOptions" multiple creatable placeholder="Escolha ou crie" @create="addTag" />
+                                <Select id="sg-remote" v-model="remoteValue" label="Busca no servidor" :options="remoteOptions" remote clearable search-placeholder="Digite 2 letras…" @search="remoteQuery = $event" />
+                            </div>
+                        </Demo>
+                        <Demo title="Escolha rápida">
+                            <div class="grid gap-5">
+                                <SegmentedControl id="sg-priority" v-model="priority" label="Prioridade" :options="priorities" />
+                                <SegmentedControl v-model="view" :options="[{ value: 'list', label: 'Lista', icon: 'list' }, { value: 'cal', label: 'Calendário', icon: 'calendar' }]" size="sm" />
+                                <SelectInput id="sg-native" v-model="nativeSelect" label="Select nativo" :options="priorities" hint="Para formulários simples e celular." />
+                                <TagInput id="sg-tags" v-model="tags" label="Palavras-chave" hint="Enter ou vírgula adiciona." />
+                            </div>
+                        </Demo>
+                        <Demo title="Cartões de opção">
+                            <OptionCards v-model="channel" label="Canal de envio" :options="channels" :columns="1" />
+                            <div class="mt-5 grid gap-1">
+                                <CheckboxInput v-model="checked" label="Notificar o responsável" description="Ele recebe um aviso no sino." />
+                                <CheckboxInput v-model="partial" label="Selecionar todos" indeterminate />
+                                <ToggleSwitch v-model="toggled" label="Modelo ativo" description="Modelos inativos não aparecem para uso." />
+                                <div class="flex gap-4"><RadioInput v-model="radio" value="a" name="sg-radio" label="Mensal" /><RadioInput v-model="radio" value="b" name="sg-radio" label="Anual" /></div>
+                            </div>
+                        </Demo>
                     </div>
+                </Section>
+
+                <!-- Datas -->
+                <Section id="datas" title="Datas" description="O usuário digita 25122026 ou escolhe no calendário. O valor enviado ao servidor é sempre AAAA-MM-DD; a tela mostra dd/mm/aaaa.">
+                    <div class="grid gap-4 lg:grid-cols-2">
+                        <Demo title="Data e período">
+                            <div class="grid gap-4">
+                                <DatePicker id="sg-date" v-model="date" label="Vencimento" :hint="`Valor enviado: ${date || 'vazio'}`" />
+                                <DatePicker id="sg-date-empty" v-model="emptyDate" label="Prazo final" optional :min="date" />
+                                <DateRangePicker id="sg-range" v-model="range" label="Período" />
+                            </div>
+                        </Demo>
+                        <Demo title="Calendário avulso" note="Setas, PageUp e PageDown no teclado">
+                            <Calendar v-model="calendarDate" />
+                        </Demo>
+                    </div>
+                </Section>
+
+                <!-- Arquivos -->
+                <Section id="arquivos" title="Arquivos" description="Arrastar e soltar, validação de tipo e tamanho antes de enviar.">
+                    <div class="grid gap-4 lg:grid-cols-2">
+                        <Demo title="Um arquivo"><FileUpload id="sg-file" v-model="file" label="Documento" required /></Demo>
+                        <Demo title="Vários arquivos"><FileUpload id="sg-files" v-model="files" label="Anexos" multiple :max-size-mb="5" /></Demo>
+                    </div>
+                </Section>
+
+                <!-- Listas -->
+                <Section id="listas" title="Listas repetíveis" description="Para qualquer “adicionar mais um”: tarefas de um modelo, itens de uma solicitação, parcelas. Arraste pela alça ou use ↑ ↓ com ela focada.">
+                    <Demo title="RepeatableList" note="Duplicar, remover, mínimo de 1, erro por linha">
+                        <RepeatableList v-model="items" :create-item="() => ({ title: '', days: 0, priority: 'normal' })" :errors="listErrors" :min="1" item-label="Tarefa" add-label="Adicionar tarefa">
+                            <template #row="{ item, index, errors }">
+                                <div class="grid grid-cols-1 gap-3">
+                                    <TextInput :id="`sg-item-title-${index}`" v-model="item.title" label="Título" required :error="errors.title" />
+                                    <div class="grid gap-3 sm:grid-cols-[11rem_minmax(0,1fr)]">
+                                        <NumberInput :id="`sg-item-days-${index}`" v-model="item.days" label="Prazo" suffix="dias" :min="0" />
+                                        <SegmentedControl v-model="item.priority" label="Prioridade" size="sm" :options="priorities" />
+                                    </div>
+                                </div>
+                            </template>
+                        </RepeatableList>
+                    </Demo>
+                    <Demo title="Receita de formulário em janela" note="Modal xl + FormSection inline + RepeatableList">
+                        <Button icon="copy" variant="secondary" @click="modal = 'form'">Abrir exemplo completo</Button>
+                    </Demo>
+                </Section>
+
+                <!-- Overlays -->
+                <Section id="overlays" title="Janelas e menus" description="Esc fecha, o foco fica preso dentro da janela e volta ao botão de origem. No celular, as janelas sobem como folha.">
+                    <Demo title="Modal, painel lateral e confirmação">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <Button variant="secondary" @click="modal = 'sm'">Modal pequeno</Button>
+                            <Button variant="secondary" @click="modal = 'lg'">Modal largo</Button>
+                            <Button variant="secondary" @click="drawer = true">Painel lateral</Button>
+                            <Button variant="danger-soft" icon="trash" @click="removeDemo">Pedir confirmação</Button>
+                            <DropdownMenu label="Ações" :items="menuItems" />
+                            <DropdownMenu icon-only :items="menuItems" />
+                        </div>
+                    </Demo>
+                </Section>
+
+                <!-- Dados -->
+                <Section id="dados" title="Dados" description="Tabelas com ordenação, indicadores, linha do tempo e estados vazios.">
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <StatCard label="A receber" value="R$ 48.200" icon="dollar" tone="success" :trend="12" hint="vs. mês anterior" />
+                        <StatCard label="Em atraso" value="R$ 6.450" icon="alert" tone="danger" :trend="8" invert-trend hint="vs. mês anterior" />
+                        <StatCard label="Tarefas abertas" value="37" icon="tasks" hint="9 vencem esta semana" />
+                        <StatCard label="Clientes ativos" value="214" icon="users" tone="neutral" :trend="-2" />
+                    </div>
+                    <DataTable :columns="tableColumns" :rows="tableRows" :sort="sortState" @sort="sortBy">
+                        <template #cell-client="{ row }"><span class="font-semibold text-slate-900">{{ row.client }}</span></template>
+                        <template #cell-status="{ row }"><StatusPill :status="row.status" /></template>
+                        <template #cell-due="{ row }"><DisplayDate :value="row.due" /></template>
+                        <template #cell-actions><DropdownMenu icon-only :items="menuItems" /></template>
+                        <template #footer><Pagination :current-page="3" :total-pages="12" :total="178" :navigate="false" /></template>
+                    </DataTable>
+                    <div class="grid gap-4 lg:grid-cols-2">
+                        <Demo title="Linha do tempo"><Timeline :items="timeline" /></Demo>
+                        <Demo title="Progresso e carregamento">
+                            <div class="grid gap-5">
+                                <ProgressBar label="Documentos recebidos" :value="7" :max="10" show-value />
+                                <ProgressBar label="Cota de armazenamento" :value="92" tone="warning" show-value />
+                                <div class="grid gap-2"><Skeleton class-name="h-4 w-2/3" /><Skeleton class-name="h-4 w-full" /><Skeleton class-name="h-4 w-1/2" /></div>
+                            </div>
+                        </Demo>
+                    </div>
+                    <Card title="Estado vazio"><EmptyState title="Nenhuma solicitação ainda" description="Peça documentos ao cliente e acompanhe o que já chegou." action-label="Nova solicitação" /></Card>
+                </Section>
+
+                <!-- Navegação -->
+                <Section id="navegacao" title="Navegação" description="Abas, etapas e trilha de navegação.">
+                    <div class="grid gap-4 lg:grid-cols-2">
+                        <Demo title="Abas">
+                            <Tabs v-model="tab" :tabs="[{ label: 'Resumo', value: 'resumo' }, { label: 'Documentos', value: 'documentos', count: 4 }, { label: 'Histórico', value: 'historico' }]"><p class="text-sm text-slate-600">Conteúdo da aba “{{ tab }}”.</p></Tabs>
+                            <div class="mt-4"><Tabs v-model="pillTab" variant="pills" :tabs="[{ label: 'Todos', value: 'todos' }, { label: 'Abertos', value: 'abertos', count: 12 }, { label: 'Pagos', value: 'pagos' }]" /></div>
+                        </Demo>
+                        <Demo title="Etapas e trilha">
+                            <Stepper :steps="[{ label: 'Cliente' }, { label: 'Itens' }, { label: 'Revisão' }]" :current="step" />
+                            <div class="mt-3 flex gap-2"><Button size="xs" variant="secondary" @click="step = Math.max(0, step - 1)">Voltar</Button><Button size="xs" @click="step = Math.min(3, step + 1)">Avançar</Button></div>
+                            <div class="mt-5"><Breadcrumbs :items="[{ label: 'Clientes', href: '#' }, { label: 'Acme Ltda', href: '#' }, { label: 'Documentos' }]" /></div>
+                            <div class="mt-5"><PageHeader title="Título da página" description="Descrição curta do que se faz aqui."><Button size="sm" icon="plus">Novo</Button></PageHeader></div>
+                        </Demo>
+                    </div>
+                </Section>
+
+                <!-- Feedback -->
+                <Section id="feedback" title="Feedback" description="Avisos na página para contexto e toasts para confirmar o que acabou de acontecer. Erros dizem o que fazer, sem pedir desculpas.">
+                    <div class="grid grid-cols-1 gap-3">
+                        <Alert tone="info" title="Prazo ajustado">Os vencimentos foram recalculados a partir de 05/12/2026.</Alert>
+                        <Alert tone="success">Modelo salvo.</Alert>
+                        <Alert tone="warning" title="Documento perto de vencer"><template #default>A certidão vence em 7 dias.</template><template #actions><Button size="xs" variant="secondary">Solicitar nova</Button></template></Alert>
+                        <Alert tone="danger" dismissible title="Não foi possível enviar">Verifique o consentimento do cliente para este canal e tente novamente.</Alert>
+                    </div>
+                    <Demo title="Toasts">
+                        <div class="flex flex-wrap gap-3">
+                            <Button variant="secondary" @click="toast.success('Modelo salvo', { message: '3 tarefas prontas para uso.' })">Sucesso</Button>
+                            <Button variant="secondary" @click="toast.info('Sincronizando documentos')">Informação</Button>
+                            <Button variant="secondary" @click="toast.warning('Cota de armazenamento em 92%')">Atenção</Button>
+                            <Button variant="secondary" @click="toast.danger('Falha ao enviar', { message: 'Tente novamente em instantes.' })">Erro</Button>
+                        </div>
+                    </Demo>
                 </Section>
             </div>
         </div>
+
+        <!-- Modals -->
+        <Modal v-if="modal === 'sm'" open size="sm" icon="info" title="Reativar contrato?" description="A cobrança recorrente volta a ser gerada." @close="modal = null">
+            <p class="text-sm leading-6 text-slate-600">As próximas parcelas serão criadas a partir do próximo vencimento.</p>
+            <template #actions><Button @click="modal = null">Reativar</Button></template>
+        </Modal>
+        <Modal v-if="modal === 'lg'" open icon="user" title="Novo contato" description="Quem recebe mensagens e cobranças deste cliente." @close="modal = null">
+            <div class="grid gap-4 sm:grid-cols-2">
+                <TextInput id="m-name" model-value="" label="Nome" required />
+                <TextInput id="m-role" model-value="" label="Cargo" optional />
+                <TextInput id="m-mail" model-value="" label="E-mail" icon="mail" />
+                <MaskedInput id="m-phone" model-value="" mask="phone" label="Telefone" />
+            </div>
+            <template #actions><Button @click="modal = null">Salvar contato</Button></template>
+        </Modal>
+        <Modal v-if="modal === 'form'" open persistent size="xl" icon="copy" title="Novo modelo de tarefas" description="Monte a sequência e defina o prazo de cada tarefa." @close="modal = null">
+            <FormSection inline title="Informações" description="Como o modelo aparece para a equipe.">
+                <TextInput id="f-name" model-value="Onboarding de cliente" label="Nome do modelo" required />
+                <SegmentedControl v-model="priority" label="Prioridade padrão" :options="priorities" />
+            </FormSection>
+            <FormSection inline title="Tarefas do modelo" description="Arraste pela alça para reordenar.">
+                <RepeatableList v-model="items" :create-item="() => ({ title: '', days: 0, priority: 'normal' })" :min="1" item-label="Tarefa" add-label="Adicionar tarefa">
+                    <template #row="{ item, index }">
+                        <div class="grid grid-cols-1 gap-3">
+                            <TextInput :id="`f-title-${index}`" v-model="item.title" label="Título" required />
+                            <div class="grid gap-3 sm:grid-cols-[11rem_minmax(0,1fr)]">
+                                <NumberInput :id="`f-days-${index}`" v-model="item.days" label="Prazo" suffix="dias" :min="0" />
+                                <SegmentedControl v-model="item.priority" label="Prioridade" size="sm" :options="priorities" />
+                            </div>
+                        </div>
+                    </template>
+                </RepeatableList>
+            </FormSection>
+            <template #footer-start><span class="tabular-nums">{{ items.length }} tarefas</span></template>
+            <template #actions><Button @click="modal = null">Criar modelo</Button></template>
+        </Modal>
+        <Drawer v-if="drawer" open title="Detalhes da solicitação" description="Acme Ltda · aberta em 28/11/2026" @close="drawer = false">
+            <Timeline :items="timeline" />
+            <template #footer><div class="flex justify-end gap-2"><Button variant="secondary" @click="drawer = false">Fechar</Button><Button>Aprovar tudo</Button></div></template>
+        </Drawer>
+
+        <ToastHost />
+        <ConfirmHost />
     </main>
 </template>
