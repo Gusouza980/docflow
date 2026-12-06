@@ -2,7 +2,6 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import Button from '../../Components/UI/Button.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
@@ -11,6 +10,7 @@ import CurrencyInput from '../../Components/Forms/CurrencyInput.vue';
 import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import { formatBrlCurrency } from '../../lib/money';
+import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
 const props = defineProps({
     lead: { type: Object, required: true },
@@ -78,8 +78,6 @@ const money = formatBrlCurrency;
     <AppLayout title="Lead" active-nav="leads" :breadcrumbs="[{ label: 'CRM', href: '/plataforma/leads' }, { label: lead.name }]">
         <div class="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
             <div class="grid gap-4">
-                <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-                <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
                 <section class="rounded-xl border border-slate-200 bg-white p-4">
                     <div class="flex flex-wrap items-start justify-between gap-3">
@@ -119,7 +117,7 @@ const money = formatBrlCurrency;
                     </form>
                     <ul class="mt-4 grid gap-2">
                         <li v-for="activity in lead.activities" :key="activity.id" class="rounded-lg border border-slate-100 px-3 py-2">
-                            <p class="text-xs font-semibold text-slate-700">{{ activity.type_label }} · {{ activity.happened_at }}</p>
+                            <p class="text-xs font-semibold text-slate-700">{{ activity.type_label }} · <DisplayDate :value="activity.happened_at" mode="datetime" /></p>
                             <p class="mt-1 text-sm text-slate-800">{{ activity.body }}</p>
                         </li>
                         <li v-if="!lead.activities.length" class="text-xs text-slate-400">Nenhuma atividade ainda.</li>

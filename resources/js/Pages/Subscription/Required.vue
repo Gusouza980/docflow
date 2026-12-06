@@ -1,7 +1,6 @@
 <script setup>
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import Card from '../../Components/UI/Card.vue';
 import Button from '../../Components/UI/Button.vue';
 
@@ -19,7 +18,6 @@ const page = usePage();
     <Head title="Assinatura necessária" />
     <AppLayout title="Acesso indisponível" active-nav="organizations">
         <div class="mx-auto grid max-w-2xl gap-4">
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
             <Card title="Acesso temporariamente indisponível">
                 <p class="text-sm text-slate-700">{{ blockMessage }}</p>

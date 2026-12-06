@@ -2,7 +2,6 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
 import Modal from '../../Components/Overlays/Modal.vue';
 import Button from '../../Components/UI/Button.vue';
@@ -13,7 +12,9 @@ import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
 import DatePicker from '../../Components/Forms/DatePicker.vue';
 import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
+import { useConfirm } from '../../composables/useConfirm';
 
+const { confirm } = useConfirm();
 const props = defineProps({
     metrics: { type: Object, required: true },
     accesses: { type: Array, default: () => [] },
@@ -58,7 +59,11 @@ function submitTicket() {
     ticketForm.post('/plataforma/portal/tickets', { preserveScroll: true, onSuccess: () => ticketModalOpen.value = false });
 }
 
-function revokeAccess(access) {
+async function revokeAccess(access) {
+    if (!(await confirm({ title: `Revogar o acesso de ${access.name ?? 'este contato'}?`, message: 'O link e a senha deixam de funcionar imediatamente.', confirmLabel: 'Revogar acesso', tone: 'danger' }))) {
+        return;
+    }
+
     useForm({}).patch(`/plataforma/portal/accesses/${access.id}/revoke`, { preserveScroll: true });
 }
 
@@ -102,8 +107,6 @@ function formatChanges(changes) {
     <Head title="Portal do cliente" />
     <AppLayout title="Portal do cliente" active-nav="portal" :breadcrumbs="[{ label: 'Portal' }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
             <div v-if="portalUrl" class="rounded-lg border border-blue-200 bg-blue-50 p-4 ring-1 ring-inset ring-blue-200">
                 <p class="text-sm font-semibold text-blue-900">Link de acesso ao portal</p>

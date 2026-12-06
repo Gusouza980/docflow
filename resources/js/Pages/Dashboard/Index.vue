@@ -313,7 +313,6 @@ function deltaClass(tone) {
 <template>
     <Head title="Dashboard" />
     <AppLayout title="Dashboard" active-nav="dashboard" :breadcrumbs="[{ label: 'Dashboard' }]">
-        <Alert v-if="page.props.flash?.status" tone="success" class="mb-6">{{ page.props.flash.status }}</Alert>
 
         <div class="grid gap-6">
             <div class="rounded-lg border border-slate-200 bg-white p-4">

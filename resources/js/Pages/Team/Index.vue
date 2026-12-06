@@ -8,7 +8,9 @@ import Card from '../../Components/UI/Card.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
 import Select from '../../Components/Forms/Select.vue';
+import { useConfirmedVisit } from '../../composables/useConfirm';
 
+const confirmVisit = useConfirmedVisit();
 defineProps({
     organization: { type: Object, required: true },
     members: { type: Array, default: () => [] },
@@ -64,8 +66,6 @@ function submitInvitation() {
     <AppLayout title="Equipe" active-nav="team" :breadcrumbs="[{ label: 'Equipe' }]">
         <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
             <div class="grid gap-4">
-                <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-                <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
                 <Alert v-if="page.props.errors?.member" tone="danger">{{ page.props.errors.member }}</Alert>
                 <Alert v-if="page.props.errors?.invitation" tone="danger">{{ page.props.errors.invitation }}</Alert>
 
@@ -84,15 +84,7 @@ function submitInvitation() {
                     </template>
                     <template #cell-actions="{ row }">
                         <div class="flex justify-end">
-                            <Link
-                                v-if="row.can_suspend"
-                                :href="`/plataforma/organization-members/${row.id}/suspend`"
-                                method="patch"
-                                as="button"
-                                class="inline-flex h-8 items-center justify-center rounded-lg bg-red-600 px-3 text-[13px] font-semibold text-white hover:bg-red-700"
-                            >
-                                Suspender
-                            </Link>
+                            <Button v-if="row.can_suspend" size="sm" variant="danger" @click="confirmVisit(`/plataforma/organization-members/${row.id}/suspend`, { method: 'patch', title: `Suspender ${row.name}?`, message: 'A pessoa perde o acesso ao escritório até ser reativada. O histórico é mantido.', confirmLabel: 'Suspender', tone: 'danger' })">Suspender</Button>
                             <Link
                                 v-if="row.can_reactivate"
                                 :href="`/plataforma/organization-members/${row.id}/reactivate`"
@@ -126,15 +118,7 @@ function submitInvitation() {
                     </template>
                     <template #cell-actions="{ row }">
                         <div class="flex justify-end">
-                            <Link
-                                v-if="row.can_cancel"
-                                :href="`/plataforma/organization-invitations/${row.id}`"
-                                method="delete"
-                                as="button"
-                                class="inline-flex h-8 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-[13px] font-semibold text-slate-800 hover:bg-slate-50"
-                            >
-                                Cancelar
-                            </Link>
+                            <Button v-if="row.can_cancel" size="sm" variant="secondary" @click="confirmVisit(`/plataforma/organization-invitations/${row.id}`, { method: 'delete', title: 'Cancelar este convite?', message: 'O link enviado deixa de funcionar.', confirmLabel: 'Cancelar convite', cancelLabel: 'Manter', tone: 'danger' })">Cancelar</Button>
                         </div>
                     </template>
                 </DataTable>

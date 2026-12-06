@@ -2,7 +2,6 @@
 import { ref, watch, computed } from 'vue';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
 import Pagination from '../../Components/Data/Pagination.vue';
 import Modal from '../../Components/Overlays/Modal.vue';
@@ -159,8 +158,6 @@ function submitCreate() {
     <Head title="Clientes" />
     <AppLayout title="Clientes" active-nav="clients" :breadcrumbs="[{ label: 'Clientes' }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
             <DataTable :columns="columns" :rows="clients.data" empty-title="Nenhum cliente encontrado">
                 <template #toolbar>

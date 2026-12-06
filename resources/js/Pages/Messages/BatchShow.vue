@@ -1,11 +1,11 @@
 <script setup>
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import Button from '../../Components/UI/Button.vue';
 import Card from '../../Components/UI/Card.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
+import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
 const props = defineProps({
     batch: { type: Object, required: true },
@@ -37,12 +37,10 @@ function openWhatsApp(message) {
         :breadcrumbs="[{ label: 'Envio em lote', href: '/plataforma/messages/batch' }, { label: 'Lote' }]"
     >
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
             <Card :title="batch.template_name || 'Lote'">
                 <p class="text-sm text-slate-600">
-                    {{ batch.filter_label }} · {{ batch.channel_label }} · {{ batch.created_at }}
+                    {{ batch.filter_label }} · {{ batch.channel_label }} · <DisplayDate :value="batch.created_at" mode="datetime" />
                 </p>
                 <p v-if="batch.skipped_count" class="mt-2 text-sm text-amber-800">
                     {{ batch.skipped_count }} destinatários pulados na revisão.

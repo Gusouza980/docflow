@@ -1,14 +1,16 @@
 <script setup>
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import Card from '../../Components/UI/Card.vue';
 import Button from '../../Components/UI/Button.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
 import DatePicker from '../../Components/Forms/DatePicker.vue';
 import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
+import DisplayDate from '../../Components/UI/DisplayDate.vue';
+import { useConfirm } from '../../composables/useConfirm';
 
+const { confirm } = useConfirm();
 const props = defineProps({
     contract: { type: Object, required: true },
     can: { type: Object, default: () => ({}) },
@@ -41,8 +43,8 @@ function activate() {
     useForm({}).post(`/plataforma/contracts/${props.contract.id}/activate`, { preserveScroll: true });
 }
 
-function cancel() {
-    if (!window.confirm('Cancelar este contrato?')) {
+async function cancel() {
+    if (!(await confirm({ title: 'Cancelar este contrato?', message: 'A cobrança recorrente vinculada é pausada.', confirmLabel: 'Cancelar contrato', cancelLabel: 'Manter', tone: 'danger' }))) {
         return;
     }
 
@@ -58,8 +60,6 @@ function cancel() {
         :breadcrumbs="[{ label: 'Contratos', href: '/plataforma/contracts' }, { label: contract.code }]"
     >
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
             <Card :title="contract.code">
                 <div class="flex flex-wrap items-start justify-between gap-3">
@@ -70,7 +70,7 @@ function cancel() {
                             <span v-else>{{ contract.client_name }}</span>
                         </p>
                         <p class="mt-2 text-sm text-slate-700">{{ money(contract.amount_cents) }} · {{ contract.billing_interval_label }}</p>
-                        <p class="mt-1 text-sm text-slate-500">{{ contract.starts_at || '—' }} → {{ contract.ends_at || 'sem término' }}</p>
+                        <p class="mt-1 text-sm text-slate-500"><DisplayDate :value="contract.starts_at" mode="datetime" fallback="—" /> → <DisplayDate :value="contract.ends_at" fallback="sem término" /></p>
                     </div>
                     <Badge :tone="contract.is_expiring_soon ? 'warning' : 'secondary'">{{ contract.status_label }}</Badge>
                 </div>
@@ -102,7 +102,7 @@ function cancel() {
                         · {{ contract.receivable_recurrence.is_active ? 'Ativa' : 'Pausada' }}
                     </p>
                     <p v-if="contract.receivable_recurrence.end_date" class="text-xs text-slate-500">
-                        Até {{ contract.receivable_recurrence.end_date }}
+                        Até <DisplayDate :value="contract.receivable_recurrence.end_date" />
                     </p>
                     <Link :href="contract.receivable_recurrence.href" class="mt-2 text-sm font-semibold underline">Abrir financeiro</Link>
                 </div>

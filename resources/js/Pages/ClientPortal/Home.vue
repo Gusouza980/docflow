@@ -4,6 +4,7 @@ import ClientPortalLayout from '../../Layouts/ClientPortalLayout.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import Card from '../../Components/UI/Card.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
+import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
 defineProps({
     summary: { type: Object, required: true },
@@ -81,7 +82,7 @@ defineProps({
                                 <StatusPill :status="ticket.status" />
                                 <Badge v-if="ticket.can_rate" tone="warning">Avaliar</Badge>
                             </div>
-                            <p class="mt-1 text-xs text-slate-500">Atualizado em {{ ticket.updated_at }}</p>
+                            <p class="mt-1 text-xs text-slate-500">Atualizado em <DisplayDate :value="ticket.updated_at" mode="datetime" /></p>
                         </Link>
                         <p v-if="!summary.recentTickets.length" class="text-sm text-slate-500">Nenhum chamado registrado.</p>
                     </div>

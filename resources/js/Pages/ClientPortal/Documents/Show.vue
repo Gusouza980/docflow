@@ -7,6 +7,7 @@ import Badge from '../../../Components/UI/Badge.vue';
 import Button from '../../../Components/UI/Button.vue';
 import StatusPill from '../../../Components/UI/StatusPill.vue';
 import TextInput from '../../../Components/Forms/TextInput.vue';
+import DisplayDate from '../../../Components/UI/DisplayDate.vue';
 
 const props = defineProps({
     documentRequest: { type: Object, required: true },
@@ -52,7 +53,7 @@ function submitUpload(item) {
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <h2 class="text-xl font-semibold text-slate-950">{{ documentRequest.title }}</h2>
-                        <p class="mt-1 text-sm text-slate-500">Prazo geral: {{ documentRequest.due_at || 'Sem prazo' }}</p>
+                        <p class="mt-1 text-sm text-slate-500">Prazo geral: <DisplayDate :value="documentRequest.due_at" fallback="Sem prazo" /></p>
                         <p class="mt-2 text-sm text-slate-600">{{ documentRequest.received_items_count }} de {{ documentRequest.items_count }} itens enviados</p>
                     </div>
                     <StatusPill :status="documentRequest.status" />
@@ -72,7 +73,7 @@ function submitUpload(item) {
                     </div>
 
                     <p class="mt-3 text-sm leading-6 text-slate-600">{{ item.instructions || 'Sem instruções específicas.' }}</p>
-                    <p class="mt-2 text-sm text-slate-700">Prazo: {{ item.due_at || documentRequest.due_at || 'Sem prazo' }}</p>
+                    <p class="mt-2 text-sm text-slate-700">Prazo: <DisplayDate :value="item.due_at || documentRequest.due_at" fallback="Sem prazo" /></p>
 
                     <Alert v-if="item.rejection_reason" class="mt-4" tone="danger">
                         Documento recusado: {{ item.rejection_reason }}

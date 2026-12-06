@@ -1,6 +1,6 @@
 # Sprint ativa
 
-**Status:** Sprint 29 concluída; Sprint 30 planejada  
+**Status:** Sprint 30 em andamento (quase concluída)  
 **Última sync:** 2026-12-05  
 **Branch:** `feat/design-system` (empilhada sobre `fix/sprint-29-seguranca`)
 
@@ -27,7 +27,7 @@
 
 | Sprint | Foco | Estado |
 |--------|------|--------|
-| [30](sprint-30-camada-apresentacao/TASKS.md) | Camada de apresentação (rótulos, datas, design system) | [ ] |
+| [30](sprint-30-camada-apresentacao/TASKS.md) | Camada de apresentação (rótulos, datas, design system) | [~] |
 | [31](sprint-31-fluxos-conectados/TASKS.md) | Fluxos conectados (notificações, editar/cancelar) | [ ] |
 | [32](sprint-32-autorizacao-escopo/TASKS.md) | Autorização e escopo | [ ] |
 | [33](sprint-33-robustez/TASKS.md) | Robustez (armazenamento, 2FA, desempenho) | [ ] |

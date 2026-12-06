@@ -131,8 +131,6 @@ function exportSpreadsheet(reportType) {
     <Head title="Relatórios" />
     <AppLayout title="Relatórios e indicadores" active-nav="reports" :breadcrumbs="[{ label: 'Relatórios' }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
             <div class="rounded-lg border border-slate-200 bg-white p-4">
                 <form class="grid gap-3 lg:grid-cols-[1fr_1fr_1fr_auto]" @submit.prevent="applyFilters">
                     <DatePicker id="reports-start" v-model="filterForm.start_date" label="Início" />

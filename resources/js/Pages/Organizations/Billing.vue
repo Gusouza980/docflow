@@ -2,14 +2,16 @@
 import { computed, ref } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import Card from '../../Components/UI/Card.vue';
 import Button from '../../Components/UI/Button.vue';
 import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import Modal from '../../Components/Overlays/Modal.vue';
 import Select from '../../Components/Forms/Select.vue';
+import { useLabels } from '../../composables/useLabels';
+import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
+const { label: labelFor } = useLabels();
 const props = defineProps({
     summary: { type: Object, required: true },
     subscription: { type: Object, default: null },
@@ -59,16 +61,14 @@ function submitCancel() {
     <Head title="Billing" />
     <AppLayout title="Billing e assinatura" active-nav="organizations" :breadcrumbs="[{ label: 'Organizações', href: '/plataforma/organizations' }, { label: 'Billing' }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
             <Card :title="summary.plan.name">
                 <p class="text-sm text-slate-600">{{ summary.plan.description }}</p>
                 <p class="mt-2 text-2xl font-semibold">{{ money(summary.plan.price_cents) }}<span class="text-sm font-normal text-slate-500"> / mês</span></p>
                 <div v-if="subscription" class="mt-3 flex flex-wrap gap-2 text-sm">
-                    <Badge tone="neutral">Status: {{ subscription.status }}</Badge>
+                    <Badge tone="neutral">Status: {{ labelFor('status', subscription.status) }}</Badge>
                     <span v-if="subscription.cancel_at_period_end" class="rounded-lg bg-amber-50 px-2 py-1 text-amber-900">Cancelamento agendado</span>
-                    <span v-if="subscription.current_period_end" class="text-slate-500">Período até {{ subscription.current_period_end }}</span>
+                    <span v-if="subscription.current_period_end" class="text-slate-500">Período até <DisplayDate :value="subscription.current_period_end" /></span>
                 </div>
                 <div class="mt-4 flex flex-wrap gap-2">
                     <Button size="sm" @click="planModalOpen = true">Alterar plano</Button>
@@ -80,14 +80,14 @@ function submitCancel() {
                 <Card title="Próxima fatura">
                     <div v-if="nextOpenInvoice" class="text-sm">
                         <p class="text-2xl font-semibold">{{ money(nextOpenInvoice.amount_cents) }}</p>
-                        <p class="mt-1 text-slate-500">Vencimento: {{ nextOpenInvoice.due_at }}</p>
+                        <p class="mt-1 text-slate-500">Vencimento: <DisplayDate :value="nextOpenInvoice.due_at" /></p>
                     </div>
                     <p v-else class="text-sm text-slate-500">Nenhuma fatura em aberto.</p>
                 </Card>
                 <Card title="Última fatura paga">
                     <div v-if="lastPaidInvoice" class="text-sm">
                         <p class="text-2xl font-semibold">{{ money(lastPaidInvoice.amount_cents) }}</p>
-                        <p class="mt-1 text-slate-500">Paga em {{ lastPaidInvoice.paid_at }}</p>
+                        <p class="mt-1 text-slate-500">Paga em <DisplayDate :value="lastPaidInvoice.paid_at" mode="datetime" /></p>
                     </div>
                     <p v-else class="text-sm text-slate-500">Nenhum pagamento registrado ainda.</p>
                 </Card>
@@ -98,11 +98,11 @@ function submitCancel() {
                     <div v-for="invoice in invoices" :key="invoice.id" class="flex items-center justify-between gap-3 py-3 text-sm">
                         <div>
                             <p class="font-medium">{{ money(invoice.amount_cents) }}</p>
-                            <p class="text-slate-500">{{ invoice.period_start }} — {{ invoice.period_end }}</p>
+                            <p class="text-slate-500">{{ invoice.period_start }} — <DisplayDate :value="invoice.period_end" /></p>
                         </div>
                         <div class="text-right">
-                            <Badge :tone="invoice.status === 'paid' ? 'success' : invoice.status === 'open' ? 'warning' : 'neutral'">{{ invoice.status }}</Badge>
-                            <p class="mt-1 text-xs text-slate-500">{{ invoice.status === 'paid' ? invoice.paid_at : invoice.due_at }}</p>
+                            <Badge :tone="invoice.status === 'paid' ? 'success' : invoice.status === 'open' ? 'warning' : 'neutral'">{{ labelFor('status', invoice.status) }}</Badge>
+                            <p class="mt-1 text-xs text-slate-500"><DisplayDate :value="invoice.status === 'paid' ? invoice.paid_at : invoice.due_at" /></p>
                         </div>
                     </div>
                 </div>

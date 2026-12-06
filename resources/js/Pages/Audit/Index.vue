@@ -1,7 +1,6 @@
 <script setup>
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
 import Card from '../../Components/UI/Card.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
@@ -23,7 +22,7 @@ const filterForm = useForm({
 });
 
 const logColumns = [
-    { key: 'action', label: 'Ação' },
+    { key: 'action_label', label: 'Ação' },
     { key: 'user', label: 'Usuário' },
     { key: 'created_at', label: 'Quando' },
 ];
@@ -44,7 +43,6 @@ function applyFilters() {
     <Head title="Auditoria" />
     <AppLayout title="Auditoria e observabilidade" active-nav="audit" :breadcrumbs="[{ label: 'Auditoria' }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
 
             <div class="grid gap-4 md:grid-cols-2">
                 <Card title="Jobs com falha">

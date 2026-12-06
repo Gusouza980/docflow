@@ -1,11 +1,12 @@
 <script setup>
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import PlatformLayout from '../../../Layouts/PlatformLayout.vue';
-import Alert from '../../../Components/Feedback/Alert.vue';
 import DataTable from '../../../Components/Data/DataTable.vue';
 import Button from '../../../Components/UI/Button.vue';
 import Badge from '../../../Components/UI/Badge.vue';
+import { useLabels } from '../../../composables/useLabels';
 
+const { label: labelFor } = useLabels();
 defineProps({
     invoices: { type: Array, default: () => [] },
     filters: { type: Object, default: () => ({ status: '', overdue: false }) },
@@ -32,7 +33,6 @@ function applyFilter(overdue = false, status = '') {
     <Head title="Platform · Faturas" />
     <PlatformLayout title="Faturas SaaS" active-nav="invoices" :breadcrumbs="[{ label: 'Faturas' }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
             <div class="flex flex-wrap gap-2">
                 <Button size="sm" variant="secondary" @click="applyFilter(false, '')">Todas</Button>
                 <Button size="sm" variant="secondary" @click="applyFilter(false, 'open')">Em aberto</Button>
@@ -44,7 +44,7 @@ function applyFilter(overdue = false, status = '') {
                 </template>
                 <template #cell-amount_cents="{ row }">{{ money(row.amount_cents) }}</template>
                 <template #cell-status="{ row }">
-                    <Badge :tone="row.status === 'paid' ? 'success' : row.is_overdue ? 'danger' : 'warning'">{{ row.status }}</Badge>
+                    <Badge :tone="row.status === 'paid' ? 'success' : row.is_overdue ? 'danger' : 'warning'">{{ labelFor('status', row.status) }}</Badge>
                 </template>
                 <template #cell-actions="{ row }">
                     <div v-if="row.status === 'open'" class="flex gap-2">

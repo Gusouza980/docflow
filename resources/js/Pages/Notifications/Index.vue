@@ -49,9 +49,6 @@ function formatTime(iso) {
                 <Button v-if="unread_count" size="sm" variant="secondary" @click="markAllRead">Marcar todas como lidas</Button>
             </div>
 
-            <div v-if="page.props.flash?.status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-                {{ page.props.flash.status }}
-            </div>
 
             <article
                 v-for="notification in notifications"

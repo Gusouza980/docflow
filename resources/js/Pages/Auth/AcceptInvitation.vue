@@ -4,7 +4,9 @@ import AuthLayout from '../../Layouts/AuthLayout.vue';
 import Alert from '../../Components/Feedback/Alert.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import Button from '../../Components/UI/Button.vue';
+import { useLabels } from '../../composables/useLabels';
 
+const { label: labelFor } = useLabels();
 const props = defineProps({
     invitation: { type: Object, required: true },
 });
@@ -28,7 +30,7 @@ function submit() {
             <p class="mt-1 font-semibold text-slate-950">{{ invitation.organization?.name }}</p>
             <div class="mt-4 flex flex-wrap gap-2">
                 <Badge tone="primary">{{ invitation.email }}</Badge>
-                <Badge tone="secondary">{{ invitation.role }}</Badge>
+                <Badge tone="secondary">{{ labelFor('role', invitation.role) }}</Badge>
             </div>
         </div>
 

@@ -1,7 +1,6 @@
 <script setup>
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import Card from '../../Components/UI/Card.vue';
 import Badge from '../../Components/UI/Badge.vue';
 
@@ -17,8 +16,6 @@ const money = (cents) => new Intl.NumberFormat('pt-BR', { style: 'currency', cur
     <Head title="Plano e uso" />
     <AppLayout title="Plano e uso" active-nav="organizations" :breadcrumbs="[{ label: 'Organizações', href: '/plataforma/organizations' }, { label: 'Plano' }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
             <Card :title="summary.plan.name">
                 <p class="text-sm text-slate-600">{{ summary.plan.description }}</p>

@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import ClientPortalLayout from '../../../Layouts/ClientPortalLayout.vue';
 import StatusPill from '../../../Components/UI/StatusPill.vue';
+import DisplayDate from '../../../Components/UI/DisplayDate.vue';
 
 defineProps({
     documentRequests: { type: Array, default: () => [] },
@@ -24,7 +25,7 @@ defineProps({
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <h2 class="text-lg font-semibold text-slate-950">{{ request.title }}</h2>
-                            <p class="mt-1 text-sm text-slate-500">Prazo: {{ request.due_at || 'Sem prazo' }}</p>
+                            <p class="mt-1 text-sm text-slate-500">Prazo: <DisplayDate :value="request.due_at" fallback="Sem prazo" /></p>
                             <p class="mt-2 text-sm text-slate-600">{{ request.received_items_count }} de {{ request.items_count }} itens enviados</p>
                         </div>
                         <StatusPill :status="request.status" />

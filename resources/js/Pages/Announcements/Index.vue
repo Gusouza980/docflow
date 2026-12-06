@@ -3,7 +3,6 @@ import DateTimePicker from '../../Components/Forms/DateTimePicker.vue';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
 import Modal from '../../Components/Overlays/Modal.vue';
 import Button from '../../Components/UI/Button.vue';
@@ -12,7 +11,9 @@ import TextInput from '../../Components/Forms/TextInput.vue';
 import DatePicker from '../../Components/Forms/DatePicker.vue';
 import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
+import { useConfirm } from '../../composables/useConfirm';
 
+const { confirm } = useConfirm();
 const props = defineProps({
     announcements: { type: Array, default: () => [] },
     options: { type: Object, required: true },
@@ -71,8 +72,8 @@ function submitEdit() {
     editForm.patch(`/plataforma/announcements/${selectedAnnouncement.value.id}`, { preserveScroll: true, onSuccess: () => editModalOpen.value = false });
 }
 
-function destroyAnnouncement(announcement) {
-    if (!window.confirm('Remover este comunicado?')) {
+async function destroyAnnouncement(announcement) {
+    if (!(await confirm({ title: 'Remover este comunicado?', message: 'Ele deixa de aparecer no portal dos clientes.', confirmLabel: 'Remover', tone: 'danger' }))) {
         return;
     }
 
@@ -84,8 +85,6 @@ function destroyAnnouncement(announcement) {
     <Head title="Comunicados" />
     <AppLayout title="Comunicados" active-nav="announcements" :breadcrumbs="[{ label: 'Portal', href: '/plataforma/portal' }, { label: 'Comunicados' }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
             <DataTable :columns="columns" :rows="announcements" empty-title="Nenhum comunicado encontrado">
                 <template #toolbar>

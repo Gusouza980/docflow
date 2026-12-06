@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
 import ClientPortalLayout from '../../Layouts/ClientPortalLayout.vue';
+import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
 defineProps({
     announcements: { type: Array, default: () => [] },
@@ -32,7 +33,7 @@ defineProps({
                 <div class="mt-4 grid gap-4">
                     <article v-for="announcement in announcements" :key="announcement.id" class="border-b border-slate-100 pb-4 last:border-0 last:pb-0">
                         <h3 class="font-medium text-slate-950">{{ announcement.title }}</h3>
-                        <p class="mt-1 text-xs text-slate-500">{{ announcement.published_at }}</p>
+                        <p class="mt-1 text-xs text-slate-500"><DisplayDate :value="announcement.published_at" mode="datetime" /></p>
                         <p class="mt-2 text-sm leading-6 text-slate-600">{{ announcement.body }}</p>
                     </article>
                     <p v-if="!announcements.length" class="text-sm text-slate-500">Nenhum comunicado publicado.</p>
@@ -46,7 +47,7 @@ defineProps({
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div>
                                 <h3 class="font-medium text-slate-950">{{ report.title }}</h3>
-                                <p class="mt-1 text-xs text-slate-500">Liberado em {{ report.released_at }}</p>
+                                <p class="mt-1 text-xs text-slate-500">Liberado em <DisplayDate :value="report.released_at" mode="datetime" /></p>
                                 <p class="mt-2 text-sm text-slate-600">
                                     Tarefas concluídas: {{ report.summary?.tasks_completed ?? 0 }} · Chamados abertos: {{ report.summary?.tickets_open ?? 0 }}
                                 </p>

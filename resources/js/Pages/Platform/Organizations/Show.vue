@@ -12,7 +12,10 @@ import Select from '../../../Components/Forms/Select.vue';
 import TextareaInput from '../../../Components/Forms/TextareaInput.vue';
 import TextInput from '../../../Components/Forms/TextInput.vue';
 import StatusPill from '../../../Components/UI/StatusPill.vue';
+import { useLabels } from '../../../composables/useLabels';
+import DisplayDate from '../../../Components/UI/DisplayDate.vue';
 
+const { label: labelFor } = useLabels();
 const props = defineProps({
     organization: { type: Object, required: true },
     planSummary: { type: Object, default: null },
@@ -61,7 +64,7 @@ const memberColumns = [
 ];
 
 const auditColumns = [
-    { key: 'action', label: 'Ação' },
+    { key: 'action_label', label: 'Ação' },
     { key: 'admin', label: 'Admin' },
     { key: 'created_at', label: 'Quando' },
 ];
@@ -121,7 +124,6 @@ function impersonateOwner() {
     <Head :title="`Platform · ${organization.name}`" />
     <PlatformLayout :title="organization.name" active-nav="organizations" :breadcrumbs="[{ label: 'Organizações', href: '/admin/organizations' }, { label: organization.name }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
             <Alert v-if="page.props.flash?.reset_url" tone="info">
                 Link para definir senha (copie se o e-mail não chegar): {{ page.props.flash.reset_url }}
             </Alert>
@@ -129,7 +131,7 @@ function impersonateOwner() {
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <StatusPill :status="organization.status" />
-                    <p class="text-sm text-slate-500">Criada em {{ organization.created_at }}</p>
+                    <p class="text-sm text-slate-500">Criada em <DisplayDate :value="organization.created_at" mode="datetime" /></p>
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <Button :disabled="impersonateForm.processing" @click="impersonateOwner">Acessar como dono</Button>
@@ -163,10 +165,10 @@ function impersonateOwner() {
                 <dl class="mb-4 grid gap-2 text-sm sm:grid-cols-2">
                     <div><dt class="text-slate-500">Status</dt><dd class="font-semibold capitalize">{{ subscription.status.replace('_', ' ') }}</dd></div>
                     <div><dt class="text-slate-500">Plano</dt><dd class="font-semibold">{{ subscription.plan_name || '—' }}</dd></div>
-                    <div v-if="subscription.trial_ends_at"><dt class="text-slate-500">Trial até</dt><dd>{{ subscription.trial_ends_at }}</dd></div>
+                    <div v-if="subscription.trial_ends_at"><dt class="text-slate-500">Trial até</dt><dd><DisplayDate :value="subscription.trial_ends_at" mode="datetime" /></dd></div>
                     <div v-if="subscription.trial_days_left !== null"><dt class="text-slate-500">Dias restantes</dt><dd>{{ subscription.trial_days_left }}</dd></div>
-                    <div v-if="subscription.current_period_end"><dt class="text-slate-500">Período até</dt><dd>{{ subscription.current_period_end }}</dd></div>
-                    <div v-if="subscription.past_due_at"><dt class="text-slate-500">Inadimplente desde</dt><dd>{{ subscription.past_due_at }}</dd></div>
+                    <div v-if="subscription.current_period_end"><dt class="text-slate-500">Período até</dt><dd><DisplayDate :value="subscription.current_period_end" /></dd></div>
+                    <div v-if="subscription.past_due_at"><dt class="text-slate-500">Inadimplente desde</dt><dd><DisplayDate :value="subscription.past_due_at" mode="datetime" /></dd></div>
                 </dl>
                 <form class="mb-4 grid gap-3 sm:grid-cols-[1fr_auto]" @submit.prevent="changeSubscriptionPlan">
                     <Select id="subscription-plan" v-model="subscriptionPlanForm.plan_id" label="Alterar plano da assinatura" :options="planOptions" :error="subscriptionPlanForm.errors.plan_id" />
@@ -200,7 +202,7 @@ function impersonateOwner() {
 
             <Card title="Override temporário">
                 <div v-if="activeOverride" class="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-                    <p>Override ativo{{ activeOverride.expires_at ? ` até ${activeOverride.expires_at}` : '' }}.</p>
+                    <p>Override ativo<template v-if="activeOverride.expires_at"> até <DisplayDate :value="activeOverride.expires_at" /></template>.</p>
                     <p v-if="activeOverride.reason" class="mt-1">{{ activeOverride.reason }}</p>
                     <Button class="mt-2" size="sm" variant="secondary" @click="removeOverride">Remover override</Button>
                 </div>
@@ -227,7 +229,7 @@ function impersonateOwner() {
 
             <DataTable :columns="auditColumns" :rows="recentAuditLogs" empty-title="Nenhum evento registrado">
                 <template #toolbar><div class="border-b border-slate-200 px-4 py-3"><h2 class="text-sm font-semibold text-slate-950">Auditoria platform (recente)</h2></div></template>
-                <template #cell-action="{ row }"><span class="font-mono text-xs">{{ row.action }}</span></template>
+                <template #cell-action_label="{ row }">{{ row.action_label }}</template>
             </DataTable>
         </div>
 

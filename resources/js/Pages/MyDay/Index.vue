@@ -1,10 +1,10 @@
 <script setup>
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
 import Badge from '../../Components/UI/Badge.vue';
+import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
 defineProps({
     sections: { type: Array, default: () => [] },
@@ -26,7 +26,6 @@ const columns = [
     <Head title="Meu dia" />
     <AppLayout title="Meu dia" active-nav="my-day" :breadcrumbs="[{ label: 'Meu dia' }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
             <p class="text-sm text-slate-600">
                 {{ counts.total || 0 }} pendência(s) no seu escopo — tarefas, documentos, prazos, cobranças e chamados.
             </p>
@@ -52,7 +51,7 @@ const columns = [
                 </template>
                 <template #cell-due_at="{ row }">
                     <div class="flex items-center gap-2">
-                        <span>{{ row.due_at || '—' }}</span>
+                        <span><DisplayDate :value="row.due_at" fallback="—" /></span>
                         <Badge v-if="row.overdue" tone="danger">Atrasado</Badge>
                     </div>
                 </template>

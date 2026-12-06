@@ -1,5 +1,7 @@
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3';
+import ToastHost from '../Components/Feedback/ToastHost.vue';
+import { useFlashToasts } from '../composables/useFlashToasts';
 
 defineProps({
     title: { type: String, default: 'Docflow Platform' },
@@ -8,6 +10,8 @@ defineProps({
 });
 
 const page = usePage();
+
+useFlashToasts();
 const user = page.props.auth?.user ?? { name: 'Admin', email: '' };
 
 const items = [
@@ -83,5 +87,6 @@ const items = [
                 </main>
             </div>
         </div>
-    </div>
+        <ToastHost />
+</div>
 </template>

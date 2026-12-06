@@ -2,7 +2,6 @@
 import { ref, computed } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import Card from '../../Components/UI/Card.vue';
 import Button from '../../Components/UI/Button.vue';
 import Badge from '../../Components/UI/Badge.vue';
@@ -13,7 +12,9 @@ import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import DatePicker from '../../Components/Forms/DatePicker.vue';
 import Select from '../../Components/Forms/Select.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
+import { useLabels } from '../../composables/useLabels';
 
+const { label: labelFor } = useLabels();
 const props = defineProps({
     document: { type: Object, required: true },
     options: { type: Object, required: true },
@@ -78,8 +79,6 @@ function submitVersion() {
     <Head :title="document.title" />
     <AppLayout :title="document.title" active-nav="documents" :breadcrumbs="[{ label: 'Documentos', href: '/plataforma/documents' }, { label: document.title }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
             <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
@@ -132,7 +131,7 @@ function submitVersion() {
                                 <Badge :tone="version.replaced_at ? 'neutral' : 'success'">{{ version.replaced_at ? 'Substituída' : 'Atual' }}</Badge>
                             </div>
                             <p class="mt-1 text-sm text-slate-700">{{ version.original_name }}</p>
-                            <p class="mt-1 text-xs text-slate-500">{{ version.source }} · {{ version.uploaded_by || 'Usuário' }}</p>
+                            <p class="mt-1 text-xs text-slate-500">{{ labelFor('document_source', version.source) }} · {{ version.uploaded_by || 'Usuário' }}</p>
                         </div>
                     </div>
                 </Card>

@@ -2,7 +2,6 @@
 import { computed } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import PlatformLayout from '../../../Layouts/PlatformLayout.vue';
-import Alert from '../../../Components/Feedback/Alert.vue';
 import Button from '../../../Components/UI/Button.vue';
 import Card from '../../../Components/UI/Card.vue';
 import TextInput from '../../../Components/Forms/TextInput.vue';
@@ -57,7 +56,6 @@ function submit() {
     <Head :title="isEditing ? `Editar ${plan.name}` : 'Novo plano'" />
     <PlatformLayout :title="isEditing ? `Editar ${plan.name}` : 'Novo plano'" active-nav="plans">
         <form class="grid max-w-3xl gap-4" @submit.prevent="submit">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
             <Card title="Dados gerais">
                 <div class="grid gap-3">
                     <TextInput id="plan-slug" v-model="form.slug" label="Slug" required :error="form.errors.slug" />

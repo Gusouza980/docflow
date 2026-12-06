@@ -10,6 +10,7 @@ import StarRating from '../../../Components/UI/StarRating.vue';
 import StatusPill from '../../../Components/UI/StatusPill.vue';
 import TextInput from '../../../Components/Forms/TextInput.vue';
 import TextareaInput from '../../../Components/Forms/TextareaInput.vue';
+import DisplayDate from '../../../Components/UI/DisplayDate.vue';
 
 const props = defineProps({
     tickets: { type: Array, default: () => [] },
@@ -84,7 +85,7 @@ function submitTicket() {
                         <Badge v-else-if="ticket.can_rate" tone="warning">Avalie o atendimento</Badge>
                         <StarRating v-else-if="ticket.has_rating" :model-value="ticket.rating_score" readonly size="sm" />
                     </div>
-                    <p class="mt-2 text-sm text-slate-500">{{ ticket.messages_count }} mensagens · aberta em {{ ticket.created_at }}</p>
+                    <p class="mt-2 text-sm text-slate-500">{{ ticket.messages_count }} mensagens · aberta em <DisplayDate :value="ticket.created_at" mode="datetime" /></p>
                 </button>
             </div>
 

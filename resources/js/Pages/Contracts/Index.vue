@@ -2,7 +2,6 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
 import Modal from '../../Components/Overlays/Modal.vue';
 import Button from '../../Components/UI/Button.vue';
@@ -14,6 +13,7 @@ import Select from '../../Components/Forms/Select.vue';
 import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import { formatBrlCurrency } from '../../lib/money';
+import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
 const props = defineProps({
     contracts: { type: Array, default: () => [] },
@@ -82,8 +82,6 @@ const statusTone = (status) => {
     <Head title="Contratos" />
     <AppLayout title="Contratos" active-nav="contracts" :breadcrumbs="[{ label: 'Contratos' }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
             <DataTable :columns="columns" :rows="contracts" empty-title="Nenhum contrato encontrado">
                 <template #toolbar>
@@ -126,7 +124,7 @@ const statusTone = (status) => {
                     </Badge>
                 </template>
                 <template #cell-period="{ row }">
-                    <p class="text-sm text-slate-700">{{ row.starts_at || '—' }} → {{ row.ends_at || 'sem término' }}</p>
+                    <p class="text-sm text-slate-700"><DisplayDate :value="row.starts_at" mode="datetime" fallback="—" /> → <DisplayDate :value="row.ends_at" fallback="sem término" /></p>
                 </template>
                 <template #cell-actions="{ row }">
                     <div class="flex justify-end">

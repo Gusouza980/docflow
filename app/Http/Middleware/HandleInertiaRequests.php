@@ -11,6 +11,7 @@ use App\Support\Billing\OrganizationAccessibility;
 use App\Support\Billing\PlanLimitChecker;
 use App\Support\BuildsClientPortalDashboard;
 use App\Support\Impersonation;
+use App\Support\Labels;
 use App\Support\WebOrganizationContext;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -117,6 +118,7 @@ class HandleInertiaRequests extends Middleware
                         : 0,
                 ],
             ],
+            'labels' => fn () => Labels::all(),
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),
                 'error' => fn () => $request->session()->get('error'),

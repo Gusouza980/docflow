@@ -1,7 +1,6 @@
 <script setup>
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import PlatformLayout from '../../../Layouts/PlatformLayout.vue';
-import Alert from '../../../Components/Feedback/Alert.vue';
 import Card from '../../../Components/UI/Card.vue';
 import Button from '../../../Components/UI/Button.vue';
 
@@ -28,7 +27,6 @@ const money = (cents) => new Intl.NumberFormat('pt-BR', { style: 'currency', cur
     <Head title="Platform · Dashboard" />
     <PlatformLayout title="Dashboard da plataforma" active-nav="dashboard">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
 
             <p class="text-sm text-slate-600">
                 Visão global dos tenants cadastrados no Docflow. Use o menu Organizações para suspender, reativar ou registrar notas internas.

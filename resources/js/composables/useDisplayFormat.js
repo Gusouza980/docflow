@@ -37,14 +37,26 @@ function parseDisplayDate(value) {
     return Number.isNaN(date.getTime()) ? null : date;
 }
 
+// Some payloads still arrive formatted by the backend (DisplayFormat). Accept
+// them as-is so <DisplayDate> is safe to use on every date field.
+const PREFORMATTED = /^\d{2}\/\d{2}\/\d{4}(?: \d{2}:\d{2})?$/;
+
 export function useDisplayFormat() {
     function formatDate(value) {
+        if (typeof value === 'string' && PREFORMATTED.test(value)) {
+            return value.slice(0, 10);
+        }
+
         const date = parseDisplayDate(value);
 
         return date ? dateFormatter.format(date) : '';
     }
 
     function formatDateTime(value) {
+        if (typeof value === 'string' && PREFORMATTED.test(value)) {
+            return value;
+        }
+
         const date = parseDisplayDate(value);
 
         return date ? dateTimeFormatter.format(date) : '';

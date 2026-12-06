@@ -77,7 +77,6 @@ function applyFilters() {
     <Head title="Platform · Organizações" />
     <PlatformLayout title="Organizações (tenants)" active-nav="organizations" :breadcrumbs="[{ label: 'Organizações' }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
             <Alert v-if="page.props.flash?.reset_url" tone="info">
                 Link para definir senha (copie se o e-mail não chegar): {{ page.props.flash.reset_url }}
             </Alert>

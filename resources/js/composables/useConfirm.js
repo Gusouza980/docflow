@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/vue3';
 import { reactive } from 'vue';
 
 const state = reactive({
@@ -37,4 +38,20 @@ export function useConfirm() {
     }
 
     return { state, confirm, settle };
+}
+
+/**
+ * Confirm first, then run an Inertia visit (delete / patch / post).
+ *
+ *   const confirmVisit = useConfirmedVisit();
+ *   confirmVisit('/plataforma/client-contacts/3', { method: 'delete', title: 'Remover contato?', tone: 'danger' });
+ */
+export function useConfirmedVisit() {
+    const { confirm } = useConfirm();
+
+    return async function confirmVisit(url, { method = 'post', data = {}, ...dialog } = {}) {
+        if (await confirm(dialog)) {
+            router.visit(url, { method, data, preserveScroll: true });
+        }
+    };
 }

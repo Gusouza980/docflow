@@ -18,6 +18,7 @@ use App\Support\Billing\OrganizationAccessibility;
 use App\Support\Billing\PlanLimitChecker;
 use App\Support\Billing\ResolvesOrganizationPlan;
 use App\Support\DisplayFormat;
+use App\Support\Labels;
 use App\Support\PlatformOrganizationMetrics;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -140,6 +141,7 @@ class OrganizationController extends Controller
             ->map(fn (PlatformAuditLog $log): array => [
                 'id' => $log->id,
                 'action' => $log->action,
+                'action_label' => Labels::auditAction($log->action),
                 'admin' => $log->platformAdmin?->name,
                 'metadata' => $log->metadata ?? [],
                 'created_at' => DisplayFormat::dateTime($log->created_at),

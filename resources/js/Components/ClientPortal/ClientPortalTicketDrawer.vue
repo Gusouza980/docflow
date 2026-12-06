@@ -8,6 +8,7 @@ import Button from '../UI/Button.vue';
 import StarRating from '../UI/StarRating.vue';
 import StatusPill from '../UI/StatusPill.vue';
 import TextareaInput from '../Forms/TextareaInput.vue';
+import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
 const props = defineProps({
     open: { type: Boolean, default: false },
@@ -216,7 +217,7 @@ function closeDrawer() {
             <div class="flex flex-wrap items-center gap-2">
                 <StatusPill :status="ticket.status" />
                 <Badge v-if="ticket.needs_response" tone="warning">Aguardando sua resposta</Badge>
-                <span class="text-xs text-slate-500">Atualizado em {{ ticket.updated_at }}</span>
+                <span class="text-xs text-slate-500">Atualizado em <DisplayDate :value="ticket.updated_at" mode="datetime" /></span>
             </div>
 
             <Alert v-if="ticket.needs_response" tone="warning">
@@ -309,7 +310,7 @@ function closeDrawer() {
             <section v-else-if="ticket.rating" class="grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
                 <div>
                     <h3 class="text-sm font-semibold text-slate-950">Sua avaliação</h3>
-                    <p class="mt-1 text-xs text-slate-500">Enviada em {{ ticket.rating.rated_at }}</p>
+                    <p class="mt-1 text-xs text-slate-500">Enviada em <DisplayDate :value="ticket.rating.rated_at" mode="datetime" /></p>
                 </div>
                 <StarRating :model-value="ticket.rating.score" readonly />
                 <p v-if="ticket.rating.comment" class="text-sm text-slate-700">{{ ticket.rating.comment }}</p>

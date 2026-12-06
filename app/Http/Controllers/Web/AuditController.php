@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\SchedulerRunLog;
 use App\Support\Billing\PlanLimitChecker;
+use App\Support\Labels;
 use App\Support\WebOrganizationContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,6 +50,7 @@ class AuditController extends Controller
                 'data' => $logs->getCollection()->map(fn (AuditLog $log): array => [
                     'id' => $log->id,
                     'action' => $log->action,
+                    'action_label' => Labels::auditAction($log->action),
                     'user' => $log->user?->name,
                     'metadata' => $log->metadata ?? [],
                     'ip_address' => $log->ip_address,
@@ -62,7 +64,7 @@ class AuditController extends Controller
                 ],
             ],
             'filters' => ['action' => $action],
-            'actionOptions' => $actions->map(fn (string $value): array => ['value' => $value, 'label' => $value])->all(),
+            'actionOptions' => $actions->map(fn (string $value): array => ['value' => $value, 'label' => Labels::auditAction($value)])->all(),
             'observability' => [
                 'failed_jobs_count' => DB::table('failed_jobs')->count(),
                 'scheduler_runs' => SchedulerRunLog::query()

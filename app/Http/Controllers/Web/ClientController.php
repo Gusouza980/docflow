@@ -34,6 +34,7 @@ use App\Support\Billing\PlanLimitChecker;
 use App\Support\BuildsClientPortalDashboard;
 use App\Support\BuildsTicketHubPayload;
 use App\Support\DisplayFormat;
+use App\Support\Labels;
 use App\Support\WebOrganizationContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -154,6 +155,7 @@ class ClientController extends Controller
             ->map(fn (AuditLog $event): array => [
                 'id' => $event->id,
                 'action' => $event->action,
+                'action_label' => Labels::auditAction($event->action),
                 'created_at' => $event->created_at?->toISOString(),
                 'user_name' => $event->user?->name,
             ]);

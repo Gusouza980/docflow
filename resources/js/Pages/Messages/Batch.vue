@@ -1,7 +1,6 @@
 <script setup>
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import Button from '../../Components/UI/Button.vue';
 import Card from '../../Components/UI/Card.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
@@ -79,8 +78,6 @@ function sendBatch() {
         :breadcrumbs="[{ label: 'Portal', href: '/plataforma/portal' }, { label: 'Envio em lote' }]"
     >
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
             <Card title="Quem recebe">
                 <p class="mb-4 text-sm text-slate-600">

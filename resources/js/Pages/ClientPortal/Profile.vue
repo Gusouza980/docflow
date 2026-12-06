@@ -4,6 +4,7 @@ import ClientPortalLayout from '../../Layouts/ClientPortalLayout.vue';
 import Alert from '../../Components/Feedback/Alert.vue';
 import Button from '../../Components/UI/Button.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
+import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
 const props = defineProps({
     profile: { type: Object, required: true },
@@ -26,7 +27,7 @@ function submitProfile() {
     <ClientPortalLayout title="Meus dados" active-nav="more">
         <div class="mx-auto max-w-xl grid gap-6">
             <Alert v-if="profile.pending_request" tone="warning">
-                Alterações de e-mail ou telefone aguardam revisão da equipe desde {{ profile.pending_request.created_at }}.
+                Alterações de e-mail ou telefone aguardam revisão da equipe desde <DisplayDate :value="profile.pending_request.created_at" mode="datetime" />.
             </Alert>
 
             <form class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" @submit.prevent="submitProfile">

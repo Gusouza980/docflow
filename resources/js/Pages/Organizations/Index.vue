@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
 import Button from '../../Components/UI/Button.vue';
 import Modal from '../../Components/Overlays/Modal.vue';
@@ -114,8 +113,6 @@ function updateOrganization() {
     <Head title="Organizações" />
     <AppLayout title="Organizações" active-nav="organizations" :breadcrumbs="[{ label: 'Organizações' }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
             <DataTable :columns="columns" :rows="organizations" empty-title="Nenhuma organização cadastrada">
                 <template #toolbar>

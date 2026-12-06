@@ -5,6 +5,7 @@ import ClientPortalLayout from '../../Layouts/ClientPortalLayout.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import Button from '../../Components/UI/Button.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
+import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
 defineProps({
     meetings: { type: Array, default: () => [] },
@@ -63,7 +64,7 @@ function isSubmitting(meetingId, action) {
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <h2 class="text-base font-semibold text-slate-950">{{ meeting.title }}</h2>
-                        <p class="mt-1 text-sm text-slate-600">{{ meeting.starts_at }}<span v-if="meeting.ends_at"> · até {{ meeting.ends_at }}</span></p>
+                        <p class="mt-1 text-sm text-slate-600"><DisplayDate :value="meeting.starts_at" mode="datetime" /><span v-if="meeting.ends_at"> · até <DisplayDate :value="meeting.ends_at" /></span></p>
                         <p v-if="meeting.location" class="mt-1 text-sm text-slate-500">{{ meeting.location }}</p>
                     </div>
                     <Badge :tone="confirmationTone(meeting.confirmation_status)">
@@ -74,7 +75,7 @@ function isSubmitting(meetingId, action) {
                 <p v-if="meeting.description" class="mt-3 text-sm leading-6 text-slate-600">{{ meeting.description }}</p>
 
                 <p v-if="meeting.confirmation_deadline_at" class="mt-2 text-xs text-amber-700">
-                    Confirme até {{ meeting.confirmation_deadline_at }}
+                    Confirme até <DisplayDate :value="meeting.confirmation_deadline_at" mode="datetime" />
                 </p>
 
                 <p v-if="meeting.confirmation_notes && !meeting.can_confirm" class="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-600">

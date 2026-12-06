@@ -2,7 +2,6 @@
 import { ref } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import Card from '../../Components/UI/Card.vue';
 import Button from '../../Components/UI/Button.vue';
 import Badge from '../../Components/UI/Badge.vue';
@@ -11,6 +10,7 @@ import Modal from '../../Components/Overlays/Modal.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
 import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
+import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
 const props = defineProps({
     documentRequest: { type: Object, required: true },
@@ -89,8 +89,6 @@ function submitCancel() {
     <Head :title="documentRequest.title" />
     <AppLayout :title="documentRequest.title" active-nav="document-requests" :breadcrumbs="[{ label: 'Solicitações', href: '/plataforma/document-requests' }, { label: documentRequest.title }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
             <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
@@ -114,7 +112,7 @@ function submitCancel() {
                                     <Badge v-if="item.category" tone="secondary">{{ item.category.name }}</Badge>
                                 </div>
                                 <p class="mt-1 text-sm text-slate-500">{{ item.instructions || 'Sem instruções específicas' }}</p>
-                                <p class="mt-2 text-sm text-slate-700">Prazo: {{ item.due_at || documentRequest.due_at || 'Sem prazo' }}</p>
+                                <p class="mt-2 text-sm text-slate-700">Prazo: <DisplayDate :value="item.due_at || documentRequest.due_at" fallback="Sem prazo" /></p>
                                 <p v-if="item.rejection_reason" class="mt-2 text-sm text-red-700">{{ item.rejection_reason }}</p>
                                 <Link v-if="item.document" :href="item.document.href" class="mt-2 inline-flex text-sm font-semibold text-blue-700 hover:text-blue-800">{{ item.document.title }}</Link>
                             </div>

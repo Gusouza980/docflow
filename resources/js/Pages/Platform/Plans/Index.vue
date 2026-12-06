@@ -1,7 +1,6 @@
 <script setup>
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import PlatformLayout from '../../../Layouts/PlatformLayout.vue';
-import Alert from '../../../Components/Feedback/Alert.vue';
 import DataTable from '../../../Components/Data/DataTable.vue';
 import Button from '../../../Components/UI/Button.vue';
 import Badge from '../../../Components/UI/Badge.vue';
@@ -26,7 +25,6 @@ const columns = [
     <Head title="Platform · Planos" />
     <PlatformLayout title="Planos comerciais" active-nav="plans" :breadcrumbs="[{ label: 'Planos' }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
             <div class="flex justify-end">
                 <Link href="/admin/plans/create"><Button>Novo plano</Button></Link>
             </div>

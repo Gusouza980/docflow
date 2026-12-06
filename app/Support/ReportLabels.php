@@ -7,41 +7,6 @@ class ReportLabels
     /**
      * @var array<string, string>
      */
-    private const STATUSES = [
-        'pending' => 'Pendente',
-        'open' => 'Em aberto',
-        'partial' => 'Parcialmente pago',
-        'paid' => 'Pago',
-        'requested' => 'Solicitado',
-        'received' => 'Recebido',
-        'under_review' => 'Em análise',
-        'in_progress' => 'Em andamento',
-        'blocked' => 'Bloqueada',
-        'approved' => 'Aprovado',
-        'completed' => 'Concluído',
-        'rejected' => 'Recusado',
-        'expired' => 'Expirado',
-        'replaced' => 'Substituído',
-        'cancelled' => 'Cancelado',
-        'renegotiated' => 'Renegociada',
-        'active' => 'Ativo',
-        'inactive' => 'Inativo',
-        'negotiation' => 'Em negociação',
-        'delinquent' => 'Inadimplente',
-        'closed' => 'Encerrado',
-        'new' => 'Novo',
-        'triage' => 'Em triagem',
-        'waiting_client' => 'Aguardando cliente',
-        'waiting_third_party' => 'Aguardando terceiro',
-        'resolved' => 'Resolvido',
-        'draft' => 'Rascunho',
-        'reviewed' => 'Revisado',
-        'released' => 'Liberado',
-    ];
-
-    /**
-     * @var array<string, string>
-     */
     private const SEVERITIES = [
         'danger' => 'Alta',
         'warning' => 'Média',
@@ -70,7 +35,7 @@ class ReportLabels
             return '—';
         }
 
-        return self::STATUSES[$status] ?? ucfirst(str_replace('_', ' ', $status));
+        return Labels::label('status', $status);
     }
 
     public static function severity(?string $severity): string

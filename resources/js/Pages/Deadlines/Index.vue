@@ -2,7 +2,6 @@
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
 import Pagination from '../../Components/Data/Pagination.vue';
 import Modal from '../../Components/Overlays/Modal.vue';
@@ -111,8 +110,6 @@ function submitComplete() {
     <Head title="Prazos" />
     <AppLayout title="Prazos" active-nav="deadlines" :breadcrumbs="[{ label: 'Prazos' }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
             <DataTable :columns="columns" :rows="deadlines.data" empty-title="Nenhum prazo encontrado">
                 <template #toolbar>

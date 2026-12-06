@@ -17,7 +17,12 @@ import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
 import { formatBrlFromCents } from '../../lib/money';
+import { useLabels } from '../../composables/useLabels';
+import DisplayDate from '../../Components/UI/DisplayDate.vue';
+import { useConfirmedVisit } from '../../composables/useConfirm';
 
+const confirmVisit = useConfirmedVisit();
+const { label: labelFor } = useLabels();
 const props = defineProps({
     client: { type: Object, required: true },
     timeline: { type: Array, default: () => [] },
@@ -435,8 +440,6 @@ function copyPortalUrl() {
     <Head :title="client.display_name" />
     <AppLayout :title="client.display_name" active-nav="clients" :breadcrumbs="[{ label: 'Clientes', href: '/plataforma/clients' }, { label: client.display_name }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
             <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
@@ -468,11 +471,11 @@ function copyPortalUrl() {
                         <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             <div>
                                 <dt class="text-xs font-semibold uppercase text-slate-500">Prioridade</dt>
-                                <dd class="mt-1 text-sm text-slate-900">{{ client.priority }}</dd>
+                                <dd class="mt-1 text-sm text-slate-900">{{ client.priority_label }}</dd>
                             </div>
                             <div>
                                 <dt class="text-xs font-semibold uppercase text-slate-500">Risco</dt>
-                                <dd class="mt-1 text-sm text-slate-900">{{ client.risk_level }}</dd>
+                                <dd class="mt-1 text-sm text-slate-900">{{ labelFor('risk', client.risk_level) }}</dd>
                             </div>
                             <div>
                                 <dt class="text-xs font-semibold uppercase text-slate-500">Origem</dt>
@@ -480,7 +483,7 @@ function copyPortalUrl() {
                             </div>
                             <div>
                                 <dt class="text-xs font-semibold uppercase text-slate-500">Entrada</dt>
-                                <dd class="mt-1 text-sm text-slate-900">{{ client.entered_at || 'Não informada' }}</dd>
+                                <dd class="mt-1 text-sm text-slate-900"><DisplayDate :value="client.entered_at" fallback="Não informada" /></dd>
                             </div>
                             <div>
                                 <dt class="text-xs font-semibold uppercase text-slate-500">Receita potencial</dt>
@@ -504,20 +507,12 @@ function copyPortalUrl() {
                                         <div class="flex flex-wrap items-center gap-2">
                                             <p class="font-semibold text-slate-950">{{ contact.name }}</p>
                                             <Badge v-if="contact.is_primary" tone="success">Principal</Badge>
-                                            <Badge tone="neutral">{{ contact.type }}</Badge>
+                                            <Badge tone="neutral">{{ labelFor('contact_type', contact.type) }}</Badge>
                                         </div>
                                         <p class="mt-1 text-sm text-slate-500">{{ contact.role || 'Sem função' }}</p>
                                         <p class="mt-2 text-sm text-slate-700">{{ contact.email || 'Sem e-mail' }} · {{ contact.phone || contact.whatsapp || 'Sem telefone' }}</p>
                                     </div>
-                                    <Link
-                                        v-if="can.update"
-                                        :href="`/plataforma/client-contacts/${contact.id}`"
-                                        method="delete"
-                                        as="button"
-                                        class="inline-flex h-8 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-[13px] font-semibold text-slate-800 hover:bg-slate-50"
-                                    >
-                                        Remover
-                                    </Link>
+                                    <Button v-if="can.update" size="sm" variant="secondary" @click="confirmVisit(`/plataforma/client-contacts/${contact.id}`, { method: 'delete', title: `Remover ${contact.name}?`, message: 'O contato deixa de receber comunicações deste cliente.', confirmLabel: 'Remover', tone: 'danger' })">Remover</Button>
                                 </div>
                             </div>
                         </div>
@@ -545,7 +540,7 @@ function copyPortalUrl() {
                         <div class="flex flex-wrap gap-2">
                             <span v-for="tag in client.tags" :key="tag.id" class="inline-flex items-center gap-2 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-700 ring-1 ring-inset ring-teal-200">
                                 {{ tag.name }}
-                                <Link v-if="can.update" :href="`/plataforma/clients/${client.id}/tags/${tag.id}`" method="delete" as="button" class="text-teal-900">×</Link>
+                                <button v-if="can.update" type="button" class="focus-ring rounded text-teal-900" :aria-label="`Remover etiqueta ${tag.name}`" @click="confirmVisit(`/plataforma/clients/${client.id}/tags/${tag.id}`, { method: 'delete', title: `Remover a etiqueta ${tag.name}?`, message: 'Ela sai apenas deste cliente.', confirmLabel: 'Remover', tone: 'danger' })">×</button>
                             </span>
                             <span v-if="!client.tags.length" class="text-sm text-slate-500">Sem etiquetas.</span>
                         </div>
@@ -569,8 +564,8 @@ function copyPortalUrl() {
                     <Card title="Linha do tempo">
                         <div v-if="timeline.length" class="grid gap-3">
                             <div v-for="event in timeline" :key="event.id" class="border-l-2 border-blue-200 pl-3">
-                                <p class="text-sm font-semibold text-slate-900">{{ event.action }}</p>
-                                <p class="mt-1 text-xs text-slate-500">{{ event.user_name ? `${event.user_name} · ` : '' }}{{ event.created_at }}</p>
+                                <p class="text-sm font-semibold text-slate-900">{{ event.action_label }}</p>
+                                <p class="mt-1 text-xs text-slate-500">{{ event.user_name ? `${event.user_name} · ` : '' }}<DisplayDate :value="event.created_at" mode="datetime" /></p>
                             </div>
                         </div>
                         <p v-else class="text-sm text-slate-500">Nenhum evento registrado.</p>
@@ -585,7 +580,7 @@ function copyPortalUrl() {
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div>
                                         <p class="font-semibold text-slate-950">{{ lead.name }}</p>
-                                        <p class="mt-1 text-xs text-slate-500">{{ lead.stage_label }} · {{ lead.origin_label || 'Sem origem' }} · convertido em {{ lead.converted_at || '—' }}</p>
+                                        <p class="mt-1 text-xs text-slate-500">{{ lead.stage_label }} · {{ lead.origin_label || 'Sem origem' }} · convertido em <DisplayDate :value="lead.converted_at" /></p>
                                     </div>
                                     <Link :href="lead.href" class="text-sm font-semibold text-slate-800 underline">Abrir lead</Link>
                                 </div>
@@ -617,7 +612,7 @@ function copyPortalUrl() {
                             <li v-for="service in hub.services" :key="service.id" class="rounded-lg border border-slate-200 px-3 py-2">
                                 <p class="font-semibold text-slate-950">{{ service.service_type_name }}</p>
                                 <p class="mt-1 text-xs text-slate-500">
-                                    {{ service.status_label }} · {{ service.starts_at || '—' }} → {{ service.ends_at || 'em aberto' }}
+                                    {{ service.status_label }} · <DisplayDate :value="service.starts_at" mode="datetime" fallback="—" /> → <DisplayDate :value="service.ends_at" fallback="em aberto" />
                                     <span v-if="service.assignee_name"> · {{ service.assignee_name }}</span>
                                 </p>
                                 <p v-if="service.notes" class="mt-1 text-sm text-slate-600">{{ service.notes }}</p>
@@ -660,7 +655,7 @@ function copyPortalUrl() {
                                     <p class="font-semibold text-slate-950">{{ contract.code }}</p>
                                     <p class="mt-1 text-xs text-slate-500">
                                         {{ contract.status_label }} · {{ money(contract.amount_cents) }} · {{ contract.billing_interval_label }}
-                                        · {{ contract.starts_at || '—' }} → {{ contract.ends_at || 'sem término' }}
+                                        · <DisplayDate :value="contract.starts_at" mode="datetime" fallback="—" /> → <DisplayDate :value="contract.ends_at" fallback="sem término" />
                                     </p>
                                 </div>
                                 <Link :href="contract.href" class="text-sm font-semibold text-slate-800 underline">Abrir</Link>
@@ -691,7 +686,7 @@ function copyPortalUrl() {
                             </p>
                             <div v-for="message in chatMessages" :key="message.id" :class="['flex', message.direction === 'outbound' ? 'justify-end' : 'justify-start']">
                                 <div :class="['max-w-[85%] rounded-2xl px-3 py-2 shadow-sm sm:max-w-[70%]', message.direction === 'outbound' ? 'rounded-br-sm bg-blue-100 text-blue-950' : 'rounded-bl-sm border border-slate-200 bg-white text-slate-900']">
-                                    <p class="mb-1 text-xs font-semibold text-slate-500">{{ message.sender_name }} · {{ message.channel }}</p>
+                                    <p class="mb-1 text-xs font-semibold text-slate-500">{{ message.sender_name }} · {{ labelFor('channel', message.channel) }}</p>
                                     <p v-if="message.subject" class="mb-1 text-sm font-semibold">{{ message.subject }}</p>
                                     <p class="whitespace-pre-wrap text-sm leading-6">{{ message.body }}</p>
                                     <div class="mt-1 flex items-center justify-between gap-2">
@@ -791,9 +786,9 @@ function copyPortalUrl() {
                             </button>
                         </template>
                         <template #cell-status="{ row }"><StatusPill :status="row.status" /></template>
-                        <template #cell-priority="{ row }"><Badge tone="secondary">{{ row.priority }}</Badge></template>
+                        <template #cell-priority="{ row }"><Badge tone="secondary">{{ labelFor('priority', row.priority) }}</Badge></template>
                         <template #cell-due_at="{ row }">
-                            <span :class="row.is_overdue ? 'font-semibold text-red-700' : ''">{{ row.due_at || 'Sem prazo' }}</span>
+                            <span :class="row.is_overdue ? 'font-semibold text-red-700' : ''"><DisplayDate :value="row.due_at" fallback="Sem prazo" /></span>
                         </template>
                         <template #cell-assigned_to="{ row }">{{ row.assigned_to || 'Sem responsável' }}</template>
                         <template #cell-actions="{ row }">
@@ -815,15 +810,7 @@ function copyPortalUrl() {
                         <template #cell-status="{ row }"><StatusPill :status="row.status" /></template>
                         <template #cell-has_password="{ row }"><Badge :tone="row.has_password ? 'success' : 'warning'">{{ row.has_password ? 'Configurada' : 'Pendente' }}</Badge></template>
                         <template #cell-actions="{ row }">
-                            <Link
-                                v-if="can.update && row.status === 'active'"
-                                :href="`/plataforma/clients/${client.id}/portal-accesses/${row.id}/revoke`"
-                                method="patch"
-                                as="button"
-                                class="inline-flex h-8 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-[13px] font-semibold text-slate-800 hover:bg-slate-50"
-                            >
-                                Revogar
-                            </Link>
+                            <Button v-if="can.update && row.status === 'active'" size="sm" variant="secondary" @click="confirmVisit(`/plataforma/clients/${client.id}/portal-accesses/${row.id}/revoke`, { method: 'patch', title: 'Revogar este acesso ao portal?', message: 'O link e a senha deixam de funcionar imediatamente.', confirmLabel: 'Revogar acesso', tone: 'danger' })">Revogar</Button>
                         </template>
                     </DataTable>
                 </div>
@@ -832,8 +819,8 @@ function copyPortalUrl() {
                     <Card title="Histórico de atividade">
                         <div v-if="timeline.length" class="grid gap-3">
                             <div v-for="event in timeline" :key="event.id" class="border-l-2 border-blue-200 pl-3">
-                                <p class="text-sm font-semibold text-slate-900">{{ event.action }}</p>
-                                <p class="mt-1 text-xs text-slate-500">{{ event.user_name ? `${event.user_name} · ` : '' }}{{ event.created_at }}</p>
+                                <p class="text-sm font-semibold text-slate-900">{{ event.action_label }}</p>
+                                <p class="mt-1 text-xs text-slate-500">{{ event.user_name ? `${event.user_name} · ` : '' }}<DisplayDate :value="event.created_at" mode="datetime" /></p>
                             </div>
                         </div>
                         <p v-else class="text-sm text-slate-500">Nenhum evento registrado.</p>

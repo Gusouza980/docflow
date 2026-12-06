@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
+import { useFlashToasts } from '../composables/useFlashToasts';
 import AppTopbar from '../Components/Layout/AppTopbar.vue';
 import ConfirmHost from '../Components/Overlays/ConfirmHost.vue';
 import Drawer from '../Components/Overlays/Drawer.vue';
@@ -19,6 +20,8 @@ defineProps({
 
 const page = usePage();
 const menuOpen = ref(false);
+
+useFlashToasts();
 
 const organizationName = computed(() => page.props.auth?.membership?.organization?.name ?? 'Sem organização');
 const user = computed(() => page.props.auth?.user ?? { name: 'Usuário', email: '' });

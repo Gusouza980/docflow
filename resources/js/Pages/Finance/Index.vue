@@ -2,7 +2,6 @@
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
 import Pagination from '../../Components/Data/Pagination.vue';
 import Modal from '../../Components/Overlays/Modal.vue';
@@ -259,8 +258,6 @@ async function copyText(value) {
     <Head title="Financeiro" />
     <AppLayout title="Financeiro" active-nav="finance" :breadcrumbs="[{ label: 'Financeiro' }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
             <div
                 class="rounded-lg border px-4 py-3 text-sm"

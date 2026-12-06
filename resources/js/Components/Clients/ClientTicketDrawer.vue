@@ -11,7 +11,10 @@ import StarRating from '../UI/StarRating.vue';
 import TextInput from '../Forms/TextInput.vue';
 import DatePicker from '../Forms/DatePicker.vue';
 import TextareaInput from '../Forms/TextareaInput.vue';
+import { useLabels } from '../../composables/useLabels';
+import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
+const { label: labelFor } = useLabels();
 const props = defineProps({
     open: { type: Boolean, default: false },
     clientId: { type: Number, required: true },
@@ -162,9 +165,9 @@ function closeDrawer() {
         <div v-else-if="ticket" class="grid gap-5">
             <div class="flex flex-wrap items-center gap-2">
                 <StatusPill :status="ticket.status" />
-                <Badge tone="secondary">{{ ticket.priority }}</Badge>
+                <Badge tone="secondary">{{ labelFor('priority', ticket.priority) }}</Badge>
                 <Badge v-if="!ticket.visible_to_client" tone="warning">Oculto do portal</Badge>
-                <span v-if="ticket.due_at" class="text-xs text-slate-500">Prazo: {{ ticket.due_at }}</span>
+                <span v-if="ticket.due_at" class="text-xs text-slate-500">Prazo: <DisplayDate :value="ticket.due_at" /></span>
             </div>
 
             <p v-if="ticket.description" class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">{{ ticket.description }}</p>
@@ -251,7 +254,7 @@ function closeDrawer() {
             <section v-if="ticket.rating" class="grid gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
                 <div>
                     <h3 class="text-sm font-semibold text-amber-950">Avaliação do cliente</h3>
-                    <p class="mt-1 text-xs text-amber-800">{{ ticket.rating.rated_by }} · {{ ticket.rating.rated_at }}</p>
+                    <p class="mt-1 text-xs text-amber-800">{{ ticket.rating.rated_by }} · <DisplayDate :value="ticket.rating.rated_at" mode="datetime" /></p>
                 </div>
                 <StarRating :model-value="ticket.rating.score" readonly size="sm" />
                 <p v-if="ticket.rating.comment" class="text-sm text-amber-950">{{ ticket.rating.comment }}</p>

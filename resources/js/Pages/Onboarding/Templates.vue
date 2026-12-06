@@ -2,7 +2,6 @@
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import Button from '../../Components/UI/Button.vue';
 import Modal from '../../Components/Overlays/Modal.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
@@ -77,8 +76,6 @@ function submitStart() {
     <Head title="Onboarding" />
     <AppLayout title="Onboarding" active-nav="onboarding-templates" :breadcrumbs="[{ label: 'Onboarding' }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
             <DataTable :columns="columns" :rows="templates" empty-title="Nenhum template de onboarding">
                 <template #toolbar>

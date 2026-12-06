@@ -1,12 +1,13 @@
 <script setup>
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import Card from '../../Components/UI/Card.vue';
 import Button from '../../Components/UI/Button.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
+import { useLabels } from '../../composables/useLabels';
 
+const { label: labelFor } = useLabels();
 const props = defineProps({
     rule: { type: Object, required: true },
     logs: { type: Array, default: () => [] },
@@ -39,8 +40,6 @@ function resume() {
         :breadcrumbs="[{ label: 'Automações', href: '/plataforma/automations' }, { label: rule.name }]"
     >
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
             <Card :title="rule.name">
                 <div class="flex flex-wrap items-start justify-between gap-3">
@@ -67,7 +66,7 @@ function resume() {
                     </div>
                 </template>
                 <template #cell-status="{ row }">
-                    <Badge :tone="row.status === 'succeeded' ? 'success' : (row.status === 'failed' ? 'danger' : 'secondary')">{{ row.status }}</Badge>
+                    <Badge :tone="row.status === 'succeeded' ? 'success' : (row.status === 'failed' ? 'danger' : 'secondary')">{{ labelFor('status', row.status) }}</Badge>
                 </template>
                 <template #cell-dedupe_key="{ row }">
                     <code class="text-xs text-slate-600">{{ row.dedupe_key }}</code>

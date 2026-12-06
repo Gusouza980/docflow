@@ -2,7 +2,6 @@
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
 import Pagination from '../../Components/Data/Pagination.vue';
 import FormSection from '../../Components/Forms/FormSection.vue';
@@ -87,8 +86,6 @@ function submitNotes() {
     <Head title="Agenda" />
     <AppLayout title="Agenda" active-nav="calendar" :breadcrumbs="[{ label: 'Agenda' }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
             <DataTable :columns="columns" :rows="events.data" empty-title="Nenhum evento encontrado">
                 <template #toolbar>
                     <div class="grid gap-3 border-b border-slate-200 px-4 py-3">

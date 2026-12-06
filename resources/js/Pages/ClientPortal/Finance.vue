@@ -7,6 +7,7 @@ import Button from '../../Components/UI/Button.vue';
 import Card from '../../Components/UI/Card.vue';
 import Modal from '../../Components/Overlays/Modal.vue';
 import StatusPill from '../../Components/UI/StatusPill.vue';
+import DisplayDate from '../../Components/UI/DisplayDate.vue';
 
 const props = defineProps({
     summary: { type: Object, default: () => ({ open_balance_cents: 0, overdue_count: 0, open_count: 0 }) },
@@ -89,7 +90,7 @@ const sortedReceivables = computed(() => [...props.receivables].sort((left, righ
                                 <h2 class="text-base font-semibold text-slate-950">{{ receivable.description }}</h2>
                                 <Badge v-if="receivable.is_overdue" tone="danger">Vencida</Badge>
                             </div>
-                            <p class="mt-1 text-sm text-slate-500">Vencimento: {{ receivable.due_at || 'Sem prazo' }}</p>
+                            <p class="mt-1 text-sm text-slate-500">Vencimento: <DisplayDate :value="receivable.due_at" fallback="Sem prazo" /></p>
                         </div>
                         <StatusPill :status="receivable.status" />
                     </div>
@@ -112,7 +113,7 @@ const sortedReceivables = computed(() => [...props.receivables].sort((left, righ
         <Modal persistent v-if="detailOpen && selectedReceivable" open :title="selectedReceivable.description" @close="detailOpen = false">
             <dl class="grid gap-3 text-sm">
                 <div class="flex justify-between gap-3"><dt class="text-slate-500">Status</dt><dd><StatusPill :status="selectedReceivable.status" /></dd></div>
-                <div class="flex justify-between gap-3"><dt class="text-slate-500">Vencimento</dt><dd class="font-medium text-slate-950">{{ selectedReceivable.due_at || 'Sem prazo' }}</dd></div>
+                <div class="flex justify-between gap-3"><dt class="text-slate-500">Vencimento</dt><dd class="font-medium text-slate-950"><DisplayDate :value="selectedReceivable.due_at" fallback="Sem prazo" /></dd></div>
                 <div class="flex justify-between gap-3"><dt class="text-slate-500">Saldo em aberto</dt><dd class="font-semibold text-slate-950">{{ money(selectedReceivable.balance_cents) }}</dd></div>
                 <div v-if="selectedReceivable.payment_reference" class="flex justify-between gap-3"><dt class="text-slate-500">Referência</dt><dd class="font-medium text-slate-950">{{ selectedReceivable.payment_reference }}</dd></div>
                 <div v-if="selectedReceivable.notes" class="grid gap-1"><dt class="text-slate-500">Observações</dt><dd class="text-slate-700">{{ selectedReceivable.notes }}</dd></div>

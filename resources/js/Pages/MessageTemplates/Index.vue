@@ -2,7 +2,6 @@
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import AppLayout from '../../Layouts/AppLayout.vue';
-import Alert from '../../Components/Feedback/Alert.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
 import Modal from '../../Components/Overlays/Modal.vue';
 import Button from '../../Components/UI/Button.vue';
@@ -11,7 +10,9 @@ import TextInput from '../../Components/Forms/TextInput.vue';
 import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
 import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
+import { useConfirm } from '../../composables/useConfirm';
 
+const { confirm } = useConfirm();
 const props = defineProps({
     templates: { type: Array, default: () => [] },
     options: { type: Object, required: true },
@@ -73,8 +74,8 @@ function submitEdit() {
     editForm.patch(`/plataforma/message-templates/${selectedTemplate.value.id}`, { preserveScroll: true, onSuccess: () => editModalOpen.value = false });
 }
 
-function destroyTemplate(template) {
-    if (!window.confirm('Remover este modelo de mensagem?')) {
+async function destroyTemplate(template) {
+    if (!(await confirm({ title: 'Remover este modelo de mensagem?', message: 'Automações que usam este modelo deixam de enviar mensagens.', confirmLabel: 'Remover', tone: 'danger' }))) {
         return;
     }
 
@@ -86,8 +87,6 @@ function destroyTemplate(template) {
     <Head title="Modelos de mensagem" />
     <AppLayout title="Modelos de mensagem" active-nav="message-templates" :breadcrumbs="[{ label: 'Portal', href: '/plataforma/portal' }, { label: 'Modelos de mensagem' }]">
         <div class="grid gap-4">
-            <Alert v-if="page.props.flash?.status" tone="success">{{ page.props.flash.status }}</Alert>
-            <Alert v-if="page.props.flash?.error" tone="danger">{{ page.props.flash.error }}</Alert>
 
             <DataTable :columns="columns" :rows="templates" empty-title="Nenhum modelo encontrado">
                 <template #toolbar>
