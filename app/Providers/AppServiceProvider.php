@@ -9,7 +9,25 @@ use App\Contracts\Billing\BillingGateway;
 use App\Contracts\Mail\TransactionalMailer;
 use App\Mail\LaravelTransactionalMailer;
 use App\Mail\LogTransactionalMailer;
+use App\Models\Announcement;
+use App\Models\CalendarEvent;
+use App\Models\CalendarEventParticipant;
+use App\Models\Deadline;
+use App\Models\DocumentRequest;
+use App\Models\GeneratedReport;
+use App\Models\Proposal;
+use App\Models\Receivable;
+use App\Models\Task;
 use App\Models\User;
+use App\Observers\AnnouncementObserver;
+use App\Observers\CalendarEventObserver;
+use App\Observers\CalendarEventParticipantObserver;
+use App\Observers\DeadlineObserver;
+use App\Observers\DocumentRequestObserver;
+use App\Observers\GeneratedReportObserver;
+use App\Observers\ProposalObserver;
+use App\Observers\ReceivableObserver;
+use App\Observers\TaskObserver;
 use App\Support\OrganizationContext;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -51,6 +69,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Task::observe(TaskObserver::class);
+        Deadline::observe(DeadlineObserver::class);
+        CalendarEvent::observe(CalendarEventObserver::class);
+        CalendarEventParticipant::observe(CalendarEventParticipantObserver::class);
+        DocumentRequest::observe(DocumentRequestObserver::class);
+        Receivable::observe(ReceivableObserver::class);
+        GeneratedReport::observe(GeneratedReportObserver::class);
+        Announcement::observe(AnnouncementObserver::class);
+        Proposal::observe(ProposalObserver::class);
+
         if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }

@@ -37,6 +37,18 @@ class InternalReminder extends Model
 
     public const TYPE_AUTOMATION = 'automation';
 
+    public const TYPE_TASK_COMPLETED = 'task_completed';
+
+    public const TYPE_DEADLINE_REVIEW_REQUESTED = 'deadline_review_requested';
+
+    public const TYPE_DEADLINE_REVIEW_APPROVED = 'deadline_review_approved';
+
+    public const TYPE_DEADLINE_ADJUSTMENT_REQUESTED = 'deadline_adjustment_requested';
+
+    public const TYPE_PROPOSAL_ACCEPTED = 'proposal_accepted';
+
+    public const TYPE_PROPOSAL_REJECTED = 'proposal_rejected';
+
     protected $fillable = [
         'organization_id',
         'user_id',

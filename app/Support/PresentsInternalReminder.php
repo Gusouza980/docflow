@@ -7,9 +7,11 @@ use App\Models\Client;
 use App\Models\ClientMessage;
 use App\Models\ClientProfileUpdateRequest;
 use App\Models\Contract;
+use App\Models\Deadline;
 use App\Models\Document;
 use App\Models\DocumentRequestItem;
 use App\Models\InternalReminder;
+use App\Models\Proposal;
 use App\Models\Receivable;
 use App\Models\Task;
 use App\Models\Ticket;
@@ -59,6 +61,12 @@ class PresentsInternalReminder
             InternalReminder::TYPE_PORTAL_PROFILE_UPDATE => $this->portalProfileUpdate($remindable),
             InternalReminder::TYPE_CLIENT_DELINQUENT => $this->clientDelinquent($remindable),
             InternalReminder::TYPE_AUTOMATION => $this->automation($reminder, $remindable),
+            InternalReminder::TYPE_TASK_COMPLETED => $this->taskCompleted($remindable),
+            InternalReminder::TYPE_DEADLINE_REVIEW_REQUESTED => $this->deadlineActivity($remindable, 'Revisão de prazo solicitada'),
+            InternalReminder::TYPE_DEADLINE_REVIEW_APPROVED => $this->deadlineActivity($remindable, 'Revisão de prazo aprovada'),
+            InternalReminder::TYPE_DEADLINE_ADJUSTMENT_REQUESTED => $this->deadlineActivity($remindable, 'Ajuste solicitado no prazo'),
+            InternalReminder::TYPE_PROPOSAL_ACCEPTED => $this->proposalDecision($remindable, 'Proposta aceita'),
+            InternalReminder::TYPE_PROPOSAL_REJECTED => $this->proposalDecision($remindable, 'Proposta recusada'),
             default => [
                 'title' => 'Notificação',
                 'body' => 'Há uma atualização que requer sua atenção.',
@@ -299,6 +307,42 @@ class PresentsInternalReminder
             'body' => ($remindable->display_name ?? 'Cliente').' possui cobranças vencidas há mais de '.config('docflow.finance.delinquent_after_days', 30).' dias.',
             'url' => route('clients.show', ['client' => $remindable->id, 'tab' => 'finance']),
         ];
+    }
+
+    /**
+     * @return array{title: string, body: string, url: string|null}
+     */
+    private function taskCompleted(mixed $remindable): array
+    {
+        if (! $remindable instanceof Task) {
+            return $this->missing('Tarefa concluída');
+        }
+
+        return ['title' => 'Tarefa concluída', 'body' => $remindable->title, 'url' => route('tasks.show', $remindable)];
+    }
+
+    /**
+     * @return array{title: string, body: string, url: string|null}
+     */
+    private function deadlineActivity(mixed $remindable, string $title): array
+    {
+        if (! $remindable instanceof Deadline) {
+            return $this->missing($title);
+        }
+
+        return ['title' => $title, 'body' => $remindable->title, 'url' => route('deadlines.index')];
+    }
+
+    /**
+     * @return array{title: string, body: string, url: string|null}
+     */
+    private function proposalDecision(mixed $remindable, string $title): array
+    {
+        if (! $remindable instanceof Proposal) {
+            return $this->missing($title);
+        }
+
+        return ['title' => $title, 'body' => $remindable->lead?->name ?? 'Proposta', 'url' => route('leads.show', $remindable->lead_id)];
     }
 
     /**

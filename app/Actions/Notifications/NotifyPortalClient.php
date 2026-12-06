@@ -20,6 +20,7 @@ class NotifyPortalClient
         string $message,
         ?string $actionUrl = null,
         string $type = PortalClientAlert::TYPE_GENERAL,
+        bool $sendMail = true,
     ): void {
         $actionUrl ??= route('client-portal.dashboard', absolute: true);
 
@@ -39,6 +40,10 @@ class NotifyPortalClient
                 'message' => $message,
                 'action_url' => $actionUrl,
             ]);
+
+            if (! $sendMail) {
+                continue;
+            }
 
             $this->transactionalMailer->notify($access, new PortalClientAlertNotification(
                 subject: $subject,

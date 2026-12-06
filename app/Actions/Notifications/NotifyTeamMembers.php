@@ -12,6 +12,8 @@ class NotifyTeamMembers
 {
     /**
      * @param  list<int>  $extraUserIds
+     * @param  list<int>  $excludeUserIds  usually the person who triggered the event
+     * @param  bool  $onlyExtra  notify only `$extraUserIds`, skipping the client's responsible and the admin fallback
      */
     public function execute(
         Organization $organization,
@@ -20,11 +22,13 @@ class NotifyTeamMembers
         ?Client $client = null,
         bool $includeManagers = false,
         array $extraUserIds = [],
+        array $excludeUserIds = [],
+        bool $onlyExtra = false,
     ): void {
-        $userIds = array_unique([
-            ...$this->resolveUserIds($organization, $client, $includeManagers),
+        $userIds = array_values(array_diff(array_unique([
+            ...($onlyExtra ? [] : $this->resolveUserIds($organization, $client, $includeManagers)),
             ...$extraUserIds,
-        ]);
+        ]), $excludeUserIds));
 
         foreach ($userIds as $userId) {
             InternalReminder::updateOrCreate([
