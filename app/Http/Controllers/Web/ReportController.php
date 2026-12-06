@@ -221,6 +221,7 @@ class ReportController extends Controller
     {
         $membership = $this->membership($request, $webOrganizationContext);
         abort_if($report->organization_id !== $membership->organization_id, HttpResponse::HTTP_NOT_FOUND);
+        Gate::authorize('release', $report);
 
         $report->update([
             'status' => GeneratedReport::STATUS_RELEASED,

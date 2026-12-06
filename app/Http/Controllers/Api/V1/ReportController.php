@@ -73,6 +73,7 @@ class ReportController extends Controller
     public function release(GeneratedReport $report, OrganizationContext $organizationContext): GeneratedReportResource
     {
         abort_if($report->organization_id !== $organizationContext->id(), Response::HTTP_NOT_FOUND);
+        Gate::authorize('release', $report);
 
         $report->update([
             'status' => GeneratedReport::STATUS_RELEASED,

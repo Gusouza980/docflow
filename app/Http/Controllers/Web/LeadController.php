@@ -443,11 +443,11 @@ class LeadController extends Controller
 
     private function canViewCrm(OrganizationMember $membership): bool
     {
-        return $membership->canViewCrm();
+        return Gate::allows('viewAny', Lead::class);
     }
 
     private function canManageCrm(OrganizationMember $membership): bool
     {
-        return $membership->canManageCrm();
+        return Gate::allows('create', Lead::class);
     }
 }

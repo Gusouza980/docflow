@@ -2,9 +2,12 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\AutomationRule;
 use App\Models\InternalReminder;
+use App\Models\Lead;
 use App\Models\OrganizationMember;
 use App\Models\Plan;
+use App\Models\Receivable;
 use App\Models\User;
 use App\Support\AuthArea;
 use App\Support\Billing\OrganizationAccessibility;
@@ -14,6 +17,7 @@ use App\Support\Impersonation;
 use App\Support\Labels;
 use App\Support\WebOrganizationContext;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -74,26 +78,7 @@ class HandleInertiaRequests extends Middleware
                         'name' => $membership->organization->name,
                     ],
                 ] : null,
-                'permissions' => [
-                    'can_manage_organization' => (bool) ($membership?->isAdmin() || $membership?->isManager()),
-                    'can_write' => (bool) ($membership && $membership->role !== OrganizationMember::ROLE_READONLY),
-                    'can_access_crm' => (bool) ($membership
-                        && $membership->canViewCrm()
-                        && Plan::query()->exists()
-                        && app(PlanLimitChecker::class)->hasFeature($membership->organization, 'crm')),
-                    'can_access_automations' => (bool) ($membership
-                        && ($membership->isAdmin() || $membership->isManager())
-                        && Plan::query()->exists()
-                        && app(PlanLimitChecker::class)->hasFeature($membership->organization, 'automations')),
-                    'can_access_finance' => (bool) ($membership && in_array($membership->role, [
-                        OrganizationMember::ROLE_ADMIN,
-                        OrganizationMember::ROLE_MANAGER,
-                        OrganizationMember::ROLE_FINANCE,
-                    ], true)),
-                    'can_access_audit' => (bool) ($membership
-                        && ($membership->isAdmin() || $membership->isManager())
-                        && (! Plan::query()->exists() || app(PlanLimitChecker::class)->hasFeature($membership->organization, 'audit'))),
-                ],
+                'permissions' => $this->permissions($webUser, $membership),
                 'plan_summary' => function () use ($webUser, $membership) {
                     if (! $webUser || ! $membership?->isAdmin() || ! Plan::query()->exists()) {
                         return null;
@@ -159,6 +144,34 @@ class HandleInertiaRequests extends Middleware
                     ],
                 ];
             },
+        ];
+    }
+
+    /**
+     * UI hints only: every flag asks the same policies the controllers enforce.
+     *
+     * @return array<string, bool>
+     */
+    private function permissions(?User $user, ?OrganizationMember $membership): array
+    {
+        if ($user === null || $membership === null) {
+            return array_fill_keys([
+                'can_manage_organization', 'can_write', 'can_access_crm', 'can_access_automations', 'can_access_finance', 'can_access_audit',
+            ], false);
+        }
+
+        $gate = Gate::forUser($user);
+        $limits = app(PlanLimitChecker::class);
+        $plansExist = Plan::query()->exists();
+        $feature = fn (string $name): bool => ! $plansExist || $limits->hasFeature($membership->organization, $name);
+
+        return [
+            'can_manage_organization' => $membership->isAdmin() || $membership->isManager(),
+            'can_write' => $membership->role !== OrganizationMember::ROLE_READONLY,
+            'can_access_crm' => $gate->allows('viewAny', Lead::class) && $plansExist && $feature('crm'),
+            'can_access_automations' => $gate->allows('viewAny', AutomationRule::class) && $plansExist && $feature('automations'),
+            'can_access_finance' => $gate->allows('viewAny', Receivable::class),
+            'can_access_audit' => ($membership->isAdmin() || $membership->isManager()) && $feature('audit'),
         ];
     }
 }

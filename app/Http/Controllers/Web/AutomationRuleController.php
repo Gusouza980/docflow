@@ -17,6 +17,7 @@ use App\Support\DisplayFormat;
 use App\Support\WebOrganizationContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
@@ -34,7 +35,7 @@ class AutomationRuleController extends Controller
             return redirect()->route('organizations.index')->with('error', 'Selecione uma organização.');
         }
 
-        abort_unless($membership->isAdmin() || $membership->isManager(), HttpResponse::HTTP_FORBIDDEN);
+        Gate::authorize('viewAny', AutomationRule::class);
         $planLimitChecker->assertFeature($membership->organization, 'automations');
 
         $rules = AutomationRule::query()
@@ -89,7 +90,7 @@ class AutomationRuleController extends Controller
     ): RedirectResponse {
         $membership = $webOrganizationContext->membership($request);
         abort_unless($membership, HttpResponse::HTTP_NOT_FOUND);
-        abort_unless($membership->isAdmin() || $membership->isManager(), HttpResponse::HTTP_FORBIDDEN);
+        Gate::authorize('viewAny', AutomationRule::class);
         $planLimitChecker->assertFeature($membership->organization, 'automations');
 
         $data = $request->validated();
@@ -142,7 +143,7 @@ class AutomationRuleController extends Controller
             return redirect()->route('organizations.index')->with('error', 'Selecione uma organização.');
         }
 
-        abort_unless($membership->isAdmin() || $membership->isManager(), HttpResponse::HTTP_FORBIDDEN);
+        Gate::authorize('viewAny', AutomationRule::class);
         abort_unless($automationRule->organization_id === $membership->organization_id, HttpResponse::HTTP_NOT_FOUND);
         $planLimitChecker->assertFeature($membership->organization, 'automations');
 
@@ -272,8 +273,8 @@ class AutomationRuleController extends Controller
     ): OrganizationMember {
         $membership = $webOrganizationContext->membership($request);
         abort_unless($membership, HttpResponse::HTTP_NOT_FOUND);
-        abort_unless($membership->isAdmin() || $membership->isManager(), HttpResponse::HTTP_FORBIDDEN);
         abort_unless($automation->organization_id === $membership->organization_id, HttpResponse::HTTP_NOT_FOUND);
+        Gate::authorize('update', $automation);
         $planLimitChecker->assertFeature($membership->organization, 'automations');
 
         return $membership;

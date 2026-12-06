@@ -35,6 +35,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use InvalidArgumentException;
@@ -549,7 +550,7 @@ class FinanceController extends Controller
 
     private function canAccessFinance(OrganizationMember $membership): bool
     {
-        return in_array($membership->role, [OrganizationMember::ROLE_ADMIN, OrganizationMember::ROLE_MANAGER, OrganizationMember::ROLE_FINANCE], true);
+        return Gate::allows('viewAny', Receivable::class);
     }
 
     private function assertFinanceAdvanced(OrganizationMember $membership): void

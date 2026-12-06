@@ -30,6 +30,7 @@ class MessageBatchController extends Controller
         PreviewMessageBatchRecipients $previewMessageBatchRecipients,
     ): Response|RedirectResponse {
         $membership = $this->membership($request, $webOrganizationContext);
+        Gate::authorize('create', MessageBatch::class);
 
         $data = $request->validated();
         $template = isset($data['message_template_id'])
@@ -98,6 +99,7 @@ class MessageBatchController extends Controller
         SendMessageBatch $sendMessageBatch,
     ): RedirectResponse {
         $membership = $this->membership($request, $webOrganizationContext);
+        Gate::authorize('create', MessageBatch::class);
         $data = $request->validated();
 
         $template = MessageTemplate::query()
@@ -146,6 +148,7 @@ class MessageBatchController extends Controller
     ): Response|RedirectResponse {
         $membership = $this->membership($request, $webOrganizationContext);
         abort_unless($batch->organization_id === $membership->organization_id, HttpResponse::HTTP_NOT_FOUND);
+        Gate::authorize('view', $batch);
 
         $batch->load(['template', 'messages.client.contacts']);
 
@@ -182,7 +185,6 @@ class MessageBatchController extends Controller
     {
         $membership = $webOrganizationContext->membership($request);
         abort_unless($membership, HttpResponse::HTTP_NOT_FOUND);
-        abort_if($membership->role === OrganizationMember::ROLE_READONLY, HttpResponse::HTTP_FORBIDDEN);
 
         return $membership;
     }
