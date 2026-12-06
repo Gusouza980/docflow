@@ -14,6 +14,7 @@ import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
 import DatePicker from '../../Components/Forms/DatePicker.vue';
 import Select from '../../Components/Forms/Select.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
+import PageHeader from '../../Components/Layout/PageHeader.vue';
 
 const props = defineProps({
     deadlines: { type: Object, required: true },
@@ -111,13 +112,13 @@ function submitComplete() {
     <AppLayout title="Prazos" active-nav="deadlines" :breadcrumbs="[{ label: 'Prazos' }]">
         <div class="grid gap-4">
 
+            <PageHeader description="Controle revisão, urgência e conclusão.">
+                <Button v-if="can.create" @click="createModalOpen = true">Novo prazo</Button>
+            </PageHeader>
             <DataTable :columns="columns" :rows="deadlines.data" empty-title="Nenhum prazo encontrado">
                 <template #toolbar>
                     <div class="grid gap-3 border-b border-slate-200 px-4 py-3">
-                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                            <div><h2 class="text-sm font-semibold text-slate-950">Prazos importantes</h2><p class="mt-1 text-xs text-slate-500">Controle revisão, urgência e conclusão.</p></div>
-                            <Button v-if="can.create" size="sm" @click="createModalOpen = true">Novo prazo</Button>
-                        </div>
+                        
                         <form class="grid gap-3 md:grid-cols-4" @submit.prevent="applyFilters">
                             <Select id="deadline-client-filter" v-model="filterForm.client_id" label="Cliente" :options="withEmpty(options.clients)" />
                             <Select id="deadline-member-filter" v-model="filterForm.assigned_to_member_id" label="Responsável" :options="withEmpty(options.members)" />

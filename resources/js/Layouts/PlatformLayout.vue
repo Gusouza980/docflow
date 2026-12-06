@@ -1,5 +1,9 @@
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3';
+import Avatar from '../Components/UI/Avatar.vue';
+import Breadcrumbs from '../Components/Navigation/Breadcrumbs.vue';
+import ConfirmHost from '../Components/Overlays/ConfirmHost.vue';
+import Icon from '../Components/Icons/Icon.vue';
 import ToastHost from '../Components/Feedback/ToastHost.vue';
 import { useFlashToasts } from '../composables/useFlashToasts';
 
@@ -12,29 +16,36 @@ defineProps({
 const page = usePage();
 
 useFlashToasts();
+
 const user = page.props.auth?.user ?? { name: 'Admin', email: '' };
 
 const items = [
-    { key: 'dashboard', label: 'Dashboard', icon: '▦', href: '/admin' },
-    { key: 'organizations', label: 'Organizações', icon: '◫', href: '/admin/organizations' },
-    { key: 'plans', label: 'Planos', icon: '◈', href: '/admin/plans' },
-    { key: 'invoices', label: 'Faturas', icon: '$', href: '/admin/invoices' },
-    { key: 'guides', label: 'Guia de uso', icon: '?', href: '/admin/guides' },
+    { key: 'dashboard', label: 'Dashboard', icon: 'chart', href: '/admin' },
+    { key: 'organizations', label: 'Organizações', icon: 'building', href: '/admin/organizations' },
+    { key: 'plans', label: 'Planos', icon: 'layers', href: '/admin/plans' },
+    { key: 'invoices', label: 'Faturas', icon: 'receipt', href: '/admin/invoices' },
+    { key: 'guides', label: 'Guia de uso', icon: 'file-text', href: '/admin/guides' },
 ];
 </script>
 
 <template>
     <div class="min-h-screen bg-slate-100 text-slate-900">
-        <div class="border-b border-slate-800 bg-slate-900 px-4 py-2 text-center text-xs font-medium tracking-wide text-slate-300 sm:text-left">
-            Ambiente de administração da plataforma — operações cross-tenant
+        <div class="flex items-center justify-center gap-2 border-b border-slate-800 bg-slate-900 px-4 py-2 text-xs font-medium text-slate-300 sm:justify-start">
+            <Icon name="shield" :size="13" class="text-violet-400" />
+            Ambiente de administração da plataforma — operações entre escritórios
         </div>
-        <div class="grid min-h-[calc(100vh-33px)] lg:grid-cols-[264px_1fr]">
+
+        <div class="grid min-h-[calc(100vh-33px)] lg:grid-cols-[256px_1fr]">
             <aside class="hidden border-r border-slate-800 bg-slate-900 lg:block">
-                <nav class="flex h-full flex-col p-3" aria-label="Navegação platform">
-                    <div class="mb-5 px-3 py-2">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Docflow</p>
-                        <p class="font-bold text-white">Platform</p>
+                <nav class="sticky top-0 flex h-[calc(100vh-33px)] flex-col px-3 py-4" aria-label="Navegação da plataforma">
+                    <div class="mb-6 flex items-center gap-2.5 px-2">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-[10px] bg-gradient-to-br from-violet-500 to-violet-700 text-sm font-bold text-white shadow-sm">D</span>
+                        <span>
+                            <span class="block text-[17px] font-semibold leading-5 tracking-tight text-white">Docflow</span>
+                            <span class="block text-xs text-slate-400">Plataforma</span>
+                        </span>
                     </div>
+
                     <div class="flex-1">
                         <Link
                             v-for="item in items"
@@ -43,50 +54,59 @@ const items = [
                             prefetch
                             :aria-current="activeNav === item.key ? 'page' : undefined"
                             :class="[
-                                'mb-1 flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-violet-400',
-                                activeNav === item.key ? 'bg-violet-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white',
-                                item.disabled ? 'pointer-events-none opacity-40' : '',
+                                'focus-ring mb-0.5 flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition',
+                                activeNav === item.key ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white',
                             ]"
                         >
-                            <span class="inline-flex h-5 w-5 items-center justify-center" aria-hidden="true">{{ item.icon }}</span>
+                            <Icon :name="item.icon" :size="18" :class="activeNav === item.key ? 'text-white' : 'text-slate-400'" />
                             <span>{{ item.label }}</span>
-                            <span v-if="item.disabled" class="ml-auto text-[10px] uppercase text-slate-500">Em breve</span>
                         </Link>
                     </div>
-                    <div class="mt-auto space-y-2 border-t border-slate-700 pt-3">
-                        <Link
-                            href="/admin/logout"
-                            method="post"
-                            as="button"
-                            type="button"
-                            class="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-violet-400"
-                        >
-                            <span aria-hidden="true">↪</span>
+
+                    <div class="mt-auto border-t border-slate-800 pt-3">
+                        <Link href="/admin/logout" method="post" as="button" type="button" class="focus-ring flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white">
+                            <Icon name="logout" :size="18" class="text-slate-400" />
                             <span>Sair</span>
                         </Link>
                     </div>
                 </nav>
             </aside>
+
             <div class="min-w-0">
-                <header class="flex min-h-16 flex-col gap-2 border-b border-slate-200 bg-white px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
-                    <div>
-                        <nav v-if="breadcrumbs.length" class="text-xs text-slate-500">
-                            <span v-for="(crumb, index) in breadcrumbs" :key="index">
-                                <span v-if="index > 0"> / </span>{{ crumb.label }}
-                            </span>
-                        </nav>
-                        <h1 class="mt-1 text-lg font-semibold text-slate-950">{{ title }}</h1>
+                <header class="sticky top-0 z-30 flex min-h-16 flex-col justify-center gap-1 border-b border-slate-200 bg-white/90 px-4 py-2 backdrop-blur sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+                    <div class="min-w-0">
+                        <Breadcrumbs v-if="breadcrumbs.length" :items="breadcrumbs" />
+                        <h1 class="truncate text-[17px] font-semibold tracking-tight text-slate-900">{{ title }}</h1>
                     </div>
-                    <div class="text-sm text-slate-600">
-                        <span class="font-medium text-slate-900">{{ user.name }}</span>
-                        <span class="text-slate-400"> · </span>{{ user.email }}
+                    <div class="flex items-center gap-2.5 text-sm">
+                        <Avatar :name="user.name" />
+                        <div class="leading-tight">
+                            <p class="font-semibold text-slate-900">{{ user.name }}</p>
+                            <p class="text-xs text-slate-500">{{ user.email }}</p>
+                        </div>
                     </div>
                 </header>
-                <main class="p-4 sm:p-6 lg:p-8">
+
+                <nav class="flex gap-1 overflow-x-auto border-b border-slate-200 bg-white px-4 py-2 lg:hidden" aria-label="Navegação da plataforma">
+                    <Link
+                        v-for="item in items"
+                        :key="item.key"
+                        :href="item.href"
+                        :aria-current="activeNav === item.key ? 'page' : undefined"
+                        :class="['focus-ring inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium', activeNav === item.key ? 'bg-violet-50 text-violet-700' : 'text-slate-600 hover:bg-slate-100']"
+                    >
+                        <Icon :name="item.icon" :size="16" />
+                        {{ item.label }}
+                    </Link>
+                </nav>
+
+                <main class="mx-auto w-full max-w-[1500px] p-4 sm:p-6 lg:p-8">
                     <slot />
                 </main>
             </div>
         </div>
+
         <ToastHost />
-</div>
+        <ConfirmHost />
+    </div>
 </template>

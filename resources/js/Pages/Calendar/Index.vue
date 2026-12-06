@@ -16,6 +16,7 @@ import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import DatePicker from '../../Components/Forms/DatePicker.vue';
 import Select from '../../Components/Forms/Select.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
+import PageHeader from '../../Components/Layout/PageHeader.vue';
 
 const props = defineProps({
     events: { type: Object, required: true },
@@ -86,10 +87,13 @@ function submitNotes() {
     <Head title="Agenda" />
     <AppLayout title="Agenda" active-nav="calendar" :breadcrumbs="[{ label: 'Agenda' }]">
         <div class="grid gap-4">
+            <PageHeader description="Agenda operacional com participantes, clientes e atas.">
+                <Button v-if="can.create" @click="createModalOpen = true">Novo evento</Button>
+            </PageHeader>
             <DataTable :columns="columns" :rows="events.data" empty-title="Nenhum evento encontrado">
                 <template #toolbar>
                     <div class="grid gap-3 border-b border-slate-200 px-4 py-3">
-                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><h2 class="text-sm font-semibold text-slate-950">Eventos e reuniões</h2><p class="mt-1 text-xs text-slate-500">Agenda operacional com participantes, clientes e atas.</p></div><Button v-if="can.create" size="sm" @click="createModalOpen = true">Novo evento</Button></div>
+                        
                         <form class="grid gap-3 md:grid-cols-4" @submit.prevent="applyFilters"><DatePicker id="calendar-from" v-model="filterForm.from" label="De" /><DatePicker id="calendar-to" v-model="filterForm.to" label="Até" /><Select id="calendar-type" v-model="filterForm.type" label="Tipo" :options="typeOptions" /><Select id="calendar-client" v-model="filterForm.client_id" label="Cliente" :options="withEmpty(options.clients)" /><div class="flex items-end gap-2 md:col-span-4"><Button type="submit" variant="secondary">Filtrar</Button></div></form>
                     </div>
                 </template>

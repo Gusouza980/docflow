@@ -11,6 +11,7 @@ import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
 import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import { useConfirm } from '../../composables/useConfirm';
+import PageHeader from '../../Components/Layout/PageHeader.vue';
 
 const { confirm } = useConfirm();
 const props = defineProps({
@@ -88,16 +89,12 @@ async function destroyTemplate(template) {
     <AppLayout title="Modelos de mensagem" active-nav="message-templates" :breadcrumbs="[{ label: 'Portal', href: '/plataforma/portal' }, { label: 'Modelos de mensagem' }]">
         <div class="grid gap-4">
 
+            <PageHeader>
+                <template #description>Use variáveis como <code v-pre>{{ client_name }}</code> no corpo da mensagem.</template>
+                <Button v-if="can.create" @click="createModalOpen = true">Novo modelo</Button>
+            </PageHeader>
             <DataTable :columns="columns" :rows="templates" empty-title="Nenhum modelo encontrado">
-                <template #toolbar>
-                    <div class="flex flex-col gap-3 border-b border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                            <h2 class="text-sm font-semibold text-slate-950">Modelos de mensagem</h2>
-                            <p class="mt-1 text-xs text-slate-500">Use variáveis como <code v-pre>{{ client_name }}</code> no corpo da mensagem.</p>
-                        </div>
-                        <Button v-if="can.create" size="sm" @click="createModalOpen = true">Novo modelo</Button>
-                    </div>
-                </template>
+                
                 <template #cell-name="{ row }">
                     <div>
                         <p class="font-semibold text-slate-950">{{ row.name }}</p>

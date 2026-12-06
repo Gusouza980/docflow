@@ -12,6 +12,7 @@ import CurrencyInput from '../../Components/Forms/CurrencyInput.vue';
 import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import { formatBrlCurrency, formatBrlFromCents } from '../../lib/money';
+import PageHeader from '../../Components/Layout/PageHeader.vue';
 
 const props = defineProps({
     serviceTypes: { type: Array, default: () => [] },
@@ -94,16 +95,11 @@ function submitEdit() {
     <AppLayout title="Tipos de serviço" active-nav="service-types" :breadcrumbs="[{ label: 'Serviços' }]">
         <div class="grid gap-4">
 
+            <PageHeader description="Defina os tipos que o escritório oferece aos clientes.">
+                <Button v-if="can.manage" @click="createModalOpen = true">Novo tipo</Button>
+            </PageHeader>
             <DataTable :columns="columns" :rows="serviceTypes" empty-title="Nenhum tipo de serviço">
-                <template #toolbar>
-                    <div class="flex flex-col gap-3 border-b border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                            <h2 class="text-sm font-semibold text-slate-950">Catálogo de serviços</h2>
-                            <p class="mt-1 text-xs text-slate-500">Defina os tipos que o escritório oferece aos clientes.</p>
-                        </div>
-                        <Button v-if="can.manage" size="sm" @click="createModalOpen = true">Novo tipo</Button>
-                    </div>
-                </template>
+                
                 <template #cell-name="{ row }">
                     <div>
                         <p class="font-semibold text-slate-950">{{ row.name }}</p>

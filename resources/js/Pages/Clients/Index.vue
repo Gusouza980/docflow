@@ -12,6 +12,7 @@ import TextInput from '../../Components/Forms/TextInput.vue';
 import DatePicker from '../../Components/Forms/DatePicker.vue';
 import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
+import PageHeader from '../../Components/Layout/PageHeader.vue';
 
 const props = defineProps({
     clients: { type: Object, required: true },
@@ -159,16 +160,13 @@ function submitCreate() {
     <AppLayout title="Clientes" active-nav="clients" :breadcrumbs="[{ label: 'Clientes' }]">
         <div class="grid gap-4">
 
+            <PageHeader description="Cadastros PF/PJ, responsáveis, classificação e permissões de acesso.">
+                <Button v-if="can.create" @click="openCreateModal">Novo cliente</Button>
+            </PageHeader>
             <DataTable :columns="columns" :rows="clients.data" empty-title="Nenhum cliente encontrado">
                 <template #toolbar>
                     <div class="grid gap-3 border-b border-slate-200 px-4 py-3">
-                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                            <div>
-                                <h2 class="text-sm font-semibold text-slate-950">Base de clientes</h2>
-                                <p class="mt-1 text-xs text-slate-500">Cadastros PF/PJ, responsáveis, classificação e permissões de acesso.</p>
-                            </div>
-                            <Button v-if="can.create" size="sm" @click="openCreateModal">Novo cliente</Button>
-                        </div>
+                        
                         <form class="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.25fr)]" @submit.prevent="applyFilters">
                             <TextInput id="client-search" v-model="filterForm.search" label="Busca" placeholder="Nome ou documento" />
                             <Select id="client-status" v-model="filterForm.status" label="Status" :options="statusOptions" />

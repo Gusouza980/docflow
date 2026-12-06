@@ -14,6 +14,7 @@ import DatePicker from '../../Components/Forms/DatePicker.vue';
 import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
+import PageHeader from '../../Components/Layout/PageHeader.vue';
 
 const props = defineProps({
     documents: { type: Object, required: true },
@@ -154,19 +155,16 @@ function submitCategory() {
     <AppLayout title="Documentos" active-nav="documents" :breadcrumbs="[{ label: 'Documentos' }]">
         <div class="grid gap-4">
 
+            <PageHeader description="Uploads internos, versionamento, vencimentos e classificação de acesso.">
+                <div class="flex flex-wrap gap-2">
+                                <Button v-if="can.manage_categories" variant="secondary" @click="openCategoryModal()">Nova categoria</Button>
+                                <Button v-if="can.create" @click="openUploadModal">Enviar documento</Button>
+                            </div>
+            </PageHeader>
             <DataTable :columns="columns" :rows="documents.data" empty-title="Nenhum documento encontrado">
                 <template #toolbar>
                     <div class="grid gap-3 border-b border-slate-200 px-4 py-3">
-                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                            <div>
-                                <h2 class="text-sm font-semibold text-slate-950">Acervo de documentos</h2>
-                                <p class="mt-1 text-xs text-slate-500">Uploads internos, versionamento, vencimentos e classificação de acesso.</p>
-                            </div>
-                            <div class="flex flex-wrap gap-2">
-                                <Button v-if="can.manage_categories" size="sm" variant="secondary" @click="openCategoryModal()">Nova categoria</Button>
-                                <Button v-if="can.create" size="sm" @click="openUploadModal">Enviar documento</Button>
-                            </div>
-                        </div>
+                        
                         <form class="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,0.9fr)]" @submit.prevent="applyFilters">
                             <TextInput id="document-search" v-model="filterForm.search" label="Busca" placeholder="Título do documento" />
                             <Select id="document-client" v-model="filterForm.client_id" label="Cliente" :options="withEmpty(options.clients)" />

@@ -13,6 +13,7 @@ import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import DatePicker from '../../Components/Forms/DatePicker.vue';
 import Select from '../../Components/Forms/Select.vue';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
+import PageHeader from '../../Components/Layout/PageHeader.vue';
 
 const props = defineProps({
     tasks: { type: Object, required: true },
@@ -91,16 +92,13 @@ function submitCreate() {
     <AppLayout title="Tarefas" active-nav="tasks" :breadcrumbs="[{ label: 'Tarefas' }]">
         <div class="grid gap-4">
 
+            <PageHeader description="Responsáveis, prazos, prioridade e progresso de checklist.">
+                <Button v-if="can.create" @click="createModalOpen = true">Nova tarefa</Button>
+            </PageHeader>
             <DataTable :columns="columns" :rows="tasks.data" empty-title="Nenhuma tarefa encontrada">
                 <template #toolbar>
                     <div class="grid gap-3 border-b border-slate-200 px-4 py-3">
-                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                            <div>
-                                <h2 class="text-sm font-semibold text-slate-950">Fila operacional</h2>
-                                <p class="mt-1 text-xs text-slate-500">Responsáveis, prazos, prioridade e progresso de checklist.</p>
-                            </div>
-                            <Button v-if="can.create" size="sm" @click="createModalOpen = true">Nova tarefa</Button>
-                        </div>
+                        
                         <form class="grid gap-3 md:grid-cols-2 xl:grid-cols-5" @submit.prevent="applyFilters">
                             <Select id="task-client-filter" v-model="filterForm.client_id" label="Cliente" :options="withEmpty(options.clients)" />
                             <Select id="task-assignee-filter" v-model="filterForm.assigned_to_member_id" label="Responsável" :options="withEmpty(options.members)" />

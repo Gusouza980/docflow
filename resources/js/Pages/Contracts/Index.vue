@@ -14,6 +14,7 @@ import CheckboxInput from '../../Components/Forms/CheckboxInput.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import { formatBrlCurrency } from '../../lib/money';
 import DisplayDate from '../../Components/UI/DisplayDate.vue';
+import PageHeader from '../../Components/Layout/PageHeader.vue';
 
 const props = defineProps({
     contracts: { type: Array, default: () => [] },
@@ -83,16 +84,13 @@ const statusTone = (status) => {
     <AppLayout title="Contratos" active-nav="contracts" :breadcrumbs="[{ label: 'Contratos' }]">
         <div class="grid gap-4">
 
+            <PageHeader description="Vigência, renovação e escopo por cliente.">
+                <Button v-if="can.create" @click="createModalOpen = true">Novo contrato</Button>
+            </PageHeader>
             <DataTable :columns="columns" :rows="contracts" empty-title="Nenhum contrato encontrado">
                 <template #toolbar>
                     <div class="flex flex-col gap-3 border-b border-slate-200 px-4 py-3">
-                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                            <div>
-                                <h2 class="text-sm font-semibold text-slate-950">Contratos</h2>
-                                <p class="mt-1 text-xs text-slate-500">Vigência, renovação e escopo por cliente.</p>
-                            </div>
-                            <Button v-if="can.create" size="sm" @click="createModalOpen = true">Novo contrato</Button>
-                        </div>
+                        
                         <form class="grid gap-2 sm:grid-cols-[1fr_auto_auto]" @submit.prevent="applyFilters">
                             <Select
                                 id="contracts-status"

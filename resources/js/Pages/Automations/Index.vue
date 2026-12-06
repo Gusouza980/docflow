@@ -8,6 +8,7 @@ import Button from '../../Components/UI/Button.vue';
 import Badge from '../../Components/UI/Badge.vue';
 import TextInput from '../../Components/Forms/TextInput.vue';
 import Select from '../../Components/Forms/Select.vue';
+import PageHeader from '../../Components/Layout/PageHeader.vue';
 
 const props = defineProps({
     rules: { type: Array, default: () => [] },
@@ -53,16 +54,11 @@ function submitCreate() {
     <AppLayout title="Automações" active-nav="automations" :breadcrumbs="[{ label: 'Automações' }]">
         <div class="grid gap-4">
 
+            <PageHeader description="Presets versionados com logs idempotentes.">
+                <Button v-if="can.manage" @click="createModalOpen = true">Nova automação</Button>
+            </PageHeader>
             <DataTable :columns="columns" :rows="rules" empty-title="Nenhuma automação configurada">
-                <template #toolbar>
-                    <div class="flex flex-col gap-3 border-b border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                            <h2 class="text-sm font-semibold text-slate-950">Regras de automação</h2>
-                            <p class="mt-1 text-xs text-slate-500">Presets versionados com logs idempotentes.</p>
-                        </div>
-                        <Button v-if="can.manage" size="sm" @click="createModalOpen = true">Nova automação</Button>
-                    </div>
-                </template>
+                
                 <template #cell-name="{ row }">
                     <p class="font-semibold text-slate-950">{{ row.name }}</p>
                 </template>

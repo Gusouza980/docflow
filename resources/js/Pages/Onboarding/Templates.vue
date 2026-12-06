@@ -12,6 +12,7 @@ import FormSection from '../../Components/Forms/FormSection.vue';
 import NumberInput from '../../Components/Forms/NumberInput.vue';
 import RepeatableList from '../../Components/Data/RepeatableList.vue';
 import DataTable from '../../Components/Data/DataTable.vue';
+import PageHeader from '../../Components/Layout/PageHeader.vue';
 
 const props = defineProps({
     templates: { type: Array, default: () => [] },
@@ -77,16 +78,11 @@ function submitStart() {
     <AppLayout title="Onboarding" active-nav="onboarding-templates" :breadcrumbs="[{ label: 'Onboarding' }]">
         <div class="grid gap-4">
 
+            <PageHeader description="Gere tarefas iniciais ao fechar um cliente.">
+                <Button v-if="can.manage" @click="createOpen = true">Novo template</Button>
+            </PageHeader>
             <DataTable :columns="columns" :rows="templates" empty-title="Nenhum template de onboarding">
-                <template #toolbar>
-                    <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
-                        <div>
-                            <h2 class="text-sm font-semibold text-slate-950">Templates de onboarding</h2>
-                            <p class="mt-1 text-xs text-slate-500">Gere tarefas iniciais ao fechar um cliente.</p>
-                        </div>
-                        <Button v-if="can.manage" size="sm" @click="createOpen = true">Novo template</Button>
-                    </div>
-                </template>
+                
                 <template #cell-name="{ row }">
                     <div>
                         <p class="font-semibold text-slate-950">{{ row.name }}</p>

@@ -12,6 +12,7 @@ import DatePicker from '../../Components/Forms/DatePicker.vue';
 import Select from '../../Components/Forms/Select.vue';
 import TextareaInput from '../../Components/Forms/TextareaInput.vue';
 import { useConfirm } from '../../composables/useConfirm';
+import PageHeader from '../../Components/Layout/PageHeader.vue';
 
 const { confirm } = useConfirm();
 const props = defineProps({
@@ -86,16 +87,11 @@ async function destroyAnnouncement(announcement) {
     <AppLayout title="Comunicados" active-nav="announcements" :breadcrumbs="[{ label: 'Portal', href: '/plataforma/portal' }, { label: 'Comunicados' }]">
         <div class="grid gap-4">
 
+            <PageHeader description="Publicações visíveis na área do cliente em Mais → Comunicados.">
+                <Button v-if="can.create" @click="createModalOpen = true">Novo comunicado</Button>
+            </PageHeader>
             <DataTable :columns="columns" :rows="announcements" empty-title="Nenhum comunicado encontrado">
-                <template #toolbar>
-                    <div class="flex flex-col gap-3 border-b border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                            <h2 class="text-sm font-semibold text-slate-950">Comunicados do portal</h2>
-                            <p class="mt-1 text-xs text-slate-500">Publicações visíveis na área do cliente em Mais → Comunicados.</p>
-                        </div>
-                        <Button v-if="can.create" size="sm" @click="createModalOpen = true">Novo comunicado</Button>
-                    </div>
-                </template>
+                
                 <template #cell-title="{ row }">
                     <div class="min-w-64">
                         <p class="font-semibold text-slate-950">{{ row.title }}</p>

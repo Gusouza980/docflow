@@ -28,17 +28,17 @@ Origem: `docs/checkup-sistema.md` §2, §3 (L-01, D-01).
 - [x] Remoções e revogações pedem confirmação por `useConfirm()` / `useConfirmedVisit()` (contato, etiqueta, acesso ao portal, convite, suspensão de membro, modelo de mensagem, comunicado, contrato); acabou o `window.confirm`
 - [x] Comparações de id após `Select` devolver número: nenhuma comparação estrita encontrada
 - [ ] `Tasks/Show` (checklist) com `RepeatableList` — não se aplica: o checklist adiciona um item por vez
-- [ ] `PageHeader` no lugar das barras de ferramentas montadas à mão — só aplicado em modelos de tarefas
-- [ ] `PlatformLayout` ainda usa ícones unicode no menu
+- [x] `PageHeader` no lugar do cabeçalho montado à mão nas tabelas (12 telas); títulos de seção dentro de tabelas continuam como estão
+- [x] `PlatformLayout` com `Icon`, avatar, trilha e menu no celular
 
 ## Guardas de regressão
 
 - [x] `LabelsCoverageTest`: toda constante de model enumerável tem rótulo
 - [x] `PresentationLintTest`: nenhum template imprime enum cru nem `*_at` fora de `<DisplayDate>`
 - [x] `SharedLabelsTest`: o registro chega às páginas
-- [ ] Snapshot de payloads (Meu dia, ficha, contratos, financeiro, portal)
+- [x] `PayloadContractTest`: 12 páginas internas, ficha do cliente e portal entregam datas parseáveis e enums com rótulo
 
 ## Decisões pendentes
 
 - [x] Toasts no lugar de `Alert` fixo
-- [ ] Fonte Inter (`@fontsource-variable/inter`, dependência nova) — aguarda aprovação
+- [x] Fonte Inter (`@fontsource-variable/inter`) instalada e carregada no `app.js`
