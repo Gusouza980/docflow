@@ -6,10 +6,17 @@ use App\Billing\ManualBillingGateway;
 use App\Models\Organization;
 use App\Models\Subscription;
 use App\Models\SubscriptionInvoice;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * `factory()->make()` still persists related models (plans, organizations);
+ * without a refresh trait they leak into the shared testing database.
+ */
 class ManualBillingGatewayTest extends TestCase
 {
+    use LazilyRefreshDatabase;
+
     public function test_manual_gateway_returns_null_for_external_ids(): void
     {
         $gateway = new ManualBillingGateway;

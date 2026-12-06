@@ -8,6 +8,7 @@ use App\Models\ClientTag;
 use App\Models\Organization;
 use App\Models\OrganizationMember;
 use App\Models\User;
+use Database\Seeders\PlanSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -15,6 +16,13 @@ use Tests\TestCase;
 class WebClientManagementTest extends TestCase
 {
     use LazilyRefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(PlanSeeder::class);
+    }
 
     public function test_clients_page_lists_only_active_organization_clients(): void
     {

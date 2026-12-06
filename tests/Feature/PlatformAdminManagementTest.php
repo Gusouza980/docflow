@@ -227,7 +227,7 @@ class PlatformAdminManagementTest extends TestCase
         $this->post('/plataforma/login', [
             'email' => 'ana@escritorio.test',
             'password' => 'password',
-        ])->assertRedirect('/plataforma/dashboard');
+        ])->assertRedirect('/plataforma/my-day');
 
         $this->get('/plataforma/dashboard')
             ->assertOk()

@@ -184,7 +184,9 @@ class FinancePortalOperationsTest extends TestCase
         $client = $this->createClient($organization, $member);
         $access = $this->createPortalAccess($organization, $client, $user);
 
-        $organization->update(['payment_instructions' => 'PIX: chave@escritorio.com.br']);
+        $profissionalPlanId = Plan::query()->where('slug', 'profissional')->value('id');
+        $organization->update(['plan_id' => $profissionalPlanId, 'payment_instructions' => 'PIX: chave@escritorio.com.br']);
+        $organization->subscription?->update(['plan_id' => $profissionalPlanId]);
 
         Receivable::factory()->create([
             'organization_id' => $organization->id,
