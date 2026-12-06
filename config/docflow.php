@@ -34,6 +34,12 @@ return [
         ],
     ],
 
+    'two_factor' => [
+        // Force enrolment (otherwise it is optional). Turn both on in production.
+        'require_platform_admin' => (bool) env('DOCFLOW_REQUIRE_2FA_PLATFORM_ADMIN', false),
+        'require_office_admin' => (bool) env('DOCFLOW_REQUIRE_2FA_OFFICE_ADMIN', false),
+    ],
+
     'default_plan_slug' => env('DOCFLOW_DEFAULT_PLAN_SLUG', 'essencial'),
 
     'subscription' => [

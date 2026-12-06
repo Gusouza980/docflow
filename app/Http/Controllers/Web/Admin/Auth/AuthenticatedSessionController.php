@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Web\Admin\Auth;
 use App\Actions\Platform\RecordPlatformAuditLog;
 use App\Actions\Platform\StopImpersonation;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Web\Auth\TwoFactorChallengeController;
 use App\Http\Requests\Web\Auth\LoginRequest;
 use App\Models\User;
 use App\Support\AuthArea;
 use App\Support\Impersonation;
+use App\Support\TwoFactor\TwoFactorManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,7 +26,7 @@ class AuthenticatedSessionController extends Controller
         return Inertia::render('Admin/Auth/Login');
     }
 
-    public function store(LoginRequest $request, RecordPlatformAuditLog $auditLog): RedirectResponse
+    public function store(LoginRequest $request, RecordPlatformAuditLog $auditLog, TwoFactorManager $twoFactor): RedirectResponse
     {
         $data = $request->validated();
         $user = User::query()->where('email', $data['email'])->first();
@@ -33,6 +35,12 @@ class AuthenticatedSessionController extends Controller
             throw ValidationException::withMessages([
                 'email' => __('auth.failed'),
             ]);
+        }
+
+        if ($twoFactor->isEnabled($user)) {
+            TwoFactorChallengeController::begin($request, $user, (bool) ($data['remember'] ?? false));
+
+            return redirect()->route('admin.two-factor.challenge');
         }
 
         Auth::guard('admin')->login($user, (bool) ($data['remember'] ?? false));

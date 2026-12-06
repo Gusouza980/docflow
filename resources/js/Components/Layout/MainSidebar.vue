@@ -71,6 +71,7 @@ const groups = computed(() => [
                 { key: 'automations', label: 'Automações', icon: 'zap', href: '/plataforma/automations' },
             ] : []),
             { key: 'announcements', label: 'Comunicados', icon: 'bell', href: '/plataforma/announcements' },
+            { key: 'security', label: 'Segurança', icon: 'lock', href: '/plataforma/security' },
             ...(permissions.value.can_access_audit ? [
                 { key: 'audit', label: 'Auditoria', icon: 'shield', href: '/plataforma/audit' },
             ] : []),

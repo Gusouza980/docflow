@@ -13,6 +13,7 @@ use App\Http\Controllers\Web\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Web\Auth\PortalAuthenticatedSessionController;
 use App\Http\Controllers\Web\Auth\PortalNewPasswordController;
 use App\Http\Controllers\Web\Auth\PortalPasswordResetLinkController;
+use App\Http\Controllers\Web\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Web\AutomationRuleController;
 use App\Http\Controllers\Web\CalendarEventController;
 use App\Http\Controllers\Web\ClientContactController;
@@ -62,6 +63,7 @@ use App\Http\Controllers\Web\SubscriptionRequiredController;
 use App\Http\Controllers\Web\TaskChecklistItemController;
 use App\Http\Controllers\Web\TaskController;
 use App\Http\Controllers\Web\TaskTemplateController;
+use App\Http\Controllers\Web\TwoFactorSettingsController;
 use App\Http\Controllers\Web\Webhooks\BillingWebhookController;
 use App\Http\Controllers\Web\Webhooks\TenantAsaasWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -145,14 +147,20 @@ Route::permanentRedirect('/portal', '/plataforma/portal');
 Route::middleware('admin.guest')->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/login', [AdminAuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AdminAuthenticatedSessionController::class, 'store'])->middleware('throttle:login');
+    Route::get('/two-factor', [TwoFactorChallengeController::class, 'create'])->defaults('guard', 'admin')->name('two-factor.challenge');
+    Route::post('/two-factor', [TwoFactorChallengeController::class, 'store'])->defaults('guard', 'admin')->middleware('throttle:login');
     Route::get('/forgot-password', [AdminPasswordResetLinkController::class, 'create'])->name('password.request');
     Route::post('/forgot-password', [AdminPasswordResetLinkController::class, 'store'])->middleware('throttle:login')->name('password.email');
     Route::get('/reset-password/{token}', [AdminNewPasswordController::class, 'create'])->name('password.reset');
     Route::post('/reset-password', [AdminNewPasswordController::class, 'store'])->name('password.store');
 });
 
-Route::middleware(['auth:admin', 'platform.admin'])->prefix('admin')->name('admin.')->group(function (): void {
+Route::middleware(['auth:admin', 'platform.admin', 'two-factor.required'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::post('/logout', [AdminAuthenticatedSessionController::class, 'destroy'])->name('logout');
+    Route::get('/security', [TwoFactorSettingsController::class, 'show'])->defaults('guard', 'admin')->name('security.show');
+    Route::post('/security/start', [TwoFactorSettingsController::class, 'start'])->defaults('guard', 'admin')->name('security.start');
+    Route::post('/security/confirm', [TwoFactorSettingsController::class, 'confirm'])->defaults('guard', 'admin')->middleware('throttle:login')->name('security.confirm');
+    Route::delete('/security', [TwoFactorSettingsController::class, 'destroy'])->defaults('guard', 'admin')->middleware('throttle:login')->name('security.destroy');
     Route::get('/', [PlatformDashboardController::class, 'index'])->name('dashboard');
     Route::get('/plans', [PlatformPlanController::class, 'index'])->name('plans.index');
     Route::get('/plans/create', [PlatformPlanController::class, 'create'])->name('plans.create');
@@ -185,6 +193,8 @@ Route::middleware(['auth:admin', 'platform.admin'])->prefix('admin')->name('admi
 Route::middleware(['redirect.admin.away', 'guest'])->prefix('plataforma')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])->middleware('throttle:login');
+    Route::get('/two-factor', [TwoFactorChallengeController::class, 'create'])->name('two-factor.challenge');
+    Route::post('/two-factor', [TwoFactorChallengeController::class, 'store'])->middleware('throttle:login');
 
     Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
     Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->middleware('throttle:login')->name('password.email');
@@ -256,8 +266,12 @@ Route::get('/client-portal/{token}', [ClientPortalInviteController::class, 'lega
     ->where('token', '[A-Za-z0-9]{48}')
     ->name('client-portal.show');
 
-Route::middleware(['redirect.admin.away', 'auth', 'impersonation.restrict'])->prefix('plataforma')->group(function (): void {
+Route::middleware(['redirect.admin.away', 'auth', 'impersonation.restrict', 'two-factor.required'])->prefix('plataforma')->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+    Route::get('/security', [TwoFactorSettingsController::class, 'show'])->name('security.show');
+    Route::post('/security/start', [TwoFactorSettingsController::class, 'start'])->name('security.start');
+    Route::post('/security/confirm', [TwoFactorSettingsController::class, 'confirm'])->middleware('throttle:login')->name('security.confirm');
+    Route::delete('/security', [TwoFactorSettingsController::class, 'destroy'])->middleware('throttle:login')->name('security.destroy');
     Route::post('/impersonation/stop', [ImpersonationStopController::class, 'destroy'])->name('impersonation.stop');
 
     Route::post('/invitations/{token}/accept', [InvitationAcceptanceController::class, 'store'])

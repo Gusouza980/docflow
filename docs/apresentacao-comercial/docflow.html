@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Docflow — Apresentação</title>
+<style>
+@page { size: A4; margin: 0; }
+:root{
+  --p:#2563EB; --pd:#1E40AF; --s:#0F766E; --a:#D97706;
+  --n900:#0F172A; --n800:#1E293B; --n700:#334155; --n600:#475569; --n500:#64748B;
+  --n200:#E2E8F0; --n100:#F1F5F9; --n50:#F8FAFC;
+  --ok:#047857; --okbg:#ECFDF5; --inf:#EFF6FF; --warn:#FFFBEB; --err:#FEF2F2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Inter","Noto Sans","DejaVu Sans",Arial,sans-serif;color:var(--n700);font-size:10.6pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;padding:20mm 18mm 18mm;position:relative;overflow:hidden;page-break-after:always;background:#fff}
+.page:last-child{page-break-after:auto}
+.foot{position:absolute;left:18mm;right:18mm;bottom:9mm;display:flex;justify-content:space-between;font-size:8pt;color:var(--n500);border-top:1px solid var(--n200);padding-top:3mm}
+.eyebrow{font-size:8.5pt;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--p);margin-bottom:3mm}
+h1{font-size:27pt;line-height:1.15;color:var(--n900);letter-spacing:-.02em;margin-bottom:4mm}
+h2{font-size:14pt;color:var(--n900);margin-bottom:2mm}
+h3{font-size:11pt;color:var(--n900);margin-bottom:1mm}
+.lead{font-size:12pt;color:var(--n600);margin-bottom:8mm;max-width:155mm}
+p{margin-bottom:3mm}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4.5mm}
+.card{border:1px solid var(--n200);border-radius:3.5mm;padding:5mm;background:#fff}
+.card.tint{background:var(--n50)}
+.card h3{display:flex;align-items:center;gap:2.5mm}
+.card p{font-size:9.6pt;margin:0;color:var(--n600)}
+.ic{width:8mm;height:8mm;border-radius:2.2mm;background:var(--inf);color:var(--p);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:11pt;flex:none}
+.ic.g{background:var(--okbg);color:var(--s)} .ic.o{background:var(--warn);color:var(--a)} .ic.r{background:var(--err);color:#DC2626}
+ul.ck{list-style:none}
+ul.ck li{position:relative;padding-left:6mm;margin-bottom:1.7mm;font-size:10pt}
+ul.ck li:before{content:"✓";position:absolute;left:0;color:var(--s);font-weight:800}
+.pain{display:flex;gap:4mm;align-items:flex-start;border-left:3px solid #DC2626;background:var(--err);padding:3.5mm 4.5mm;border-radius:0 3mm 3mm 0;margin-bottom:3.5mm}
+.pain b{color:#991B1B;display:block;font-size:10.4pt}
+.pain span{font-size:9.6pt;color:var(--n700)}
+.fix{display:block;margin-top:1mm;color:var(--ok);font-size:9.6pt}
+.fix:before{content:"→ Com o Docflow: ";font-weight:700}
+.tag{display:inline-block;font-size:7.8pt;font-weight:700;padding:.6mm 2.4mm;border-radius:10mm;background:var(--inf);color:var(--p);margin-right:1mm}
+.tag.g{background:var(--okbg);color:var(--ok)}
+.callout{background:linear-gradient(135deg,var(--pd),var(--p));color:#fff;border-radius:4mm;padding:6mm 7mm}
+.callout h2,.callout p{color:#fff} .callout p{opacity:.92;margin:0}
+.flow{display:flex;align-items:stretch;gap:0;margin:4mm 0 6mm}
+.step{flex:1;text-align:center;padding:3.5mm 2mm;background:var(--inf);border-radius:3mm;font-size:8.8pt;color:var(--n800);font-weight:600;position:relative;margin-right:4mm}
+.step:last-child{margin-right:0}
+.step:not(:last-child):after{content:"›";position:absolute;right:-3.6mm;top:50%;transform:translateY(-52%);color:var(--p);font-size:14pt;font-weight:800}
+.step small{display:block;font-weight:400;color:var(--n500);font-size:7.8pt;margin-top:.8mm}
+.num{width:7mm;height:7mm;border-radius:50%;background:var(--p);color:#fff;font-weight:800;font-size:9pt;display:inline-flex;align-items:center;justify-content:center;margin-right:2mm}
+table{width:100%;border-collapse:collapse;font-size:9.6pt}
+th{background:var(--n100);text-align:left;color:var(--n900);padding:2.5mm 3mm;font-size:9pt}
+td{padding:2.6mm 3mm;border-bottom:1px solid var(--n200);vertical-align:top}
+td.no{color:#B91C1C} td.yes{color:var(--ok);font-weight:600}
+.cover{background:linear-gradient(160deg,#0B1B4D 0%,#1E40AF 55%,#2563EB 100%);color:#fff;padding:0}
+.cover .in{padding:26mm 20mm}
+.logo{display:flex;align-items:center;gap:3mm;font-weight:800;font-size:17pt;letter-spacing:-.01em}
+.logo i{width:10mm;height:10mm;border-radius:3mm;background:#fff;color:var(--p);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:14pt}
+.cover h1{color:#fff;font-size:38pt;margin-top:62mm;max-width:150mm}
+.cover p{font-size:14pt;color:#DBEAFE;max-width:140mm}
+.cover .chips{margin-top:14mm;display:flex;flex-wrap:wrap;gap:2.5mm}
+.cover .chips span{border:1px solid rgba(255,255,255,.35);border-radius:10mm;padding:1.6mm 4mm;font-size:9pt;color:#fff}
+.cover .circle{position:absolute;right:-40mm;top:-30mm;width:130mm;height:130mm;border-radius:50%;background:rgba(255,255,255,.07)}
+.cover .circle2{position:absolute;right:20mm;bottom:-50mm;width:110mm;height:110mm;border-radius:50%;background:rgba(255,255,255,.06)}
+.tight .card{padding:3.2mm 4.5mm}.tight .kpi{padding:3mm}.tight .lead{margin-bottom:5mm}.tight td{padding:1.8mm 3mm}.tight .grid2{gap:3.5mm}
+.kpi{text-align:center;padding:5mm 3mm;border-radius:3.5mm;background:var(--n50);border:1px solid var(--n200)}
+.kpi b{display:block;font-size:20pt;color:var(--p);letter-spacing:-.02em}
+.kpi span{font-size:8.8pt;color:var(--n600)}
+.mock{border:1px solid var(--n200);border-radius:3.5mm;overflow:hidden;background:#fff;box-shadow:0 2mm 6mm rgba(15,23,42,.07)}
+.mock .bar{background:var(--n100);padding:2mm 4mm;font-size:8pt;color:var(--n500);border-bottom:1px solid var(--n200)}
+.mock .row{display:flex;align-items:center;justify-content:space-between;padding:2.6mm 4mm;border-bottom:1px solid var(--n100);font-size:9pt}
+.mock .row:last-child{border:0}
+.pill{font-size:7.6pt;font-weight:700;padding:.5mm 2.4mm;border-radius:10mm}
+.pill.w{background:var(--warn);color:#B45309}.pill.b{background:var(--inf);color:var(--p)}.pill.g{background:var(--okbg);color:var(--ok)}.pill.r{background:#FFF1F2;color:#BE123C}
+</style>
+</head>
+<body>
+
+<!-- 1 CAPA -->
+<section class="page cover">
+  <div class="circle"></div><div class="circle2"></div>
+  <div class="in">
+    <div class="logo"><i>D</i> Docflow</div>
+    <h1>O seu escritório inteiro em um só lugar.</h1>
+    <p>Clientes, documentos, prazos, cobranças e atendimento organizados numa única plataforma — para você parar de apagar incêndio e voltar a cuidar do que importa.</p>
+    <div class="chips"><span>Advocacia</span><span>Contabilidade</span><span>Consultorias</span><span>Assessorias</span><span>Serviços profissionais</span></div>
+  </div>
+</section>
+
+<!-- 2 DORES -->
+<section class="page">
+  <div class="eyebrow">O dia a dia de hoje</div>
+  <h1>Você se reconhece em alguma destas situações?</h1>
+  <p class="lead">A maioria dos escritórios trabalha com WhatsApp, planilhas, pastas e a memória da equipe. Funciona… até o dia em que algo se perde.</p>
+
+  <div class="pain"><div><b>“Cadê aquele documento que o cliente mandou?”</b><span>Arquivos soterrados em conversas, e-mails e pastas diferentes. Tempo perdido procurando.</span></div></div>
+  <div class="pain"><div><b>Prazos que dependem da memória de alguém</b><span>Um vencimento esquecido pode custar caro — e quando alguém sai, leva o histórico junto.</span></div></div>
+  <div class="pain"><div><b>Cobrar cliente é um constrangimento manual</b><span>Lembretes feitos “quando dá”, planilha de inadimplência desatualizada, mensalidade que ninguém lembrou de lançar.</span></div></div>
+  <div class="pain"><div><b>Você pede o mesmo documento três vezes</b><span>Sem controle do que já chegou, o que falta e o que foi recusado, cada cliente vira uma novela.</span></div></div>
+  <div class="pain"><div><b>Ninguém sabe quem está cuidando de quê</b><span>Tarefas soltas, equipe sobrecarregada e nenhuma visão de como o escritório realmente está indo.</span></div></div>
+  <div class="pain"><div><b>O cliente liga para saber “como está meu caso?”</b><span>Sem um canal organizado, a equipe vira central de informações em vez de produzir.</span></div></div>
+
+  <div class="callout" style="margin-top:7mm"><h2>O Docflow foi feito para resolver exatamente isso.</h2><p>Uma plataforma simples, em português, pensada para a rotina de quem presta serviço profissional recorrente.</p></div>
+  <div class="foot"><span>Docflow · Gestão para escritórios</span><span>2</span></div>
+</section>
+
+<!-- 3 VISAO GERAL -->
+<section class="page tight">
+  <div class="eyebrow">Visão geral</div>
+  <h1>Tudo gira em torno do seu cliente.</h1>
+  <p class="lead">No Docflow, cada cliente tem uma ficha completa: contatos, responsáveis, documentos, tarefas, prazos, contratos, cobranças e conversas — tudo ligado e à mão.</p>
+
+  <div class="grid3" style="margin-bottom:5mm">
+    <div class="kpi"><b>1</b><span>lugar para toda a operação</span></div>
+    <div class="kpi"><b>2</b><span>áreas: equipe interna e portal do cliente</span></div>
+    <div class="kpi"><b>14</b><span>dias para testar sem compromisso</span></div>
+  </div>
+
+  <h2>Os módulos, num relance</h2>
+  <div class="grid2" style="margin-top:3mm">
+    <div class="card tint"><h3><span class="ic">☀</span>Meu dia</h3><p>A fila única de tudo que precisa da sua atenção hoje.</p></div>
+    <div class="card tint"><h3><span class="ic">◌</span>Clientes</h3><p>Ficha 360° de pessoas físicas e empresas.</p></div>
+    <div class="card tint"><h3><span class="ic">✓</span>Tarefas e prazos</h3><p>Rotinas, checklists, prazos com revisão e agenda.</p></div>
+    <div class="card tint"><h3><span class="ic">□</span>Documentos</h3><p>Repositório seguro, versões e solicitações ao cliente.</p></div>
+    <div class="card tint"><h3><span class="ic g">◈</span>CRM e contratos</h3><p>Do primeiro contato à proposta e ao contrato assinado.</p></div>
+    <div class="card tint"><h3><span class="ic g">$</span>Financeiro</h3><p>Cobranças, recorrência, Pix/boleto e inadimplência.</p></div>
+    <div class="card tint"><h3><span class="ic o">@</span>Portal do cliente</h3><p>Seu cliente acompanha tudo sem precisar te ligar.</p></div>
+    <div class="card tint"><h3><span class="ic o">⚡</span>Automações</h3><p>Rotinas que acontecem sozinhas, com tempo economizado.</p></div>
+    <div class="card tint"><h3><span class="ic">▦</span>Dashboard e relatórios</h3><p>Resultado, receita recorrente, riscos e produtividade.</p></div>
+    <div class="card tint"><h3><span class="ic">◎</span>Equipe e permissões</h3><p>Cada pessoa vê só o que deve ver.</p></div>
+  </div>
+  <div class="foot"><span>Docflow · Gestão para escritórios</span><span>3</span></div>
+</section>
+
+<!-- 4 OPERAÇÃO -->
+<section class="page">
+  <div class="eyebrow">Módulo · Operação</div>
+  <h1>Comece o dia sabendo exatamente o que fazer.</h1>
+  <p class="lead">Ao entrar no sistema, cada pessoa da equipe cai direto no <b>Meu dia</b>: tarefas, prazos, documentos pendentes e cobranças que dependem dela, num só lugar.</p>
+
+  <div class="mock" style="margin-bottom:7mm">
+    <div class="bar">☀ Meu dia — o que precisa de você hoje</div>
+    <div class="row"><span>Enviar minuta ao cliente — <b>Silva & Cia</b></span><span class="pill w">Hoje</span></div>
+    <div class="row"><span>Prazo: entrega de obrigação mensal</span><span class="pill r">Atrasado</span></div>
+    <div class="row"><span>Documento recebido aguardando aprovação</span><span class="pill b">Em análise</span></div>
+    <div class="row"><span>Cobrança em aberto — <b>Mercado Bom Preço</b></span><span class="pill w">Vence amanhã</span></div>
+    <div class="row"><span>Novo chamado do cliente no portal</span><span class="pill g">Novo</span></div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <h2>Clientes</h2>
+      <ul class="ck">
+        <li>Pessoa física ou jurídica, com contatos e responsáveis</li>
+        <li>Etiquetas, prioridade, risco e status</li>
+        <li>Abas com tarefas, prazos, financeiro e chamados</li>
+        <li>Clientes restritos: só quem deve, acessa</li>
+      </ul>
+      <h2 style="margin-top:5mm">Agenda</h2>
+      <ul class="ck">
+        <li>Reuniões e compromissos com participantes</li>
+        <li>Ata da reunião vira tarefas para a equipe</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Tarefas</h2>
+      <ul class="ck">
+        <li>Status, prioridade, responsável e prazo</li>
+        <li>Checklists que bloqueiam a conclusão se faltar item</li>
+        <li><b>Modelos prontos</b>: crie um onboarding inteiro em 1 clique</li>
+        <li>Ligadas a contrato, solicitação ou chamado</li>
+      </ul>
+      <h2 style="margin-top:5mm">Prazos</h2>
+      <ul class="ck">
+        <li>Controle separado das tarefas, com urgência</li>
+        <li>Fluxo de <b>revisão e aprovação</b> antes de concluir</li>
+        <li>Alertas antes de vencer — nada passa batido</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Docflow · Gestão para escritórios</span><span>4</span></div>
+</section>
+
+<!-- 5 DOCUMENTOS -->
+<section class="page">
+  <div class="eyebrow">Módulo · Documentos</div>
+  <h1>Chega de correr atrás de documento.</h1>
+  <p class="lead">Peça, receba, confira e guarde tudo de forma organizada. O Docflow sabe o que já chegou, o que falta e o que está vencendo.</p>
+
+  <h2>Como funciona uma solicitação de documentos</h2>
+  <div class="flow">
+    <div class="step">Você solicita<small>lista de itens + prazo</small></div>
+    <div class="step">Cliente envia<small>pelo portal</small></div>
+    <div class="step">Você confere<small>aprova ou recusa</small></div>
+    <div class="step">Arquivado<small>com versão e validade</small></div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:6mm">
+    <div class="card"><h3><span class="ic">▤</span>Solicitações</h3><p>Vários itens por pedido, instruções claras, status de cada um. Recusou? Informe o motivo e a pendência reabre sozinha para o cliente corrigir.</p></div>
+    <div class="card"><h3><span class="ic">□</span>Repositório seguro</h3><p>Categorias, validade, nível de sensibilidade e histórico de versões. Os arquivos nunca ficam em links públicos.</p></div>
+    <div class="card"><h3><span class="ic g">⟳</span>Pacote mensal</h3><p>Serviços recorrentes geram, todo mês, o pacote de documentos que o cliente precisa enviar — sem você pedir um por um.</p></div>
+    <div class="card"><h3><span class="ic o">!</span>Alertas de vencimento</h3><p>Documentos próximos de vencer aparecem no painel e podem avisar a equipe automaticamente.</p></div>
+  </div>
+
+  <div class="callout"><h2>Resultado</h2><p>Menos mensagens de “falta enviar…”, menos retrabalho e um histórico confiável do que foi entregue por quem e quando.</p></div>
+  <div class="foot"><span>Docflow · Gestão para escritórios</span><span>5</span></div>
+</section>
+
+<!-- 6 COMERCIAL -->
+<section class="page">
+  <div class="eyebrow">Módulo · Comercial</div>
+  <h1>Do primeiro contato ao contrato fechado.</h1>
+  <p class="lead">Acompanhe cada oportunidade, envie propostas e transforme o “sim” em cliente ativo — sem recomeçar o cadastro do zero.</p>
+
+  <div class="flow">
+    <div class="step">Novo lead</div>
+    <div class="step">1º contato</div>
+    <div class="step">Diagnóstico</div>
+    <div class="step">Proposta</div>
+    <div class="step">Negociação</div>
+    <div class="step">Ganho ✓</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><h3><span class="ic g">◈</span>CRM com funil</h3>
+      <ul class="ck" style="margin-top:2mm">
+        <li>Funil visual por etapas</li>
+        <li>Registro de contatos e follow-ups</li>
+        <li>Lead ganho vira cliente com um clique, histórico preservado</li>
+      </ul></div>
+    <div class="card"><h3><span class="ic g">⬡</span>Catálogo de serviços</h3>
+      <ul class="ck" style="margin-top:2mm">
+        <li>Cadastre o que você vende, com valor e periodicidade</li>
+        <li>Mensal, anual ou avulso</li>
+        <li>Vincule serviços a cada cliente</li>
+      </ul></div>
+    <div class="card"><h3><span class="ic g">☰</span>Propostas</h3>
+      <ul class="ck" style="margin-top:2mm">
+        <li>Rascunho, enviada, aceita ou recusada</li>
+        <li>Proposta aceita pode virar contrato automaticamente</li>
+      </ul></div>
+    <div class="card"><h3><span class="ic g">☰</span>Contratos</h3>
+      <ul class="ck" style="margin-top:2mm">
+        <li>Vigência, renovação e cancelamento</li>
+        <li>Aviso antes do vencimento</li>
+        <li><b>Contrato ativo gera a cobrança recorrente</b></li>
+      </ul></div>
+  </div>
+
+  <div class="card tint" style="margin-top:6mm"><h3>Onboarding de novo cliente, sem esquecer nada</h3><p>Defina modelos de onboarding com tarefas e documentos que sempre precisam acontecer. Ao fechar o cliente, o Docflow cria tudo, com responsáveis e prazos calculados.</p></div>
+  <div class="foot"><span>Docflow · Gestão para escritórios</span><span>6</span></div>
+</section>
+
+<!-- 7 FINANCEIRO -->
+<section class="page">
+  <div class="eyebrow">Módulo · Financeiro</div>
+  <h1>Receba em dia, sem constrangimento.</h1>
+  <p class="lead">Do contrato ao dinheiro na conta: a mensalidade é gerada, o cliente é avisado e paga pelo próprio portal.</p>
+
+  <div class="flow">
+    <div class="step">Contrato ativo</div>
+    <div class="step">Cobrança gerada<small>todo mês</small></div>
+    <div class="step">Cliente avisado</div>
+    <div class="step">Paga por Pix ou boleto</div>
+    <div class="step">Baixa automática</div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:6mm">
+    <div>
+      <h2>Contas a receber</h2>
+      <ul class="ck">
+        <li>Cobranças avulsas e <b>recorrentes</b></li>
+        <li>Pagamento total ou parcial</li>
+        <li>Renegociação de títulos em atraso</li>
+        <li>Pix e boleto emitidos para o seu cliente</li>
+        <li>Baixa automática quando o pagamento é confirmado</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Controle e inadimplência</h2>
+      <ul class="ck">
+        <li>Contas a pagar e despesas reembolsáveis</li>
+        <li>Categorias de receita e despesa</li>
+        <li>Cliente com cobrança vencida é sinalizado</li>
+        <li>Quitou? O cliente volta a ficar em dia sozinho</li>
+        <li>Lembretes de cobrança por e-mail via automação</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="kpi"><b>A receber</b><span>quanto vai entrar</span></div>
+    <div class="kpi"><b>Em atraso</b><span>quem precisa de atenção</span></div>
+    <div class="kpi"><b>Recebido</b><span>o que já virou caixa</span></div>
+  </div>
+  <p style="margin-top:5mm;font-size:9pt;color:var(--n500)">Os pagamentos do cliente usam a conta de cobrança do próprio escritório: o dinheiro é seu. Disponível a partir do plano Profissional.</p>
+  <div class="foot"><span>Docflow · Gestão para escritórios</span><span>7</span></div>
+</section>
+
+<!-- 8 PORTAL -->
+<section class="page">
+  <div class="eyebrow">Módulo · Portal do cliente</div>
+  <h1>Seu cliente se atende sozinho — e adora isso.</h1>
+  <p class="lead">Um espaço seguro e elegante, com a cara do seu escritório, onde o cliente vê o que importa sem precisar ligar ou mandar mensagem.</p>
+
+  <div class="grid2" style="align-items:start">
+    <div>
+      <ul class="ck">
+        <li><b>Documentos:</b> vê o que falta, envia pelo celular e acompanha a aprovação</li>
+        <li><b>Financeiro:</b> consulta cobranças e <b>paga por Pix ou boleto</b></li>
+        <li><b>Chamados:</b> abre solicitações e acompanha o andamento</li>
+        <li><b>Mensagens:</b> conversa com a equipe, com histórico</li>
+        <li><b>Reuniões:</b> vê compromissos agendados</li>
+        <li><b>Relatório mensal:</b> recebe o resumo do que foi feito</li>
+        <li><b>Comunicados:</b> fica por dentro dos avisos do escritório</li>
+        <li><b>Cadastro:</b> atualiza seus dados com aprovação da equipe</li>
+      </ul>
+      <div class="card tint" style="margin-top:5mm"><h3>Segurança em primeiro lugar</h3><p>Acesso por link individual, com validade e revogação a qualquer momento. O cliente só enxerga os próprios dados — nunca observações internas.</p></div>
+    </div>
+    <div class="mock">
+      <div class="bar">@ Portal · Olá, Mercado Bom Preço</div>
+      <div class="row"><b>Documentos pendentes</b><span class="pill w">2 itens</span></div>
+      <div class="row"><span>Balancete — março</span><span class="pill b">Enviado</span></div>
+      <div class="row"><span>Contrato social</span><span class="pill w">Falta enviar</span></div>
+      <div class="row"><b>Financeiro</b><span class="pill b">1 em aberto</span></div>
+      <div class="row"><span>Honorários — abril</span><span class="pill w">Pagar via Pix</span></div>
+      <div class="row"><b>Chamados</b><span class="pill g">1 resolvido</span></div>
+      <div class="row"><span>Relatório mensal — março</span><span class="pill g">Disponível</span></div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:8mm"><h2>Menos ligações. Mais profissionalismo.</h2><p>O cliente percebe organização e transparência — e a equipe ganha horas de volta todos os dias. Disponível a partir do plano Profissional.</p></div>
+  <div class="foot"><span>Docflow · Gestão para escritórios</span><span>8</span></div>
+</section>
+
+<!-- 9 COMUNICAÇÃO E AUTOMAÇÃO -->
+<section class="page">
+  <div class="eyebrow">Módulos · Comunicação e Automações</div>
+  <h1>Comunicação organizada. Rotinas no automático.</h1>
+  <p class="lead">Fale com muitos clientes de uma vez, guarde cada conversa e deixe o sistema cuidar do que se repete.</p>
+
+  <div class="grid2" style="margin-bottom:6mm">
+    <div class="card"><h3><span class="ic o">✉</span>Modelos de mensagem</h3><p>Textos prontos com o nome do cliente e outras variáveis. Padronize o atendimento e ganhe tempo.</p></div>
+    <div class="card"><h3><span class="ic o">⇉</span>Envio em lote</h3><p>Selecione os clientes, veja a prévia dos destinatários e envie. Cada envio fica registrado com status — e reenviar no mesmo dia não duplica.</p></div>
+    <div class="card"><h3><span class="ic o">☎</span>Atalho para WhatsApp</h3><p>Abra a conversa do cliente com a mensagem já preenchida, direto do Docflow.</p></div>
+    <div class="card"><h3><span class="ic o">✓</span>Consentimento</h3><p>Registro de autorização por canal e finalidade, respeitando a LGPD: sem consentimento, não envia.</p></div>
+  </div>
+
+  <h2>Automações simples e auditáveis</h2>
+  <p style="font-size:9.8pt">Defina “quando isto acontecer, faça aquilo”. Algumas receitas prontas:</p>
+  <table>
+    <tr><th>Quando…</th><th>O Docflow…</th></tr>
+    <tr><td>Um cliente é cadastrado</td><td>Cria automaticamente as tarefas do seu modelo de onboarding</td></tr>
+    <tr><td>Um documento está perto de vencer</td><td>Avisa os gestores da equipe</td></tr>
+    <tr><td>Um contrato está perto de vencer</td><td>Notifica a equipe para renovar a tempo</td></tr>
+    <tr><td>Uma cobrança vence</td><td>Avisa o financeiro e envia o e-mail de lembrete ao cliente</td></tr>
+  </table>
+  <div class="callout" style="margin-top:6mm"><h2>E você vê quanto tempo economizou</h2><p>O painel mostra uma estimativa das horas poupadas pelas automações no período. Disponível a partir do plano Profissional.</p></div>
+  <div class="foot"><span>Docflow · Gestão para escritórios</span><span>9</span></div>
+</section>
+
+<!-- 10 GESTÃO -->
+<section class="page">
+  <div class="eyebrow">Módulo · Gestão</div>
+  <h1>Enxergue o escritório como um dono enxerga.</h1>
+  <p class="lead">Respostas rápidas para as perguntas que tiram o sono: o que está atrasado, quanto vai entrar, quem está sobrecarregado.</p>
+
+  <div class="grid2" style="margin-bottom:6mm">
+    <div class="card"><h3><span class="ic">▦</span>Dashboard de resultado</h3>
+      <ul class="ck" style="margin-top:2mm">
+        <li>Receita recorrente e dinheiro recebido</li>
+        <li>Funil comercial e novos contratos</li>
+        <li>Clientes de alto risco ou inadimplentes</li>
+        <li>Tarefas e documentos vencidos</li>
+        <li>Alertas críticos em destaque</li>
+      </ul></div>
+    <div class="card"><h3><span class="ic">%</span>Relatórios</h3>
+      <ul class="ck" style="margin-top:2mm">
+        <li>Produtividade por colaborador</li>
+        <li>Pendências e vencimentos de documentos</li>
+        <li>Indicadores financeiros</li>
+        <li>Filtros salvos, pessoais ou da equipe</li>
+        <li>Exportação para planilha</li>
+      </ul></div>
+  </div>
+
+  <div class="card tint" style="margin-bottom:5mm">
+    <h3><span class="ic g">★</span>Relatório mensal para o cliente</h3>
+    <p>Um clique gera o resumo do mês: tarefas concluídas, documentos, chamados e financeiro. Você revisa, libera — e o cliente recebe no portal. É a forma mais simples de <b>mostrar o valor</b> do seu trabalho e reduzir cancelamentos.</p>
+  </div>
+
+  <div class="grid3">
+    <div class="card"><h3>Busca global</h3><p>Encontre clientes e tarefas de qualquer tela.</p></div>
+    <div class="card"><h3>Notificações</h3><p>A equipe é avisada do que importa, na hora certa.</p></div>
+    <div class="card"><h3>Comunicados</h3><p>Avisos do escritório visíveis no portal dos clientes.</p></div>
+  </div>
+  <div class="foot"><span>Docflow · Gestão para escritórios</span><span>10</span></div>
+</section>
+
+<!-- 11 JORNADA -->
+<section class="page tight">
+  <div class="eyebrow">Fluxos que facilitam</div>
+  <h1>Uma jornada completa, sem sair do sistema.</h1>
+  <p class="lead">Veja como um cliente novo percorre o Docflow — e quanto trabalho manual desaparece pelo caminho.</p>
+
+  <div class="card" style="margin-bottom:3.5mm"><h3><span class="num">1</span>Conquistar</h3><p>O contato entra no CRM, avança pelo funil e recebe uma proposta. Aceitou? Vira cliente e contrato com poucos cliques.</p></div>
+  <div class="card" style="margin-bottom:3.5mm"><h3><span class="num">2</span>Receber</h3><p>O onboarding cria tarefas e a solicitação de documentos. O cliente ganha acesso ao portal e envia tudo por lá.</p></div>
+  <div class="card" style="margin-bottom:3.5mm"><h3><span class="num">3</span>Executar</h3><p>A equipe trabalha pelo “Meu dia”, com prazos, checklists, revisões e reuniões registradas.</p></div>
+  <div class="card" style="margin-bottom:3.5mm"><h3><span class="num">4</span>Cobrar</h3><p>A mensalidade é gerada, o cliente é lembrado e paga por Pix ou boleto. A baixa é automática.</p></div>
+  <div class="card" style="margin-bottom:6mm"><h3><span class="num">5</span>Mostrar valor</h3><p>No fim do mês, o relatório do cliente é liberado no portal e o dashboard mostra o resultado do escritório.</p></div>
+
+  <h2>Antes e depois</h2>
+  <table>
+    <tr><th></th><th>Hoje</th><th>Com o Docflow</th></tr>
+    <tr><td><b>Documentos</b></td><td class="no">Perdidos em conversas</td><td class="yes">Organizados, com versões e validade</td></tr>
+    <tr><td><b>Prazos</b></td><td class="no">Na memória de alguém</td><td class="yes">Alertas e revisão aprovada</td></tr>
+    <tr><td><b>Cobrança</b></td><td class="no">Manual e constrangedora</td><td class="yes">Automática, com Pix/boleto</td></tr>
+    <tr><td><b>Atendimento</b></td><td class="no">“Como está meu caso?”</td><td class="yes">Cliente se informa no portal</td></tr>
+    <tr><td><b>Gestão</b></td><td class="no">Achismo</td><td class="yes">Indicadores em tempo real</td></tr>
+  </table>
+  <div class="foot"><span>Docflow · Gestão para escritórios</span><span>11</span></div>
+</section>
+
+<!-- 12 SEGURANÇA -->
+<section class="page">
+  <div class="eyebrow">Equipe e segurança</div>
+  <h1>Cada pessoa vê o que precisa. Nada além disso.</h1>
+  <p class="lead">Seus clientes confiam informações sensíveis a você. O Docflow foi construído para proteger essa confiança.</p>
+
+  <h2>Perfis de acesso</h2>
+  <table style="margin-bottom:6mm">
+    <tr><th>Perfil</th><th>Para quem</th></tr>
+    <tr><td><b>Administrador</b></td><td>Dono do escritório: controle total, equipe e configurações</td></tr>
+    <tr><td><b>Gestor</b></td><td>Visão ampla da operação, financeiro e relatórios</td></tr>
+    <tr><td><b>Profissional</b></td><td>Opera os clientes sob sua responsabilidade</td></tr>
+    <tr><td><b>Assistente</b></td><td>Apoia a operação, sem acesso ao financeiro</td></tr>
+    <tr><td><b>Financeiro</b></td><td>Cobranças, pagamentos e indicadores financeiros</td></tr>
+    <tr><td><b>Somente leitura</b></td><td>Consulta, sem alterar nada</td></tr>
+  </table>
+
+  <div class="grid2">
+    <div class="card"><h3><span class="ic g">🔒</span>Clientes restritos</h3><p>Marque clientes sensíveis como restritos: só responsáveis, gestores e pessoas liberadas enxergam.</p></div>
+    <div class="card"><h3><span class="ic g">◉</span>Trilha de auditoria</h3><p>Ações importantes ficam registradas: quem fez, o quê e quando. Disponível no plano Escritório.</p></div>
+    <div class="card"><h3><span class="ic g">□</span>Arquivos protegidos</h3><p>Documentos só abrem por rotas seguras e autenticadas, nunca por links públicos.</p></div>
+    <div class="card"><h3><span class="ic g">☁</span>Cada escritório isolado</h3><p>Os dados de cada organização ficam separados. Convites controlam quem entra na equipe.</p></div>
+  </div>
+  <div class="foot"><span>Docflow · Gestão para escritórios</span><span>12</span></div>
+</section>
+
+<!-- 13 PLANOS / CTA -->
+<section class="page">
+  <div class="eyebrow">Para começar</div>
+  <h1>Um plano para cada tamanho de escritório.</h1>
+  <p class="lead">Comece pequeno e cresça no seu ritmo. Todos os planos têm <b>14 dias de teste</b>.</p>
+
+  <div class="grid3" style="margin-bottom:7mm">
+    <div class="card"><h2>Essencial</h2><p style="margin-bottom:2mm">Profissionais autônomos e pequenos escritórios.</p>
+      <ul class="ck"><li>Até 3 usuários</li><li>Até 50 clientes</li><li>Clientes, documentos, tarefas, prazos, agenda e financeiro básico</li></ul></div>
+    <div class="card" style="border:2px solid var(--p)"><span class="tag">Mais escolhido</span><h2>Profissional</h2><p style="margin-bottom:2mm">Escritórios em crescimento.</p>
+      <ul class="ck"><li>Até 15 usuários</li><li>Até 300 clientes</li><li>Portal do cliente</li><li>CRM e contratos</li><li>Automações</li><li>Financeiro avançado e relatórios agendados</li></ul></div>
+    <div class="card"><h2>Escritório</h2><p style="margin-bottom:2mm">Equipes maiores.</p>
+      <ul class="ck"><li>Até 50 usuários</li><li>Clientes ilimitados</li><li>Tudo do Profissional</li><li>Auditoria completa</li><li>Mais espaço de armazenamento</li></ul></div>
+  </div>
+
+  <h2>Como é a implantação</h2>
+  <div class="flow">
+    <div class="step"><span class="num" style="margin:0 0 1mm">1</span><br>Criamos seu escritório</div>
+    <div class="step"><span class="num" style="margin:0 0 1mm">2</span><br>Convide a equipe</div>
+    <div class="step"><span class="num" style="margin:0 0 1mm">3</span><br>Cadastre clientes e serviços</div>
+    <div class="step"><span class="num" style="margin:0 0 1mm">4</span><br>Libere o portal</div>
+  </div>
+
+  <div class="callout" style="margin-top:6mm;text-align:center;padding:9mm">
+    <h2 style="font-size:17pt;margin-bottom:2mm">Vamos conversar?</h2>
+    <p>Agende uma demonstração e veja o Docflow funcionando com a realidade do seu escritório.</p>
+    <p style="margin-top:4mm;font-weight:700;font-size:11pt">[ contato@seudominio.com.br · (00) 00000-0000 ]</p>
+  </div>
+  <div class="foot"><span>Docflow · Gestão para escritórios</span><span>13</span></div>
+</section>
+
+</body>
+</html>

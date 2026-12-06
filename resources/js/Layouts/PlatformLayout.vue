@@ -25,6 +25,7 @@ const items = [
     { key: 'plans', label: 'Planos', icon: 'layers', href: '/admin/plans' },
     { key: 'invoices', label: 'Faturas', icon: 'receipt', href: '/admin/invoices' },
     { key: 'guides', label: 'Guia de uso', icon: 'file-text', href: '/admin/guides' },
+    { key: 'security', label: 'Segurança', icon: 'lock', href: '/admin/security' },
 ];
 </script>
 

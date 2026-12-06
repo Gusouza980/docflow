@@ -9,6 +9,7 @@ use App\Http\Requests\Web\Auth\LoginRequest;
 use App\Models\User;
 use App\Support\AuthArea;
 use App\Support\Impersonation;
+use App\Support\TwoFactor\TwoFactorManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,7 +25,7 @@ class AuthenticatedSessionController extends Controller
         return Inertia::render('Auth/Login');
     }
 
-    public function store(LoginRequest $request, RecordAuditLog $auditLog): RedirectResponse
+    public function store(LoginRequest $request, RecordAuditLog $auditLog, TwoFactorManager $twoFactor): RedirectResponse
     {
         $data = $request->validated();
         $user = User::query()->where('email', $data['email'])->first();
@@ -39,6 +40,12 @@ class AuthenticatedSessionController extends Controller
             throw ValidationException::withMessages([
                 'email' => __('auth.failed'),
             ]);
+        }
+
+        if ($twoFactor->isEnabled($user)) {
+            TwoFactorChallengeController::begin($request, $user, (bool) ($data['remember'] ?? false));
+
+            return redirect()->route('two-factor.challenge');
         }
 
         Auth::guard('web')->login($user, (bool) ($data['remember'] ?? false));

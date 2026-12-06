@@ -14,6 +14,7 @@ use App\Http\Middleware\RedirectAdminAwayFromTenant;
 use App\Http\Middleware\RedirectIfAdminAuthenticated;
 use App\Http\Middleware\RedirectIfPortalAuthenticated;
 use App\Http\Middleware\RejectPlatformAdminFromTenantApi;
+use App\Http\Middleware\RequireTwoFactor;
 use App\Http\Middleware\RestrictImpersonation;
 use App\Support\AuthArea;
 use Illuminate\Console\Scheduling\Schedule;
@@ -79,6 +80,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'redirect.admin.away' => RedirectAdminAwayFromTenant::class,
             'deny.impersonation' => DenyWhenImpersonating::class,
             'impersonation.restrict' => RestrictImpersonation::class,
+            'two-factor.required' => RequireTwoFactor::class,
             'reject.platform.admin.api' => RejectPlatformAdminFromTenantApi::class,
         ]);
 

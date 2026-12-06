@@ -40,6 +40,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -96,12 +97,19 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
+        // Strong passwords where it matters; local and test keep the Laravel minimum.
+        Password::defaults(fn () => app()->isProduction()
+            ? Password::min(10)->letters()->mixedCase()->numbers()->uncompromised()
+            : Password::min(8));
+
         RateLimiter::for('login', function (Request $request) {
             $email = mb_strtolower(trim((string) $request->input('email')));
 
             return [
                 Limit::perMinute(5)->by('login:'.$request->ip().'|'.$email),
                 Limit::perMinute(30)->by('login-ip:'.$request->ip()),
+                // Slows distributed guessing against a single account, from any address.
+                Limit::perHour(20)->by('login-account:'.$email),
             ];
         });
 
